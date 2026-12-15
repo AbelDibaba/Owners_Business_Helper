@@ -1,0 +1,25 @@
+{
+  "name": "owners-business-helper",
+  "private": true,
+  "packageManager": "pnpm@12.14.0",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev:api": "pnpm --filter @obh/api dev",
+    "dev:web": "pnpm --filter @obh/web dev",
+    "dev:worker": "pnpm --filter @obh/worker dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "dbmate --env-file .env up",
+    "db:rollback": "dbmate --env-file .env rollback",
+    "db:new": "dbmate --env-file .env new",
+    "db:status": "dbmate --env-file .env status"
+  },
+  "devDependencies": {
+    "dbmate": "2.39.0",
+    "typescript": "^5.9.0",
+    "@types/node": "^22.0.0"
+  }
+}
