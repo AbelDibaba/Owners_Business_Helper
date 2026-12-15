@@ -1,10 +1,11 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { fromNodeHeaders } from 'better-auth/node';
-import type { HealthResponse } from '@obh/shared';
+import { healthResponseSchema, meResponseSchema, toJsonSchema, type HealthResponse } from '@obh/shared';
 import type { Auth } from './auth.ts';
 import { withUser } from './db.ts';
 import { loadMe } from './me.ts';
+import { errorReply, registerOpenApi } from './openapi.ts';
 
 export const API_VERSION = '0.1.0';
 
@@ -24,13 +25,34 @@ export function buildApp(opts: {
   apiPool?: pg.Pool;
   auth?: Auth;
   logger?: boolean;
+  /** Serve the OpenAPI reference at /api/docs; the value is the API's public base URL. */
+  docsServerUrl?: string;
 }): FastifyInstance {
   const app = Fastify({ logger: opts.logger ?? false });
+
+  // Route `response` schemas are there for the OpenAPI reference; replies are sent as plain JSON,
+  // so the schemas never strip or reshape what a handler returns.
+  app.setSerializerCompiler(() => (data) => JSON.stringify(data));
+
+  if (opts.docsServerUrl) registerOpenApi(app, opts.docsServerUrl);
 
   app.register(
     async (v1) => {
       // GET /api/v1/health — used by the uptime monitor (API_Documentation.md §12)
-      v1.get('/health', async (_req, reply) => {
+      v1.get(
+        '/health',
+        {
+          schema: {
+            tags: ['System'],
+            summary: 'API and database health',
+            security: [],
+            response: {
+              200: { description: 'API and database are up', ...toJsonSchema(healthResponseSchema) },
+              503: { description: 'Database is down', ...toJsonSchema(healthResponseSchema) },
+            },
+          },
+        },
+        async (_req, reply) => {
         let db: HealthResponse['db'] = 'ok';
         try {
           await opts.healthPool.query('select 1');
@@ -39,7 +61,8 @@ export function buildApp(opts: {
         }
         const body: HealthResponse = { status: db === 'ok' ? 'ok' : 'degraded', db, version: API_VERSION };
         return reply.code(db === 'ok' ? 200 : 503).send(body);
-      });
+        },
+      );
 
       const { auth, apiPool } = opts;
       if (!auth || !apiPool) return;
@@ -48,6 +71,8 @@ export function buildApp(opts: {
       v1.route({
         method: ['GET', 'POST'],
         url: '/auth/*',
+        // Described by hand in openapi.ts (Better Auth owns these endpoints).
+        schema: { hide: true },
         handler: async (req, reply) => {
           const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
           const response = await auth.handler(
@@ -75,11 +100,26 @@ export function buildApp(opts: {
       };
 
       // GET /api/v1/me (API_Documentation.md §2)
-      v1.get('/me', { preHandler: requireUser }, async (req, reply) => {
+      v1.get(
+        '/me',
+        {
+          preHandler: requireUser,
+          schema: {
+            tags: ['Me'],
+            summary: "Current user's profile and memberships",
+            response: {
+              200: { description: 'Profile, account and memberships', ...toJsonSchema(meResponseSchema) },
+              401: errorReply('Not signed in'),
+              404: errorReply('No profile for this login'),
+            },
+          },
+        },
+        async (req, reply) => {
         const me = await withUser(apiPool, req.userId!, (db) => loadMe(db, req.userId!));
         if (!me) return sendError(reply, 404, 'NOT_FOUND', 'No profile for this login.');
         return me;
-      });
+        },
+      );
     },
     { prefix: '/api/v1' },
   );

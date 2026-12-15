@@ -13,7 +13,13 @@ const auth = createAuth({
   baseURL: config.betterAuthUrl,
   webOrigin: config.webOrigin,
 });
-const app = buildApp({ healthPool: apiPool, apiPool, auth, logger: true });
+const app = buildApp({
+  healthPool: apiPool,
+  apiPool,
+  auth,
+  logger: true,
+  docsServerUrl: config.apiDocsEnabled ? config.betterAuthUrl : undefined,
+});
 
 app.addHook('onClose', async () => {
   await Promise.all([apiPool.end(), authPool.end()]);

@@ -11,6 +11,8 @@
     "seed:dev": "node --env-file=../../.env scripts/seed-dev.ts"
   },
   "dependencies": {
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
     "@obh/shared": "workspace:*",
     "better-auth": "1.7.30",
     "fastify": "^5.6.0",

@@ -22,6 +22,7 @@ Last updated: Dec 15, 2026 (end of Day 5, end of Week 1)
 - **Temporary passwords:** the owner hands them out until SMS exists. `profile.must_change_password` is cleared only by the user's own `/change-password` (database hook).
 - **Telegram:** not used for login; the bot stays in Week 5.
 - **`/me`:** profile, `mustChangePassword`, account (owned first), memberships with role, `canSeeMoney`, permissions (`["*"]` for the owner, else `module.action`).
+- **API docs:** `@fastify/swagger` + `@fastify/swagger-ui` at `/api/docs` (JSON at `/api/docs/json`, for Postman), on only when `API_DOCS_ENABLED=true` (local and staging). Route schemas come from shared Zod via `toJsonSchema()`; the Better Auth endpoints are hand-written in `apps/api/src/openapi.ts`. Every new route needs `schema` (tags, summary, response).
 - **Errors:** `{ error: { code, message, details } }`. Better Auth endpoints use their own format.
 - **RLS:** full members read; `private.can()` is needed to create or edit (the owner is always allowed); outside parties (`membership.contact_id`) see only granted records; settings are owner-only; the General space is owner-only (plus a task's assignee).
 - **Money:** `money_entry` needs `can_see_money`. Read `escalation_v`, `note_v` and `unit_v`; rebuild them when their tables gain columns.
@@ -54,14 +55,14 @@ Last updated: Dec 15, 2026 (end of Day 5, end of Week 1)
 
 ## Open items
 
-- **Waiting for approval:** the `/me` doc wording in API §2 (`mustChangePassword`, the permission format). The proposed text is in the Day 5 summary.
+- **PR #9** (approved `/me` doc wording) and the OpenAPI PR are waiting for the user to merge.
 - **Render staging (Week 2):**
   - API and Postgres;
   - roles migration on Render (check `CREATE ROLE` is allowed);
   - strong database user passwords;
   - `BETTER_AUTH_SECRET`;
+  - `API_DOCS_ENABLED=true` on staging, `false` in production;
   - the web Worker calling the staging API (CORS, exposing the `set-auth-token` header).
-- **The Cloudflare build for `main`** must use `npx wrangler deploy --config apps/web/wrangler.jsonc` (check with the user).
 - **Security:**
   - sign-out after inactivity on shared computers;
   - confirm Better Auth's rate limit on staging;
