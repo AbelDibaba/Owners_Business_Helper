@@ -77,6 +77,7 @@ Login and sessions are handled by Better Auth inside the API, mounted at `/api/v
   "fullName": "Abebe Kebede",
   "phone": "+2519XXXXXXXX",
   "language": "am",
+  "mustChangePassword": false,
   "account": { "id": "0193...", "name": "Abebe Group" },
   "memberships": [
     { "businessId": "b-ev", "businessName": "Sanpolo EV", "role": "Owner", "canSeeMoney": true, "permissions": ["*"] },
@@ -84,6 +85,8 @@ Login and sessions are handled by Better Auth inside the API, mounted at `/api/v
   ]
 }
 ```
+
+`mustChangePassword` (boolean) is true while an owner-issued temporary password is in use. `permissions` is `["*"]` for the owner; for anyone else it lists `module.action` strings from their role, for example `["escalations.view", "escalations.create"]`.
 
 ## 3. Owner dashboard
 
