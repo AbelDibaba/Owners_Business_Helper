@@ -10,7 +10,7 @@ const DATABASE_URL =
 describe('GET /api/v1/health', () => {
   describe('with the local database running', () => {
     const pool = new pg.Pool({ connectionString: DATABASE_URL });
-    const app = buildApp({ pool });
+    const app = buildApp({ healthPool: pool });
     beforeAll(() => app.ready());
     afterAll(async () => {
       await app.close();
@@ -29,7 +29,7 @@ describe('GET /api/v1/health', () => {
       connectionString: 'postgres://nobody:nothing@127.0.0.1:1/none',
       connectionTimeoutMillis: 500,
     });
-    const app = buildApp({ pool });
+    const app = buildApp({ healthPool: pool });
     beforeAll(() => app.ready());
     afterAll(async () => {
       await app.close();

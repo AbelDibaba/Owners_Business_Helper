@@ -14,7 +14,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     services:
       # Throwaway PostgreSQL 17 for this run only; same port and login as local .env.example.
@@ -59,3 +59,17 @@ jobs:
 
       - name: Build web app
         run: pnpm --filter @obh/web build
+
+      - name: Install browser for end-to-end tests
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests (sign in, businesses, password change)
+        run: pnpm test:e2e
+
+      - name: Keep the browser trace when end-to-end tests fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

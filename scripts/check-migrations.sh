@@ -8,3 +8,4 @@ pnpm exec dbmate --env-file .env up
 for _ in $(seq "$count"); do pnpm exec dbmate --env-file .env rollback; done
 pnpm exec dbmate --env-file .env up
 pnpm exec dbmate --env-file .env status
+bash scripts/run-sql.sh scripts/dev-db-users.sql

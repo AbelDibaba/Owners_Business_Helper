@@ -3,3 +3,4 @@ packages:
   - "packages/*"
 minimumReleaseAgeExclude:
   - vite@8.4.3
+  - i18next@27.2.13

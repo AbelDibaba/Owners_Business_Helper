@@ -31,7 +31,7 @@ async function expectError(sql: string, params: unknown[], code: string) {
 }
 
 async function seed() {
-  const owner = await client.query(`insert into profile (full_name, phone) values ('Owner', '+251911000001') returning id`);
+  const owner = await client.query(`with u as (insert into auth."user" (id, name, email) values (gen_random_uuid(), 'Owner', '251917990001@users.invalid') returning id) insert into profile (id, full_name, phone) select id, 'Owner', '+251917990001' from u returning id`);
   const ownerId = owner.rows[0].id as string;
   const account = await client.query(`insert into account (name, owner_user_id) values ('Group', $1) returning id`, [ownerId]);
   const accountId = account.rows[0].id as string;
@@ -73,7 +73,7 @@ describe('core access tables', () => {
     await expectError(`insert into business (account_id, name, run_mode) values ($1, 'X', 'franchise')`, [accountId], '23514');
     await expectError(`update business set status = 'deleted' where id = $1`, [businessId], '23514');
     await expectError(`insert into profile (phone) values ('0911000002')`, [], '23514'); // not E.164
-    await expectError(`insert into profile (phone) values ('+251911000001')`, [], '23505'); // phone taken
+    await expectError(`insert into profile (phone) values ('+251917990001')`, [], '23505'); // phone taken
   });
 
   it('accepts the settings permission action', async () => {

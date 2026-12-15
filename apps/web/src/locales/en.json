@@ -1,0 +1,43 @@
+{
+  "appName": "Owner Business Helper",
+  "signIn": {
+    "title": "Sign in",
+    "phone": "Phone number",
+    "phoneHint": "For example 0911 234 567",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "invalidPhone": "Enter an Ethiopian phone number, for example 0911 234 567.",
+    "wrong": "Wrong phone number or password.",
+    "failed": "Could not sign in. Check your connection and try again."
+  },
+  "changePassword": {
+    "title": "Choose your own password",
+    "intro": "You signed in with a temporary password. Choose a new one that only you know.",
+    "current": "Temporary password",
+    "new": "New password",
+    "confirm": "New password again",
+    "submit": "Save password",
+    "tooShort": "Use at least 8 characters.",
+    "noMatch": "The two new passwords are not the same.",
+    "failed": "Could not change the password. Check the temporary password and try again."
+  },
+  "layout": {
+    "business": "Business",
+    "allBusinesses": "All businesses",
+    "signOut": "Sign out",
+    "language": "አማርኛ"
+  },
+  "today": {
+    "title": "Today",
+    "greeting": "Hello, {{name}}",
+    "noBusinesses": "You are not a member of any business yet. Ask the owner to add you.",
+    "role": "Role: {{role}}",
+    "moneyVisible": "Can see money",
+    "moneyHidden": "Cannot see money",
+    "comingSoon": "Escalations, tasks and money for today come next.",
+    "yourBusinesses": "Your businesses"
+  },
+  "loading": "Loading…",
+  "loadFailed": "Could not load. Check your connection and try again."
+}
