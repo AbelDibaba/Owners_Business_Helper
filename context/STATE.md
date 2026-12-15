@@ -20,7 +20,7 @@ Last updated: Dec 15, 2026 (end of Day 1)
 - `profile.id` = `auth.user.id`; `profile.must_change_password` is used for temporary passwords.
 - Until an SMS provider exists, the owner gives temporary passwords by hand and resets forgotten ones. SMS codes come later (R4).
 - Telegram is not used for login. The Telegram bot stays in Week 5.
-- Files: Cloudflare R2 private bucket `documents`, signed URLs issued by the API.
+- Files: Cloudflare R2, signed URLs issued by the API. Buckets created Dec 15 (location hint weur): `obh-documents-staging`, `obh-documents-prod`. R2 access keys for the API are created later, with the documents feature.
 - Live updates: WebSocket at `/api/v1/live` (@fastify/websocket) fed by PostgreSQL LISTEN/NOTIFY; presence kept in API memory.
 - Stack as in Architecture §1: React 18 + Vite, Fastify, Zod, TanStack Query, Tailwind + shadcn/ui, pg-boss, Vitest + Supertest + Playwright.
 - TypeScript runs directly on Node ≥ 22.18 (type stripping); no tsx. Imports use `.ts` extensions; `erasableSyntaxOnly` is on (no enums).
