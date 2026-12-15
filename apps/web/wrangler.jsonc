@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets config for the web app.
+// The Worker name must match the Worker connected to GitHub in the Cloudflare dashboard.
+{
+  "name": "owners-business-helper",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // React Router handles routes in the browser, so unknown paths serve index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
