@@ -4,9 +4,9 @@ Last updated: Dec 15, 2026 (end of Day 1)
 
 ## Where we are
 
-- **Current day:** Day 2 done (Week 1). Next: Day 3.
-- **Branch:** `day2/ci-roles-core-tables`, PR #4 (the user merges it; do not merge). Days 1 and Cloudflare fixes are merged into `main`.
-- **Latest summary:** `context/week1/summary_daytwo.md`.
+- **Current day:** Day 3 done (Week 1). Next: Day 4 (RLS).
+- **Branches:** PR #4 `day2/ci-roles-core-tables` → `main`, and the Day 3 PR `day3/mvp-tables-and-audit` → the Day 2 branch (stacked). The user merges them; do not merge. Day 1 and the Cloudflare fixes are in `main`.
+- **Latest summary:** `context/week1/summary_daythree.md`.
 - **Week 1 split** (proposed; not written into the Roadmap):
 
 | Day | Work |
@@ -38,7 +38,11 @@ Last updated: Dec 15, 2026 (end of Day 1)
 - CI: `.github/workflows/ci.yml` runs on every PR and push to `main`: `pnpm db:check` (all migrations up, all down, up), typecheck, tests, web build.
 - Tables: standard columns on every table; `private.touch_row()` trigger raises `version` and `updated_at`; RLS enabled at creation; documented fixed lists as CHECK constraints.
 - Phone stored as E.164 (`+251...`). `business.fiscal_year_start` is `MM-DD` text. `role.account_id` null = built-in role. `membership.status` has no CHECK (no values in the docs).
-- `profile.id` → `auth.user.id` FK is added with the Better Auth tables (Day 5). `membership.contact_id` FK is added with `contact` (Day 3).
+- `profile.id` → `auth.user.id` FK is added with the Better Auth tables (Day 5). `product_id`, `purchase_order_id` and `sale_id` FKs are added when those tables are built.
+- General-space tables (`business_id` null allowed) carry `account_id`: contact, task, note, list_option, activity.
+- Readable codes: `private.next_code(business_id, prefix)` gives SH-001 … SH-999, SH-1000 (security definer; app_api may execute).
+- Money: amount ≥ 0; ETB fills `amount_etb` from amount and rejects fx_rate ≠ 1; foreign amounts are checked to within 0.01.
+- Audit: `private.audit_row()` on 21 tables (not activity, notification or sequence_counter). It reads `app.user_id` and `app.source_type`; `private.audit_log` is partitioned monthly, with 13 months created plus a default partition. A worker job adds months later (Week 5).
 - `role_permission.action` includes `settings`. `app_api` may DELETE only `role_permission` rows (approved exception to no hard deletes).
 - The user merges pull requests themselves unless they ask me to.
 - Branch per day, named `dayN/<topic>`; commit and push at end of day; ask before merging to `main`.
@@ -54,8 +58,8 @@ Last updated: Dec 15, 2026 (end of Day 1)
 
 - **Waiting for approval:** the `/health` "database down" response (HTTP 503, `{status: "degraded", db: "down"}`) needs an API doc update. Wording is in the Day 1 summary.
 - **Waiting for approval:** merge Day 1 branch into `main`.
-- Split Days 2–5 of Week 1.
 - The user should check the Cloudflare build for `main` uses deploy command `npx wrangler deploy --config apps/web/wrangler.jsonc`. Production was deployed manually once.
+- `task.status` and `priority` columns have no CHECK lists (no values in the docs); ask the user if they want fixed lists.
 - Check whether Render Postgres allows `CREATE ROLE` for the app roles before writing the roles and RLS migration.
 - Test Better Auth's admin API for creating phone + temporary-password users (Architecture §14).
 - Render, Cloudflare Pages and GitHub Actions setup needs the user's accounts.
