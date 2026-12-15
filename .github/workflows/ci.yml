@@ -1,0 +1,61 @@
+# Checks every pull request and every push to main (Architecture.md §10, step 1).
+# Deploys to Render staging and production are added when Render is set up.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      # Throwaway PostgreSQL 17 for this run only; same port and login as local .env.example.
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: obh
+          POSTGRES_PASSWORD: obh_dev_password
+          POSTGRES_DB: obh_dev
+        ports:
+          - 54320:5432
+        options: >-
+          --health-cmd "pg_isready -U obh -d obh_dev"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4          # reads the pnpm version from package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Local settings for CI
+        run: cp .env.example .env
+
+      - name: Migrations apply, roll back and apply again
+        run: pnpm db:check
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Build web app
+        run: pnpm --filter @obh/web build

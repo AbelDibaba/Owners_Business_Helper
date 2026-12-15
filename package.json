@@ -15,7 +15,8 @@
     "db:migrate": "dbmate --env-file .env up",
     "db:rollback": "dbmate --env-file .env rollback",
     "db:new": "dbmate --env-file .env new",
-    "db:status": "dbmate --env-file .env status"
+    "db:status": "dbmate --env-file .env status",
+    "db:check": "bash scripts/check-migrations.sh"
   },
   "devDependencies": {
     "dbmate": "2.39.0",
