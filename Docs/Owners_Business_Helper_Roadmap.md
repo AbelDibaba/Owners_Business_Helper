@@ -52,7 +52,7 @@ The start date (Dec 22, 2026) is an example; every date moves with the actual st
 
 ### Week 1 (days 1–5): Setup and foundations
 
-- Repository (pnpm monorepo), PostgreSQL in Docker for development and Render Postgres for staging and production, dbmate migrations, Render, Cloudflare Pages, GitHub Actions pipeline
+- Repository (pnpm monorepo), PostgreSQL in Docker for development and Render Postgres for staging and production, dbmate migrations, Render, Cloudflare Workers (static assets), GitHub Actions pipeline
 - Database migrations for the MVP tables: account, business, location, profile, role, membership, access_grant, contact, escalation, task, money_entry, note (incl. quick log), document, pipeline tables, unit, activity, notification, audit
 - Row-level security policies and helper functions; audit trigger
 - Login (phone + password, Better Auth), `/me`, app layout, business switcher

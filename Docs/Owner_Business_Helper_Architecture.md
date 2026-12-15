@@ -31,7 +31,7 @@ The system is a React web app (installable as a PWA) that talks to one Node.js A
 | Telegram alerts | Telegram Bot API | Free and widely used in Ethiopia |
 | SMS | A local Ethiopian bulk SMS provider (to be selected) behind one `SmsProvider` interface | Best delivery and price to Ethiopian numbers; swappable |
 | Push notifications | Web Push (VAPID) | Free; works for the installed PWA on Android |
-| Front-end hosting | Cloudflare Pages | Free tier, global CDN, automatic deploys from GitHub |
+| Front-end hosting | Cloudflare Workers (static assets) | Free tier, global CDN, automatic deploys from GitHub; Cloudflare's recommended option for new sites |
 | API hosting | Render (one always-on web service + one background worker, starter size) | Easiest Node hosting, low fixed monthly cost, no servers to manage. Railway or Fly.io are similar alternatives |
 | Code and CI/CD | GitHub + GitHub Actions | Free for a private repo of this size |
 | Error tracking | Sentry (free developer plan) | Front-end and API errors in one place |
@@ -49,7 +49,7 @@ flowchart LR
         OW[Owner<br/>laptop or phone browser]
         ST[Managers, staff,<br/>clearing agent]
     end
-    subgraph CF[Cloudflare Pages]
+    subgraph CF[Cloudflare Workers]
         WEB[React PWA<br/>static files]
     end
     subgraph RD[Render]
@@ -219,8 +219,8 @@ Each provider sits behind a small interface (`send(to, message)`), so the SMS pr
 | Environment | Web | API and worker | Database |
 | --- | --- | --- | --- |
 | Local | Vite dev server | Node on the developer's machine | PostgreSQL 17 in Docker (Docker Compose) |
-| Staging | Cloudflare Pages preview | Render staging services | Render Postgres (staging database) |
-| Production | Cloudflare Pages | Render production services | Render Postgres (production database, paid plan) |
+| Staging | Cloudflare Workers preview version | Render staging services | Render Postgres (staging database) |
+| Production | Cloudflare Workers | Render production services | Render Postgres (production database, paid plan) |
 
 **Pipeline (GitHub Actions)**
 
@@ -237,7 +237,7 @@ Each provider sits behind a small interface (`send(to, message)`), so the SMS pr
 | Render Postgres | Paid plan (production); smallest plan for staging; local (Docker) for development | About USD 10–25 |
 | Cloudflare R2 | Pay as you go, free tier first | 0 at first (free tier covers the first gigabytes) |
 | Render | 2 starter services (API, worker) + staging on free or starter | About USD 15–30 |
-| Cloudflare Pages | Free | 0 |
+| Cloudflare Workers (static assets) | Free | 0 |
 | Resend, Sentry, UptimeRobot | Free tiers | 0 |
 | Telegram | Bot API | 0 |
 | SMS | Local provider, pay per message | Depends on volume; login codes and urgent alerts only |
