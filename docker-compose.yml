@@ -1,0 +1,20 @@
+# Local development database (PostgreSQL 17). Staging and production use Render Postgres.
+services:
+  db:
+    image: postgres:17
+    container_name: obh-postgres-dev
+    environment:
+      POSTGRES_USER: obh
+      POSTGRES_PASSWORD: obh_dev_password
+      POSTGRES_DB: obh_dev
+    ports:
+      - "127.0.0.1:54320:5432"   # 5432 is often taken by other local projects
+    volumes:
+      - obh_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U obh -d obh_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  obh_pgdata:
