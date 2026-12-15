@@ -1,14 +1,17 @@
 {
   "name": "owners-business-helper",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.14.0",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev:api": "pnpm --filter @obh/api dev",
     "dev:web": "pnpm --filter @obh/web dev",
     "dev:worker": "pnpm --filter @obh/worker dev",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
@@ -16,11 +19,14 @@
     "db:rollback": "dbmate --env-file .env rollback",
     "db:new": "dbmate --env-file .env new",
     "db:status": "dbmate --env-file .env status",
-    "db:check": "bash scripts/check-migrations.sh"
+    "db:check": "bash scripts/check-migrations.sh",
+    "db:dev-users": "bash scripts/run-sql.sh scripts/dev-db-users.sql",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^22.0.0",
     "dbmate": "2.39.0",
-    "typescript": "^5.9.0",
-    "@types/node": "^22.0.0"
+    "typescript": "^5.9.0"
   }
 }

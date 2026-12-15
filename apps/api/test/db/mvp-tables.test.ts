@@ -36,7 +36,7 @@ async function one<T = Record<string, unknown>>(sql: string, params: unknown[] =
 
 async function seed() {
   const { id: userId } = await one<{ id: string }>(
-    `insert into profile (full_name, phone) values ('Owner', '+251911000001') returning id`);
+    `with u as (insert into auth."user" (id, name, email) values (gen_random_uuid(), 'Owner', '251917990001@users.invalid') returning id) insert into profile (id, full_name, phone) select id, 'Owner', '+251917990001' from u returning id`);
   const { id: accountId } = await one<{ id: string }>(
     `insert into account (name, owner_user_id) values ('Group', $1) returning id`, [userId]);
   const { id: businessId } = await one<{ id: string }>(

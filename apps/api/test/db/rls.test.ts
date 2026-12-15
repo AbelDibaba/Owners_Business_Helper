@@ -20,10 +20,10 @@ const id = async (sql: string, params: unknown[] = []) => (await one<{ id: strin
 /** Owner with two businesses; a manager in the EV business without money access; the clearing
  *  agent as an outside party with a grant on shipment SH-001 only. */
 async function buildWorld() {
-  const owner = await id(`insert into profile (full_name, phone) values ('Owner', '+251911000001') returning id`);
-  const manager = await id(`insert into profile (full_name, phone) values ('Manager', '+251911000002') returning id`);
-  const agent = await id(`insert into profile (full_name, phone) values ('Clearing agent', '+251911000003') returning id`);
-  const stranger = await id(`insert into profile (full_name, phone) values ('Stranger', '+251911000004') returning id`);
+  const owner = await id(`with u as (insert into auth."user" (id, name, email) values (gen_random_uuid(), 'Owner', '251917990001@users.invalid') returning id) insert into profile (id, full_name, phone) select id, 'Owner', '+251917990001' from u returning id`);
+  const manager = await id(`with u as (insert into auth."user" (id, name, email) values (gen_random_uuid(), 'Manager', '251917990002@users.invalid') returning id) insert into profile (id, full_name, phone) select id, 'Manager', '+251917990002' from u returning id`);
+  const agent = await id(`with u as (insert into auth."user" (id, name, email) values (gen_random_uuid(), 'Clearing agent', '251917990003@users.invalid') returning id) insert into profile (id, full_name, phone) select id, 'Clearing agent', '+251917990003' from u returning id`);
+  const stranger = await id(`with u as (insert into auth."user" (id, name, email) values (gen_random_uuid(), 'Stranger', '251917990004@users.invalid') returning id) insert into profile (id, full_name, phone) select id, 'Stranger', '+251917990004' from u returning id`);
   const account = await id(`insert into account (name, owner_user_id) values ('Group', $1) returning id`, [owner]);
   const ev = await id(`insert into business (account_id, name) values ($1, 'EV') returning id`, [account]);
   const drinks = await id(`insert into business (account_id, name) values ($1, 'Soft drinks') returning id`, [account]);

@@ -1,9 +1,21 @@
 import { buildApp } from './app.ts';
+import { createAuth } from './auth.ts';
+import { loadConfig } from './config.ts';
 import { createPool } from './db.ts';
 
-const pool = createPool();
-const app = buildApp({ pool, logger: true });
-const port = Number(process.env.API_PORT ?? 3000);
+const config = loadConfig();
+const apiPool = createPool(config.apiDatabaseUrl);
+const authPool = createPool(config.authDatabaseUrl);
+const auth = createAuth({
+  authPool,
+  apiPool,
+  secret: config.betterAuthSecret,
+  baseURL: config.betterAuthUrl,
+  webOrigin: config.webOrigin,
+});
+const app = buildApp({ healthPool: apiPool, apiPool, auth, logger: true });
 
-app.addHook('onClose', async () => pool.end());
-await app.listen({ port, host: '0.0.0.0' });
+app.addHook('onClose', async () => {
+  await Promise.all([apiPool.end(), authPool.end()]);
+});
+await app.listen({ port: config.apiPort, host: '0.0.0.0' });

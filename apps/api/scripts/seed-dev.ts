@@ -1,0 +1,76 @@
+// Local development sample data: an owner with three businesses, and a manager who must change
+// a temporary password at first login. Safe to run more than once: later runs reset the
+// manager to the temporary password.
+// Usage: pnpm --filter @obh/api seed:dev   (needs migrations and pnpm db:dev-users first)
+import { createAuth } from '../src/auth.ts';
+import { loadConfig } from '../src/config.ts';
+import { createPool } from '../src/db.ts';
+import { createUserWithProfile } from '../src/users.ts';
+
+export const DEV_OWNER = { fullName: 'Owner (dev)', phone: '+251911000001', password: 'owner-dev-pass' };
+export const DEV_MANAGER = { fullName: 'Manager (dev)', phone: '+251911000002', password: 'manager-temp-pass' };
+
+const config = loadConfig();
+const apiPool = createPool(config.apiDatabaseUrl);
+const authPool = createPool(config.authDatabaseUrl);
+const workerPool = createPool(config.workerDatabaseUrl);
+const auth = createAuth({
+  authPool, apiPool, secret: config.betterAuthSecret, baseURL: config.betterAuthUrl, webOrigin: config.webOrigin,
+});
+
+try {
+  const existing = await workerPool.query(`select id from profile where phone = $1`, [DEV_OWNER.phone]);
+  if (existing.rowCount) {
+    // Already seeded: put the manager back on the temporary password, so the first-login
+    // password change can be tried (and tested end to end) again.
+    const manager = await workerPool.query(`select id from profile where phone = $1`, [DEV_MANAGER.phone]);
+    const managerId = manager.rows[0]!.id as string;
+    const ctx = await auth.$context;
+    await ctx.internalAdapter.updatePassword(managerId, await ctx.password.hash(DEV_MANAGER.password));
+    await ctx.internalAdapter.deleteUserSessions(managerId);
+    await workerPool.query(`update profile set must_change_password = true where id = $1`, [managerId]);
+    console.log('Sample data already there; manager reset to the temporary password.');
+  } else {
+    const ownerId = await createUserWithProfile(auth, workerPool, { ...DEV_OWNER, mustChangePassword: false });
+    const managerId = await createUserWithProfile(auth, workerPool, {
+      ...DEV_MANAGER, mustChangePassword: true, createdBy: ownerId,
+    });
+    const q = async (sql: string, params: unknown[]) => (await workerPool.query(sql, params)).rows[0]!.id as string;
+
+    const accountId = await q(
+      `insert into account (name, owner_user_id, created_by) values ('Owner Group (dev)', $1, $1) returning id`, [ownerId]);
+    const ownerRole = await q(
+      `insert into role (account_id, name, is_system, created_by) values ($1, 'Owner', true, $2) returning id`,
+      [accountId, ownerId]);
+    const managerRole = await q(
+      `insert into role (account_id, name, is_system, created_by) values ($1, 'Manager', true, $2) returning id`,
+      [accountId, ownerId]);
+    await workerPool.query(
+      `insert into role_permission (role_id, module, action, created_by)
+       select $1, m, a, $2
+       from unnest(array['escalations','tasks','contacts','notes','documents','pipelines','units']) m,
+            unnest(array['view','create','edit']) a`,
+      [managerRole, ownerId]);
+
+    const businesses: Array<[string, string]> = [
+      ['Sanpolo EV', 'ev'], ['Soft Drinks Distribution', 'soft_drinks'], ['Hawassa SACCO', 'sacco']];
+    for (const [name, sector] of businesses) {
+      const businessId = await q(
+        `insert into business (account_id, name, sector, created_by) values ($1, $2, $3, $4) returning id`,
+        [accountId, name, sector, ownerId]);
+      await workerPool.query(
+        `insert into membership (user_id, business_id, role_id, can_see_money, created_by) values ($1, $2, $3, true, $1)`,
+        [ownerId, businessId, ownerRole]);
+      if (sector === 'ev') {
+        await workerPool.query(
+          `insert into membership (user_id, business_id, role_id, can_see_money, created_by) values ($1, $2, $3, false, $4)`,
+          [managerId, businessId, managerRole, ownerId]);
+      }
+    }
+    console.log('Sample data created.');
+    console.log('  Owner  ', DEV_OWNER.phone, DEV_OWNER.password);
+    console.log('  Manager', DEV_MANAGER.phone, DEV_MANAGER.password, '(must change it at first login)');
+  }
+} finally {
+  await Promise.all([apiPool.end(), authPool.end(), workerPool.end()]);
+}

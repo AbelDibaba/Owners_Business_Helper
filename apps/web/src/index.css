@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* Amharic needs a font with Ethiopic letters; system fonts on Android and iOS include one. */
+html { font-family: system-ui, "Noto Sans Ethiopic", "Nyala", sans-serif; }

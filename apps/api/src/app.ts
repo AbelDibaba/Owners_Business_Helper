@@ -1,24 +1,84 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import type pg from 'pg';
+import { fromNodeHeaders } from 'better-auth/node';
 import type { HealthResponse } from '@obh/shared';
+import type { Auth } from './auth.ts';
+import { withUser } from './db.ts';
+import { loadMe } from './me.ts';
 
 export const API_VERSION = '0.1.0';
 
-export function buildApp(opts: { pool: pg.Pool; logger?: boolean }): FastifyInstance {
+declare module 'fastify' {
+  interface FastifyRequest {
+    userId?: string;
+  }
+}
+
+/** The one error shape for every endpoint (API_Documentation.md §1 "Errors"). */
+export function sendError(reply: FastifyReply, status: number, code: string, message: string, details = {}) {
+  return reply.code(status).send({ error: { code, message, details } });
+}
+
+export function buildApp(opts: {
+  healthPool: pg.Pool;
+  apiPool?: pg.Pool;
+  auth?: Auth;
+  logger?: boolean;
+}): FastifyInstance {
   const app = Fastify({ logger: opts.logger ?? false });
 
   app.register(
     async (v1) => {
-      // GET /api/v1/health — used by the uptime monitor (API_Documentation.md, section 12)
+      // GET /api/v1/health — used by the uptime monitor (API_Documentation.md §12)
       v1.get('/health', async (_req, reply) => {
         let db: HealthResponse['db'] = 'ok';
         try {
-          await opts.pool.query('select 1');
+          await opts.healthPool.query('select 1');
         } catch {
           db = 'down';
         }
         const body: HealthResponse = { status: db === 'ok' ? 'ok' : 'degraded', db, version: API_VERSION };
         return reply.code(db === 'ok' ? 200 : 503).send(body);
+      });
+
+      const { auth, apiPool } = opts;
+      if (!auth || !apiPool) return;
+
+      // Better Auth endpoints at /api/v1/auth/* (sign-in, sign-out, change-password, ...).
+      v1.route({
+        method: ['GET', 'POST'],
+        url: '/auth/*',
+        handler: async (req, reply) => {
+          const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
+          const response = await auth.handler(
+            new Request(url, {
+              method: req.method,
+              headers: fromNodeHeaders(req.headers),
+              body: req.method === 'GET' || req.body == null ? undefined : JSON.stringify(req.body),
+            }),
+          );
+          reply.code(response.status);
+          response.headers.forEach((value, key) => {
+            if (key !== 'set-cookie') reply.header(key, value);
+          });
+          const cookies = response.headers.getSetCookie();
+          if (cookies.length) reply.header('set-cookie', cookies);
+          return reply.send(response.body ? await response.text() : null);
+        },
+      });
+
+      // Every route below needs a signed-in user (bearer token from sign-in).
+      const requireUser = async (req: FastifyRequest, reply: FastifyReply) => {
+        const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+        if (!session) return sendError(reply, 401, 'UNAUTHENTICATED', 'Please sign in.');
+        req.userId = session.user.id;
+      };
+
+      // GET /api/v1/me (API_Documentation.md §2)
+      v1.get('/me', { preHandler: requireUser }, async (req, reply) => {
+        const me = await withUser(apiPool, req.userId!, (db) => loadMe(db, req.userId!));
+        if (!me) return sendError(reply, 404, 'NOT_FOUND', 'No profile for this login.');
+        return me;
       });
     },
     { prefix: '/api/v1' },
