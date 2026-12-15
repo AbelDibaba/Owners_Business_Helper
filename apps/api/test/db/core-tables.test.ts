@@ -76,6 +76,12 @@ describe('core access tables', () => {
     await expectError(`insert into profile (phone) values ('+251911000001')`, [], '23505'); // phone taken
   });
 
+  it('accepts the settings permission action', async () => {
+    const { roleId } = await seed();
+    await client.query(`insert into role_permission (role_id, module, action) values ($1, 'businesses', 'settings')`, [roleId]);
+    await expectError(`insert into role_permission (role_id, module, action) values ($1, 'businesses', 'export')`, [roleId], '23514');
+  });
+
   it('keeps one role name per account, and one built-in role per name', async () => {
     const { accountId } = await seed();
     await expectError(`insert into role (account_id, name) values ($1, 'Owner')`, [accountId], '23505');
@@ -83,7 +89,7 @@ describe('core access tables', () => {
     await expectError(`insert into role (account_id, name) values (null, 'Partner')`, [], '23505');
   });
 
-  it('gives the API role no DELETE, and the worker role full access', async () => {
+  it('gives the API role no DELETE except on role_permission, and the worker role full access', async () => {
     for (const t of CORE_TABLES) {
       const res = await client.query(
         `select has_table_privilege('app_api', $1, 'select') as api_select,
@@ -92,7 +98,12 @@ describe('core access tables', () => {
                 has_table_privilege('app_worker', $1, 'delete') as worker_delete`,
         [`public.${t}`],
       );
-      expect(res.rows[0], t).toEqual({ api_select: true, api_update: true, api_delete: false, worker_delete: true });
+      expect(res.rows[0], t).toEqual({
+        api_select: true,
+        api_update: true,
+        api_delete: t === 'role_permission',
+        worker_delete: true,
+      });
     }
   });
 });

@@ -48,9 +48,9 @@ Decisions I made while writing the tables. Please check these, and say if you wa
 - **Architecture** (approved): "Cloudflare Pages" → "Cloudflare Workers (static assets)" in the tech stack, system diagram, environments and cost table.
 - **Roadmap** (approved): the Week 1 first bullet now says "Cloudflare Workers (static assets)".
 
-Conflicts found, not yet changed (waiting for you):
-1. **Permission actions differ between docs.** Database Design `role_permission` lists `action` as "view, create, edit, approve, delete". API Documentation §13 has a "settings" column as well. I used the Database Design list. Proposed Database Design wording: "`action` (view, create, edit, approve, delete, settings)".
-2. **Removing a permission needs DELETE, but the API role has none.** Database Design says "no RLS policy allows DELETE for the `app_api` role". Taking a permission away from a role means deleting a `role_permission` row. Proposed Database Design wording, added to "No hard deletes": "except `role_permission` rows, which the API may delete when the owner removes a permission from a role (the change is still audited)".
+Conflicts found and fixed (both approved by you later on Day 2):
+1. **Permission actions differ between docs.** Database Design `role_permission` lists `action` as "view, create, edit, approve, delete". API Documentation §13 has a "settings" column as well. Database Design now reads "`action` (view, create, edit, approve, delete, settings)", and the migration's check list includes `settings`.
+2. **Removing a permission needs DELETE, but the API role has none.** Database Design says "no RLS policy allows DELETE for the `app_api` role". Taking a permission away from a role means deleting a `role_permission` row. Database Design "No hard deletes" now adds: "The one exception is `role_permission` rows, which the API may delete when the owner removes a permission from a role (the change is still audited)." The migration grants DELETE on `role_permission` to `app_api` only.
 
 ## What each thing does, explained simply
 
@@ -88,10 +88,9 @@ Conflicts found, not yet changed (waiting for you):
 
 ## What's blocked / waiting on you
 
-- **Approve or change the two doc conflicts above:** the "settings" action, and DELETE for `role_permission`.
 - **Check the table decisions above:** phone format, fiscal year format, built-in roles, membership status.
 - **Make sure the Cloudflare build for `main` uses the new deploy command.** I deployed production manually from my machine once, because the dashboard build only uploaded a preview.
-- **Merge pull request #4** (Day 2) into `main`.
+- **Merge pull request #4** (Day 2) into `main`, when you decide. You asked me not to merge it.
 - **Optional:** make the GitHub repo private, and add a branch rule that requires the CI check before merging.
 
 ## What I plan to do next
@@ -111,5 +110,6 @@ Mapped to PRD: the data foundations for escalations, tasks, money log, quick log
 - `scripts/check-migrations.sh`, `package.json`: `pnpm db:check` (all migrations up, all down, up again).
 - `db/migrations/20261215010000_create_app_roles.sql`: roles `app_api`, `app_worker`, `app_auth`, with default privileges.
 - `db/migrations/20261215020000_create_core_access_tables.sql`: the nine core tables, `private.touch_row()` trigger, RLS enabled.
-- `apps/api/test/db/core-tables.test.ts`: six database tests.
+- `apps/api/test/db/core-tables.test.ts`: seven database tests.
+- `Docs/Owners_Business_Helper_Database_Design.md`: "settings" action; `role_permission` DELETE exception (approved).
 - `context/STATE.md`, `context/week1/summary_daytwo.md`: state and this summary.

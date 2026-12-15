@@ -5,7 +5,7 @@ Last updated: Dec 15, 2026 (end of Day 1)
 ## Where we are
 
 - **Current day:** Day 2 done (Week 1). Next: Day 3.
-- **Branch:** `day2/ci-roles-core-tables`, PR #4 (waiting for merge approval). Days 1 and Cloudflare fixes are merged into `main`.
+- **Branch:** `day2/ci-roles-core-tables`, PR #4 (the user merges it; do not merge). Days 1 and Cloudflare fixes are merged into `main`.
 - **Latest summary:** `context/week1/summary_daytwo.md`.
 - **Week 1 split** (proposed; not written into the Roadmap):
 
@@ -39,6 +39,8 @@ Last updated: Dec 15, 2026 (end of Day 1)
 - Tables: standard columns on every table; `private.touch_row()` trigger raises `version` and `updated_at`; RLS enabled at creation; documented fixed lists as CHECK constraints.
 - Phone stored as E.164 (`+251...`). `business.fiscal_year_start` is `MM-DD` text. `role.account_id` null = built-in role. `membership.status` has no CHECK (no values in the docs).
 - `profile.id` → `auth.user.id` FK is added with the Better Auth tables (Day 5). `membership.contact_id` FK is added with `contact` (Day 3).
+- `role_permission.action` includes `settings`. `app_api` may DELETE only `role_permission` rows (approved exception to no hard deletes).
+- The user merges pull requests themselves unless they ask me to.
 - Branch per day, named `dayN/<topic>`; commit and push at end of day; ask before merging to `main`.
 
 ## Conventions
@@ -53,8 +55,6 @@ Last updated: Dec 15, 2026 (end of Day 1)
 - **Waiting for approval:** the `/health` "database down" response (HTTP 503, `{status: "degraded", db: "down"}`) needs an API doc update. Wording is in the Day 1 summary.
 - **Waiting for approval:** merge Day 1 branch into `main`.
 - Split Days 2–5 of Week 1.
-- **Doc conflict waiting:** `role_permission.action` has no "settings" in Database Design, but API §13 has it. Proposed wording is in the Day 2 summary.
-- **Doc conflict waiting:** the API role has no DELETE, but removing a permission deletes a `role_permission` row. Proposed wording is in the Day 2 summary.
 - The user should check the Cloudflare build for `main` uses deploy command `npx wrangler deploy --config apps/web/wrangler.jsonc`. Production was deployed manually once.
 - Check whether Render Postgres allows `CREATE ROLE` for the app roles before writing the roles and RLS migration.
 - Test Better Auth's admin API for creating phone + temporary-password users (Architecture §14).

@@ -117,7 +117,7 @@ create table public.role (
 create table public.role_permission (
   role_id uuid not null references public.role (id),
   module text not null,
-  action text not null check (action in ('view', 'create', 'edit', 'approve', 'delete')),
+  action text not null check (action in ('view', 'create', 'edit', 'approve', 'delete', 'settings')),
   scope text not null default 'all' check (scope in ('all', 'own', 'assigned')),
   created_at timestamptz not null default now(),
   created_by uuid references public.profile (id),
@@ -127,6 +127,8 @@ create table public.role_permission (
   archived_at timestamptz,
   primary key (role_id, module, action)
 );
+-- The one exception to "no hard deletes": removing a permission from a role deletes its row (audited).
+grant delete on public.role_permission to app_api;
 
 create table public.membership (
   id uuid primary key default gen_random_uuid(),

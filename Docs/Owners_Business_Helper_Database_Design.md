@@ -54,7 +54,7 @@ These tables define the owner's account, his businesses and who may do what in e
 | `business_module` | Modules switched on per business | `business_id`, `module` (escalations, tasks, reports, money, pipelines, units, stock, empties, trips, partners, receivables, ...), `enabled`, `settings` JSONB |
 | `location` | Showrooms, warehouses, stores, offices | `id`, `business_id`, `name`, `type`, `town`, `address`, `is_active` |
 | `role` | Built-in and custom roles | `id`, `account_id`, `name` (Owner, Manager, Staff, Board, Assistant, Accountant, Partner, custom), `is_system` |
-| `role_permission` | What a role may do | `role_id`, `module`, `action` (view, create, edit, approve, delete), `scope` (all, own, assigned) |
+| `role_permission` | What a role may do | `role_id`, `module`, `action` (view, create, edit, approve, delete, settings), `scope` (all, own, assigned) |
 | `membership` | A user's role in one business | `id`, `user_id`, `business_id`, `role_id`, `can_see_money`, `location_ids` uuid\[\] (null = all), `contact_id` (set when the user is an outside party, e.g. the clearing agent), `valid_until`, `status` |
 | `access_grant` | Narrow access to single records for outside parties | `id`, `membership_id`, `record_type`, `record_id` (e.g. one shipment), `actions`, `granted_by`, `revoked_at` |
 | `approval_rule` | When an item needs owner approval | `id`, `business_id`, `record_type`, `condition` JSONB (e.g. amount > 100,000 ETB), `approver_role_id` or `approver_user_id` |
@@ -161,7 +161,7 @@ These tables carry the activity-visibility and conflict rules (ACT and CNF in th
 - **Indexes**: `(business_id, status)` and `(business_id, created_at desc)` on main tables; `(record_type, record_id)` on activity, document, note and follower tables; `(user_id, read_at)` on notification; GIN index on `custom` where custom fields are searched
 - **Uniqueness**: `profile.phone` and the Better Auth phone number; `profile.email` when set; `unit (business_id, serial_no)`; `(business_id, code)` on coded tables; `membership (user_id, business_id)`
 - **Checks**: amounts not negative (direction carries the sign); `fx_rate > 0`; `amount_etb = amount * fx_rate` set by the app and checked in a trigger
-- **No hard deletes**: no RLS policy allows DELETE for the `app_api` role; archiving sets `archived_at`. The `app_worker` role (which bypasses RLS) is used only by the Node.js worker and a few admin operations in the API; migrations run as the owner role `app_owner`
+- **No hard deletes**: no RLS policy allows DELETE for the `app_api` role; archiving sets `archived_at`. The one exception is `role_permission` rows, which the API may delete when the owner removes a permission from a role (the change is still audited). The `app_worker` role (which bypasses RLS) is used only by the Node.js worker and a few admin operations in the API; migrations run as the owner role `app_owner`
 - **Backups**: Render Postgres managed backups, with point-in-time recovery on a paid plan once real data is in, plus a weekly `pg_dump` kept in separate storage; a monthly restore test into staging
 - **Reporting**: the owner's dashboard reads from views (stock balance, empties outstanding, receivables aging, units by status, money per business per day) so the core tables stay simple
 
