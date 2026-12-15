@@ -7,6 +7,8 @@ export interface Config {
   betterAuthSecret: string;
   betterAuthUrl: string;
   webOrigin: string;
+  /** API_DOCS_ENABLED=true serves the OpenAPI reference at /api/docs (local and staging only). */
+  apiDocsEnabled: boolean;
 }
 
 function required(name: string): string {
@@ -24,5 +26,6 @@ export function loadConfig(): Config {
     betterAuthSecret: required('BETTER_AUTH_SECRET'),
     betterAuthUrl: required('BETTER_AUTH_URL'),
     webOrigin: required('WEB_ORIGIN'),
+    apiDocsEnabled: process.env.API_DOCS_ENABLED === 'true',
   };
 }

@@ -37,6 +37,20 @@ Sample logins (local only):
 
 Running the seed again puts the manager back on the temporary password.
 
+## API reference and Postman
+
+With `API_DOCS_ENABLED=true` (the default in `.env.example`), the running API serves:
+
+- http://localhost:3000/api/docs: Swagger UI, for browsing and trying the endpoints.
+- http://localhost:3000/api/docs/json: the OpenAPI 3.1 file.
+
+To use it in Postman:
+1. Choose **Import**, paste `http://localhost:3000/api/docs/json`, and import it as a collection.
+2. Call `POST /api/v1/auth/sign-in/phone-number` with `{ "phoneNumber": "+251911000001", "password": "owner-dev-pass" }`.
+3. Copy the `set-auth-token` response header into the collection's **Authorization** setting as a Bearer token.
+
+Production runs with `API_DOCS_ENABLED=false`, so the reference is not public.
+
 ## Checks
 
 ```sh
