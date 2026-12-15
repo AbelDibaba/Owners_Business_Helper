@@ -8,3 +8,15 @@ export function toJsonSchema(schema: z.ZodType): Record<string, unknown> {
   const { $schema: _dialect, ...rest } = z.toJSONSchema(schema) as Record<string, unknown>;
   return rest;
 }
+
+export type FieldProblem = { path: string; message: string };
+
+/** Checks input against a schema; on failure lists each problem by field path. */
+export function validate<T extends z.ZodType>(
+  schema: T,
+  input: unknown,
+): { ok: true; data: z.infer<T> } | { ok: false; fields: FieldProblem[] } {
+  const result = schema.safeParse(input);
+  if (result.success) return { ok: true, data: result.data };
+  return { ok: false, fields: result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) };
+}

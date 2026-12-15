@@ -1,4 +1,18 @@
-import { meResponseSchema, type MeResponse } from '@obh/shared';
+import {
+  meResponseSchema,
+  type Business,
+  type BusinessModule,
+  type ChecklistItem,
+  type CreateBusinessRequest,
+  type CreateChecklistItemRequest,
+  type CreateLocationRequest,
+  type Location,
+  type MeResponse,
+  type Template,
+  type UpdateBusinessRequest,
+  type UpdateChecklistItemRequest,
+  type UpdateLocationRequest,
+} from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
 const TOKEN_KEY = 'obh.session';
@@ -9,10 +23,12 @@ export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 export class ApiError extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string, message: string) {
+  details: Record<string, unknown>;
+  constructor(status: number, code: string, message: string, details: Record<string, unknown> = {}) {
     super(message);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -27,7 +43,7 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
     // API errors use { error: { code, message } }; Better Auth uses { code, message }.
     const err = body.error ?? body;
     if (res.status === 401 && path !== '/auth/sign-in/phone-number') clearToken();
-    throw new ApiError(res.status, err.code ?? 'UNKNOWN', err.message ?? res.statusText);
+    throw new ApiError(res.status, err.code ?? 'UNKNOWN', err.message ?? res.statusText, err.details ?? {});
   }
   return res;
 }
@@ -64,3 +80,39 @@ export async function fetchMe(): Promise<MeResponse> {
   const res = await call('/me');
   return meResponseSchema.parse(await res.json());
 }
+
+// ---------------------------------------------------------------- JSON helpers
+
+async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await call(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  return (await res.json()) as T;
+}
+const get = <T>(path: string) => send<T>('GET', path);
+type List<T> = { data: T[]; nextCursor: string | null };
+
+// ---------------------------------------------------------------- businesses (API_Documentation.md §4)
+
+export const listTemplates = () => get<List<Template>>('/templates').then((r) => r.data);
+export const listBusinesses = (includeArchived = false) =>
+  get<List<Business>>(`/businesses${includeArchived ? '?includeArchived=true' : ''}`).then((r) => r.data);
+export const createBusiness = (body: CreateBusinessRequest) => send<Business>('POST', '/businesses', body);
+export const getBusiness = (id: string) => get<Business>(`/businesses/${id}`);
+export const updateBusiness = (id: string, body: UpdateBusinessRequest) => send<Business>('PATCH', `/businesses/${id}`, body);
+export const archiveBusiness = (id: string) => send<Business>('DELETE', `/businesses/${id}`);
+
+export const getModules = (id: string) => get<List<BusinessModule>>(`/businesses/${id}/modules`).then((r) => r.data);
+export const setModules = (id: string, modules: BusinessModule[]) =>
+  send<List<BusinessModule>>('PUT', `/businesses/${id}/modules`, { modules }).then((r) => r.data);
+
+export const listLocations = (id: string) => get<List<Location>>(`/businesses/${id}/locations`).then((r) => r.data);
+export const createLocation = (id: string, body: CreateLocationRequest) => send<Location>('POST', `/businesses/${id}/locations`, body);
+export const updateLocation = (id: string, locationId: string, body: UpdateLocationRequest) =>
+  send<Location>('PATCH', `/businesses/${id}/locations/${locationId}`, body);
+export const archiveLocation = (id: string, locationId: string) =>
+  send<Location>('DELETE', `/businesses/${id}/locations/${locationId}`);
+
+export const listChecklist = (id: string) => get<List<ChecklistItem>>(`/businesses/${id}/checklist`).then((r) => r.data);
+export const createChecklistItem = (id: string, body: CreateChecklistItemRequest) =>
+  send<ChecklistItem>('POST', `/businesses/${id}/checklist`, body);
+export const updateChecklistItem = (id: string, itemId: string, body: UpdateChecklistItemRequest) =>
+  send<ChecklistItem>('PATCH', `/businesses/${id}/checklist/${itemId}`, body);

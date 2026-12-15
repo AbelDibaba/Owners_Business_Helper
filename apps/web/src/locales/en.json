@@ -26,7 +26,8 @@
     "business": "Business",
     "allBusinesses": "All businesses",
     "signOut": "Sign out",
-    "language": "አማርኛ"
+    "language": "አማርኛ",
+    "menu": "Menu"
   },
   "today": {
     "title": "Today",
@@ -39,5 +40,110 @@
     "yourBusinesses": "Your businesses"
   },
   "loading": "Loading…",
-  "loadFailed": "Could not load. Check your connection and try again."
+  "loadFailed": "Could not load. Check your connection and try again.",
+  "businesses": {
+    "title": "Businesses",
+    "add": "Add business",
+    "none": "No businesses yet."
+  },
+  "business": {
+    "status": {
+      "registering": "Being registered",
+      "active": "Active",
+      "paused": "Paused",
+      "closed": "Closed"
+    },
+    "statusLabel": "Status",
+    "archived": "Archived",
+    "notFound": "This business was not found, or you are not a member of it.",
+    "details": "Details",
+    "name": "Business name",
+    "runMode": "Who runs it",
+    "runModes": {
+      "managed": "A manager runs it",
+      "owner_run": "I run it myself"
+    },
+    "sector": "Sector",
+    "tin": "TIN",
+    "licenseNo": "Trade license number",
+    "fiscalYearStart": "Fiscal year starts",
+    "fiscalYearStartHint": "Month and day, e.g. 07-08 for July 8",
+    "invalid": "Some fields are not valid. Check them and try again.",
+    "modules": "Modules",
+    "modulesHint": "Switch on only what this business uses.",
+    "locations": "Locations",
+    "archiveTitle": "Archive this business",
+    "archiveHint": "It leaves your lists, but its history stays readable.",
+    "archiveConfirm": "Archive {{name}}?",
+    "archive": "Archive business"
+  },
+  "newBusiness": {
+    "title": "Add a business",
+    "template": "Start from",
+    "switchesOn": "Switches on: {{modules}}.",
+    "checklistCount_one": "Adds {{count}} setup step.",
+    "checklistCount_other": "Adds {{count}} setup steps.",
+    "alreadyOperating": "Already operating",
+    "alreadyOperatingHint": "Leave unticked while it is still being registered.",
+    "firstLocation": "First location (optional)",
+    "submit": "Create business",
+    "failed": "Could not create the business. Try again.",
+    "nameRequired": "Enter the business name."
+  },
+  "templates": {
+    "importAndSales": {
+      "name": "Import and sales",
+      "description": "Importing and selling goods, e.g. EV bajaj"
+    },
+    "distribution": {
+      "name": "Distribution",
+      "description": "Distributing products to shops, e.g. soft drinks"
+    },
+    "structuredOrganization": {
+      "name": "Structured organization",
+      "description": "Member organizations with a board, e.g. a SACCO"
+    },
+    "blank": {
+      "name": "Blank",
+      "description": "Start with the basics and switch on what you need"
+    }
+  },
+  "modules": {
+    "escalations": "Escalations",
+    "tasks": "Tasks",
+    "money": "Money",
+    "contacts": "Contacts",
+    "documents": "Documents",
+    "notes": "Notes",
+    "calendar": "Calendar",
+    "reports": "Reports",
+    "pipelines": "Pipelines",
+    "units": "Tracked units"
+  },
+  "location": {
+    "name": "Location name",
+    "type": "Type",
+    "town": "Town",
+    "types": {
+      "showroom": "Showroom",
+      "warehouse": "Warehouse",
+      "store": "Store",
+      "office": "Office"
+    },
+    "none": "No locations yet.",
+    "remove": "Remove",
+    "add": "Add location"
+  },
+  "checklist": {
+    "title": "Setup checklist",
+    "progress": "{{done}} of {{total}} done",
+    "due": "Due {{date}}",
+    "newItem": "New step",
+    "add": "Add"
+  },
+  "save": "Save",
+  "saving": "Saving…",
+  "saved": "Saved.",
+  "saveFailed": "Could not save. Try again.",
+  "conflict": "Someone else changed this while you were editing. Their version is shown; make your change again."
 }

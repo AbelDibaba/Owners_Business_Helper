@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, useNavigate } from 'react-router';
+import { NavLink, Navigate, Outlet, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
 import { setLanguage } from '../lib/i18n.ts';
@@ -41,6 +41,23 @@ export function AppLayout() {
       <header className="sticky top-0 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2">
           <span className="font-semibold text-emerald-800">{t('appName')}</span>
+          <nav aria-label={t('layout.menu')} className="order-last flex w-full gap-1 text-sm sm:order-none sm:w-auto">
+            {[
+              { to: '/', label: t('today.title'), end: true },
+              { to: '/businesses', label: t('businesses.title'), end: false },
+            ].map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-2 ${isActive ? 'bg-emerald-50 font-medium text-emerald-800' : 'text-slate-600 hover:bg-slate-100'}`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
           <label className="ml-auto flex items-center gap-2 text-sm">
             <span className="sr-only">{t('layout.business')}</span>
             <select

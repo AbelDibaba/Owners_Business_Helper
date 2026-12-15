@@ -6,6 +6,8 @@ import type { Auth } from './auth.ts';
 import { withUser } from './db.ts';
 import { loadMe } from './me.ts';
 import { errorReply, registerOpenApi } from './openapi.ts';
+import { installErrorHandler, sendError } from './http.ts';
+import { businessRoutes } from './routes/businesses.ts';
 
 export const API_VERSION = '0.1.0';
 
@@ -15,10 +17,7 @@ declare module 'fastify' {
   }
 }
 
-/** The one error shape for every endpoint (API_Documentation.md §1 "Errors"). */
-export function sendError(reply: FastifyReply, status: number, code: string, message: string, details = {}) {
-  return reply.code(status).send({ error: { code, message, details } });
-}
+export { sendError };
 
 export function buildApp(opts: {
   healthPool: pg.Pool;
@@ -33,6 +32,10 @@ export function buildApp(opts: {
   // Route `response` schemas are there for the OpenAPI reference; replies are sent as plain JSON,
   // so the schemas never strip or reshape what a handler returns.
   app.setSerializerCompiler(() => (data) => JSON.stringify(data));
+  // Likewise, request schemas are documentation: handlers validate input with the shared Zod schemas
+  // (parse() in http.ts), so there is one set of rules and one error shape.
+  app.setValidatorCompiler(() => () => true);
+  installErrorHandler(app);
 
   if (opts.docsServerUrl) registerOpenApi(app, opts.docsServerUrl);
 
@@ -120,6 +123,8 @@ export function buildApp(opts: {
         return me;
         },
       );
+
+      businessRoutes(v1, { apiPool, requireUser });
     },
     { prefix: '/api/v1' },
   );

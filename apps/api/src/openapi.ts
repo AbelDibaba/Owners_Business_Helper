@@ -122,6 +122,7 @@ export function registerOpenApi(app: FastifyInstance, serverUrl: string) {
       tags: [
         { name: 'Auth', description: 'Login and sessions (Better Auth)' },
         { name: 'Me', description: 'The signed-in user' },
+        { name: 'Businesses', description: 'Businesses, templates, modules, locations and setup checklist' },
         { name: 'System', description: 'Health and monitoring' },
       ],
       components: {
