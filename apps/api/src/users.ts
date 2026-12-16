@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import type pg from 'pg';
 import type { Auth } from './auth.ts';
 
@@ -26,4 +27,27 @@ export async function createUserWithProfile(
     [user.id, input.fullName, input.phone, input.mustChangePassword, input.createdBy ?? null],
   );
   return user.id;
+}
+
+// Letters and digits that are hard to confuse when read aloud or copied by hand (no 0/o, 1/l/i).
+const PASSWORD_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+/** A temporary password such as "h7kq-m3xz-9tdp": 12 random characters in three groups. */
+export function generateTemporaryPassword(): string {
+  const group = () => Array.from({ length: 4 }, () => PASSWORD_ALPHABET[randomInt(PASSWORD_ALPHABET.length)]).join('');
+  return `${group()}-${group()}-${group()}`;
+}
+
+/**
+ * Gives a user a new owner-issued temporary password (API_Documentation.md §5 reset-password):
+ * signs them out everywhere and makes them choose their own password at the next sign-in.
+ */
+export async function resetToTemporaryPassword(auth: Auth, workerPool: pg.Pool, userId: string, resetBy: string) {
+  const temporaryPassword = generateTemporaryPassword();
+  const ctx = await auth.$context;
+  await ctx.internalAdapter.updatePassword(userId, await ctx.password.hash(temporaryPassword));
+  await ctx.internalAdapter.deleteUserSessions(userId);
+  await workerPool.query(
+    `update profile set must_change_password = true, updated_by = $2 where id = $1`, [userId, resetBy]);
+  return temporaryPassword;
 }

@@ -29,14 +29,11 @@ import {
 import { uuidv7 } from '@obh/shared/server';
 import { withUser } from '../db.ts';
 import { HttpError, forbidden, notFound, parse } from '../http.ts';
-import { errorReply } from '../openapi.ts';
+import {
+  UUID, checkAccess, childParams, common, conflict, businessParams, iso, json, pick, updateVersioned, ymd, type Db,
+} from './common.ts';
 
-type Db = pg.PoolClient;
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const iso = (v: Date | null) => (v ? v.toISOString() : null);
-const ymd = (v: Date | string | null) =>
-  v == null ? null : typeof v === 'string' ? v : `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
+const tags = ['Businesses'];
 
 // ---------------------------------------------------------------- row mapping
 
@@ -88,7 +85,7 @@ const toTemplate = (r: any): Template => ({
   checklist: r.config.checklist ?? [],
 });
 
-// ---------------------------------------------------------------- loaders and checks
+// ---------------------------------------------------------------- loaders
 
 async function loadBusiness(db: Db, id: string) {
   const { rows } = await db.query(`select ${BUSINESS_COLS} from business where id = $1`, [id]);
@@ -109,71 +106,7 @@ async function loadModules(db: Db, businessId: string): Promise<BusinessModule[]
   return MODULES.map((module) => ({ module, enabled: on.get(module) ?? false }));
 }
 
-/** 404 unless the user belongs to the business; with `owner`, 403 unless they own it. */
-async function checkAccess(db: Db, businessId: string, need: 'member' | 'owner') {
-  if (!UUID.test(businessId)) throw notFound('Business');
-  const { rows } = await db.query(
-    `select private.has_membership($1) as member, private.is_business_owner($1) as owner`, [businessId]);
-  if (!rows[0].member) throw notFound('Business');
-  if (need === 'owner' && !rows[0].owner) throw forbidden('Only the owner can change business settings.');
-}
-
-/**
- * Updates one row only if `version` still matches (API_Documentation.md "version conflicts").
- * 409 VERSION_CONFLICT with the current record if someone saved first; 404 if it is gone.
- */
-async function updateVersioned<T>(
-  db: Db,
-  opts: {
-    table: string;
-    where: Record<string, string>;
-    version: number;
-    sets: Record<string, unknown>;
-    userId: string;
-    load: () => Promise<T | null>;
-    what: string;
-  },
-): Promise<T> {
-  const sets: Record<string, unknown> = { ...opts.sets, updated_by: opts.userId };
-  const cols = Object.keys(sets);
-  const whereCols = Object.keys(opts.where);
-  const values = [...cols.map((c) => sets[c]), ...whereCols.map((c) => opts.where[c]), opts.version];
-  const sql =
-    `update ${opts.table} set ${cols.map((c, i) => `${c} = $${i + 1}`).join(', ')} ` +
-    `where ${whereCols.map((c, i) => `${c} = $${cols.length + i + 1}`).join(' and ')} ` +
-    `and version = $${values.length}`;
-  const res = await db.query(sql, values);
-  if (res.rowCount === 0) {
-    const current = await opts.load();
-    if (!current) throw notFound(opts.what);
-    throw new HttpError(409, 'VERSION_CONFLICT', `This ${opts.what.toLowerCase()} was changed by someone else after you opened it.`, { current });
-  }
-  return (await opts.load())!;
-}
-
-/** Copies only the fields present in the request into column names. */
-function pick(body: Record<string, unknown>, map: Record<string, string>) {
-  const out: Record<string, unknown> = {};
-  for (const [field, col] of Object.entries(map)) if (body[field] !== undefined) out[col] = body[field];
-  return out;
-}
-
 // ---------------------------------------------------------------- OpenAPI helpers
-
-const json = toJsonSchema;
-const tags = ['Businesses'];
-const businessParams = { type: 'object', properties: { businessId: { type: 'string', format: 'uuid' } } };
-const childParams = (key: string) => ({
-  type: 'object',
-  properties: { businessId: { type: 'string', format: 'uuid' }, [key]: { type: 'string', format: 'uuid' } },
-});
-const common = {
-  400: errorReply('Some fields are not valid'),
-  401: errorReply('Not signed in'),
-  403: errorReply('Only the owner may do this'),
-  404: errorReply('Not found, or not visible to you'),
-};
-const conflict = { 409: errorReply('Changed by someone else (VERSION_CONFLICT); details.current holds it now') };
 
 // ---------------------------------------------------------------- routes
 

@@ -145,5 +145,59 @@
   "saving": "Saving…",
   "saved": "Saved.",
   "saveFailed": "Could not save. Try again.",
-  "conflict": "Someone else changed this while you were editing. Their version is shown; make your change again."
+  "conflict": "Someone else changed this while you were editing. Their version is shown; make your change again.",
+  "cancel": "Cancel",
+  "members": {
+    "title": "People",
+    "invite": "Invite someone",
+    "fullName": "Full name",
+    "role": "Role",
+    "canSeeMoney": "Can see money",
+    "canSeeMoneyHint": "Amounts, balances and the money log. Without it they can still record entries.",
+    "locations": "Locations",
+    "locationsHint": "Tick none for all locations.",
+    "sendInvite": "Invite",
+    "alreadyMember": "This person is already a member of this business.",
+    "passwordFor": "Temporary password for {{name}}",
+    "temporaryPassword": "Temporary password",
+    "passwordOnce": "It is shown only now. Send it to them yourself; they will choose their own password when they first sign in.",
+    "copyMessage": "Copy message",
+    "copied": "Copied",
+    "done": "Done",
+    "existingLogin": "{{name}} already has a login and can sign in with their own password.",
+    "message": "Owner Business Helper\nSign in at: {{url}}\nPhone: {{phone}}\nTemporary password: {{password}}\nYou will choose your own password when you first sign in.",
+    "seesMoney": "Sees money",
+    "notSignedInYet": "Temporary password",
+    "edit": "Edit",
+    "resetPassword": "Reset password",
+    "remove": "Remove",
+    "resetConfirm": "Give {{name}} a new temporary password? They will be signed out everywhere.",
+    "removeConfirm": "Remove {{name}} from this business? Their history stays.",
+    "resetRefused": "This person also uses the app for another owner, so only they can change their password."
+  },
+  "roles": {
+    "title": "Roles",
+    "intro": "What each role may do. Money amounts stay hidden unless a person's \"Can see money\" is ticked.",
+    "newRole": "New role name",
+    "add": "Add role",
+    "nameTaken": "A role with this name already exists.",
+    "permissionsOf": "Permissions of {{name}}",
+    "save": "Save permissions",
+    "actions": {
+      "view": "View",
+      "create": "Add",
+      "edit": "Edit",
+      "approve": "Approve",
+      "delete": "Remove",
+      "settings": "Settings"
+    },
+    "names": {
+      "Owner": "Owner",
+      "Manager": "Manager",
+      "Staff": "Staff",
+      "Board member": "Board member",
+      "Assistant": "Assistant",
+      "Accountant": "Accountant"
+    }
+  }
 }

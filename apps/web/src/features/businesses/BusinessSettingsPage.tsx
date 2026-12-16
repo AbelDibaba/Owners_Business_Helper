@@ -29,6 +29,7 @@ import {
 } from '../../lib/api.ts';
 import { Badge, Button, Card, CheckRow, ErrorText, Field, SecondaryButton, SelectField } from '../../components/ui.tsx';
 import { ownsBusiness, statusTone } from './common.ts';
+import { MembersSection } from './MembersSection.tsx';
 
 // One business: details and status, modules, locations, setup checklist
 // (API_Documentation.md §4; PRD BUS-1, BUS-2, BUS-3, CHK-1). Members can read; only the owner edits.
@@ -57,6 +58,7 @@ export function BusinessSettingsPage() {
         </div>
       </div>
       <ChecklistSection businessId={businessId} canEdit={canEdit} />
+      <MembersSection businessId={businessId} canEdit={canEdit && !b.archivedAt} />
       <DetailsSection business={b} canEdit={canEdit} />
       <ModulesSection businessId={businessId} canEdit={canEdit} />
       <LocationsSection businessId={businessId} canEdit={canEdit} />

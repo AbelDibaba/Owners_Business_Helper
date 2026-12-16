@@ -123,6 +123,8 @@ export function registerOpenApi(app: FastifyInstance, serverUrl: string) {
         { name: 'Auth', description: 'Login and sessions (Better Auth)' },
         { name: 'Me', description: 'The signed-in user' },
         { name: 'Businesses', description: 'Businesses, templates, modules, locations and setup checklist' },
+        { name: 'Members', description: 'People in a business: invites, roles, money visibility, password resets' },
+        { name: 'Roles', description: 'Standard and custom roles and their permissions' },
         { name: 'System', description: 'Health and monitoring' },
       ],
       components: {

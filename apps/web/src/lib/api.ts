@@ -12,6 +12,14 @@ import {
   type UpdateBusinessRequest,
   type UpdateChecklistItemRequest,
   type UpdateLocationRequest,
+  type CreateRoleRequest,
+  type InviteMemberRequest,
+  type InviteMemberResponse,
+  type Member,
+  type ResetPasswordResponse,
+  type Role,
+  type UpdateMemberRequest,
+  type UpdateRoleRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -116,3 +124,19 @@ export const createChecklistItem = (id: string, body: CreateChecklistItemRequest
   send<ChecklistItem>('POST', `/businesses/${id}/checklist`, body);
 export const updateChecklistItem = (id: string, itemId: string, body: UpdateChecklistItemRequest) =>
   send<ChecklistItem>('PATCH', `/businesses/${id}/checklist/${itemId}`, body);
+
+// ---------------------------------------------------------------- roles and members (API_Documentation.md §5)
+
+export const listRoles = () => get<List<Role>>('/roles').then((r) => r.data);
+export const createRole = (body: CreateRoleRequest) => send<Role>('POST', '/roles', body);
+export const updateRole = (roleId: string, body: UpdateRoleRequest) => send<Role>('PATCH', `/roles/${roleId}`, body);
+
+export const listMembers = (businessId: string) => get<List<Member>>(`/businesses/${businessId}/members`).then((r) => r.data);
+export const inviteMember = (businessId: string, body: InviteMemberRequest) =>
+  send<InviteMemberResponse>('POST', `/businesses/${businessId}/members`, body);
+export const updateMember = (businessId: string, membershipId: string, body: UpdateMemberRequest) =>
+  send<Member>('PATCH', `/businesses/${businessId}/members/${membershipId}`, body);
+export const removeMember = (businessId: string, membershipId: string) =>
+  send<Member>('DELETE', `/businesses/${businessId}/members/${membershipId}`);
+export const resetMemberPassword = (businessId: string, userId: string) =>
+  send<ResetPasswordResponse>('POST', `/businesses/${businessId}/members/${userId}/reset-password`);
