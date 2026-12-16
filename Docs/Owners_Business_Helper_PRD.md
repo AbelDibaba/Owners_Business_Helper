@@ -113,7 +113,7 @@ Managed, structured organizations with managers, staff and a board. The app does
 
 ### New business or new company
 
-Adding a business starts a setup checklist from its template, for example: trade name and registration, TIN, trade license, bank account, premises lease, insurance, sector permits, first staff hired. The business stays in "being registered" status until the checklist is done.
+Adding a business starts a setup checklist from its template, for example: trade name and registration, TIN, trade license, bank account, premises lease, insurance, sector permits, first staff hired. A new business starts in "being registered" status unless the owner marks it as already operating; the owner switches it to active when ready.
 
 ## Functional requirements
 

@@ -1,14 +1,19 @@
 # Project State
 
-Last updated: Dec 15, 2026 (end of Day 5, end of Week 1)
+Last updated: Dec 15, 2026 (end of Day 6, Week 2)
 
 ## Where we are
 
-- **Current day:** Week 1 done (Days 1–5). Next: Day 6, the start of Week 2 ("Businesses, people, escalations, tasks").
-- **Branch:** `day5/login-me-layout`, PR open against `main`. The user merges; do not merge. Days 1–4 are in `main`. Always branch from `main` after the user merges, and target `main`.
-- **Latest summaries:** `context/week1/summary_dayfive.md`, `context/week1/summary_weekone.md`.
-- **Week 1 "done when":** sign-in and seeing businesses work locally and in browser tests. Staging waits for Render (Week 2).
-- **Live web app** (no API behind it yet): https://owners-business-helper.abelassefa1292.workers.dev
+- **Current day:** Day 6 done (businesses from templates, modules, locations, setup checklist). Next: Day 7, invites.
+- **Week 2 plan (agreed):**
+  - Day 6: businesses and templates;
+  - Day 7: invite members by phone with a temporary password, roles, money visibility, reset password;
+  - Day 8: escalations API and inbox;
+  - Day 9: one-tap decisions on the phone, then tasks;
+  - Day 10: task views (my tasks, overdue) and Render staging. The user has no Render account yet; give step-by-step instructions on Day 10.
+- **Branch:** `day6/businesses-templates`, PR open against `main`. The user merges; do not merge. Everything up to the OpenAPI PR (#10) is in `main`. Always branch from `main` and target `main`.
+- **Latest summaries:** `context/week2/summary_daysix.md`; last week: `context/week1/summary_weekone.md`.
+- **Live web app** (no API behind it yet): https://owners-business-helper.abelassefa1292.workers.dev. The Cloudflare production deploy now works: build `pnpm --filter @obh/web build`, deploy `npx wrangler deploy --config apps/web/wrangler.jsonc`.
 
 ## Standing decisions (one line each)
 
@@ -23,6 +28,12 @@ Last updated: Dec 15, 2026 (end of Day 5, end of Week 1)
 - **Telegram:** not used for login; the bot stays in Week 5.
 - **`/me`:** profile, `mustChangePassword`, account (owned first), memberships with role, `canSeeMoney`, permissions (`["*"]` for the owner, else `module.action`).
 - **API docs:** `@fastify/swagger` + `@fastify/swagger-ui` at `/api/docs` (JSON at `/api/docs/json`, for Postman), on only when `API_DOCS_ENABLED=true` (local and staging). Route schemas come from shared Zod via `toJsonSchema()`; the Better Auth endpoints are hand-written in `apps/api/src/openapi.ts`. Every new route needs `schema` (tags, summary, response).
+- **Templates:** four built-in ones (PRD names): Import and sales (e.g. EV), Distribution (e.g. soft drinks), Structured organization (e.g. SACCO), Blank. Fixed ids `01930000-0000-7000-8000-00000000000{1..4}`; `config` holds description, sector, modules, checklist.
+- **Modules (MVP):** escalations, tasks, money, contacts, documents, notes, calendar, reports, pipelines, units (`MODULES` in shared). Every business has a `business_module` row for each; no template = escalations, tasks, notes.
+- **New business:** starts `registering` unless `alreadyOperating`; the owner switches it to active. Creating it adds the owner's membership (Owner role; created if missing), modules, checklist and locations.
+- **Business settings:** only the owner changes businesses, modules, locations and checklist; members read them.
+- **Input and errors in the API:** handlers validate with the shared Zod schemas (`parse()` in `apps/api/src/http.ts`); Fastify's own validator and serializer are switched off. Throw `HttpError`; Postgres 42501 → 403, 23505 → 409.
+- **Updates:** `updateVersioned()` (in `routes/businesses.ts`) gives 409 `VERSION_CONFLICT` with `details.current`.
 - **Errors:** `{ error: { code, message, details } }`. Better Auth endpoints use their own format.
 - **RLS:** full members read; `private.can()` is needed to create or edit (the owner is always allowed); outside parties (`membership.contact_id`) see only granted records; settings are owner-only; the General space is owner-only (plus a task's assignee).
 - **Money:** `money_entry` needs `can_see_money`. Read `escalation_v`, `note_v` and `unit_v`; rebuild them when their tables gain columns.
@@ -43,6 +54,8 @@ Last updated: Dec 15, 2026 (end of Day 5, end of Week 1)
   - API test files run one at a time;
   - DB tests use phones +25191799…;
   - auth tests use random +2519178…/+2519179…;
+  - business tests use random +2519176…/+2519177…;
+  - browser tests name throwaway businesses `E2E …`; global setup archives leftovers;
   - the dev seed uses +251911000001/2.
 - **CI:** db:check, dev users, typecheck, tests, web build, Playwright (Pixel 7) with the dev seed.
 - **Git:** branch per day, named `dayN/<topic>`; commit and push at end of day; open a PR against `main`; the user merges.
@@ -55,7 +68,9 @@ Last updated: Dec 15, 2026 (end of Day 5, end of Week 1)
 
 ## Open items
 
-- **PR #9** (approved `/me` doc wording) and the OpenAPI PR are waiting for the user to merge.
+- **Day 6 PR** is waiting for the user to merge.
+- **Checklist titles** from templates are stored in English; translating them is not decided yet.
+- **A brand-new owner with no business** sees no "Add business" button: the web app treats "owner" as holding `*` in some business. Revisit when accounts can be created.
 - **Render staging (Week 2):**
   - API and Postgres;
   - roles migration on Render (check `CREATE ROLE` is allowed);

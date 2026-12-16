@@ -39,6 +39,12 @@ describe('OpenAPI reference', () => {
         '/api/v1/auth/change-password',
         '/api/v1/auth/sign-out',
         '/api/v1/auth/get-session',
+        '/api/v1/templates',
+        '/api/v1/businesses',
+        '/api/v1/businesses/{businessId}',
+        '/api/v1/businesses/{businessId}/modules',
+        '/api/v1/businesses/{businessId}/locations/{locationId}',
+        '/api/v1/businesses/{businessId}/checklist/{itemId}',
       ]),
     );
     // The Better Auth catch-all is hidden; the hand-written entries describe it instead.

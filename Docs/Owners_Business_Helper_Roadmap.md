@@ -62,7 +62,7 @@ The start date (Dec 22, 2026) is an example; every date moves with the actual st
 
 ### Week 2 (days 6–10): Businesses, people, escalations, tasks
 
-- Create a business from a template (EV, Soft drinks, SACCO, Blank); locations; modules on/off
+- Create a business from a template (Import and sales, e.g. EV; Distribution, e.g. soft drinks; Structured organization, e.g. SACCO; Blank); locations; modules on/off; setup checklist
 - Invite members by phone with an owner-issued temporary password, assign roles, money visibility
 - Escalations: raise, inbox, one-tap decision (approve, reject, comment, convert to task)
 - Tasks: create, assign, due dates, complete; "my tasks" and "overdue"

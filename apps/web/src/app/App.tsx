@@ -4,6 +4,9 @@ import { AppLayout } from './AppLayout.tsx';
 import { SignInPage } from '../features/auth/SignInPage.tsx';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage.tsx';
 import { TodayPage } from '../features/dashboard/TodayPage.tsx';
+import { BusinessesPage } from '../features/businesses/BusinessesPage.tsx';
+import { NewBusinessPage } from '../features/businesses/NewBusinessPage.tsx';
+import { BusinessSettingsPage } from '../features/businesses/BusinessSettingsPage.tsx';
 
 const queryClient = new QueryClient();
 
@@ -16,6 +19,9 @@ export function App() {
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route element={<AppLayout />}>
             <Route index element={<TodayPage />} />
+            <Route path="businesses" element={<BusinessesPage />} />
+            <Route path="businesses/new" element={<NewBusinessPage />} />
+            <Route path="businesses/:businessId" element={<BusinessSettingsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

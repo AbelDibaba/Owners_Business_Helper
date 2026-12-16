@@ -6,9 +6,17 @@ import { createAuth } from '../src/auth.ts';
 import { loadConfig } from '../src/config.ts';
 import { createPool } from '../src/db.ts';
 import { createUserWithProfile } from '../src/users.ts';
+import { MODULES } from '@obh/shared';
 
 export const DEV_OWNER = { fullName: 'Owner (dev)', phone: '+251911000001', password: 'owner-dev-pass' };
 export const DEV_MANAGER = { fullName: 'Manager (dev)', phone: '+251911000002', password: 'manager-temp-pass' };
+const DEV_ACCOUNT = 'Owner Group (dev)';
+// Built-in templates (Day 6 migration) for the three sample businesses.
+const SEED_TEMPLATES: Record<string, string> = {
+  'Sanpolo EV': '01930000-0000-7000-8000-000000000001',
+  'Soft Drinks Distribution': '01930000-0000-7000-8000-000000000002',
+  'Hawassa SACCO': '01930000-0000-7000-8000-000000000003',
+};
 
 const config = loadConfig();
 const apiPool = createPool(config.apiDatabaseUrl);
@@ -38,7 +46,7 @@ try {
     const q = async (sql: string, params: unknown[]) => (await workerPool.query(sql, params)).rows[0]!.id as string;
 
     const accountId = await q(
-      `insert into account (name, owner_user_id, created_by) values ('Owner Group (dev)', $1, $1) returning id`, [ownerId]);
+      `insert into account (name, owner_user_id, created_by) values ($2, $1, $1) returning id`, [ownerId, DEV_ACCOUNT]);
     const ownerRole = await q(
       `insert into role (account_id, name, is_system, created_by) values ($1, 'Owner', true, $2) returning id`,
       [accountId, ownerId]);
@@ -52,16 +60,17 @@ try {
             unnest(array['view','create','edit']) a`,
       [managerRole, ownerId]);
 
-    const businesses: Array<[string, string]> = [
-      ['Sanpolo EV', 'ev'], ['Soft Drinks Distribution', 'soft_drinks'], ['Hawassa SACCO', 'sacco']];
-    for (const [name, sector] of businesses) {
+    // The three businesses already operate, so they start active and without a setup checklist.
+    for (const [name, templateId] of Object.entries(SEED_TEMPLATES)) {
       const businessId = await q(
-        `insert into business (account_id, name, sector, created_by) values ($1, $2, $3, $4) returning id`,
-        [accountId, name, sector, ownerId]);
+        `insert into business (account_id, name, sector, template_id, status, run_mode, created_by)
+         select $1, $2, t.config->>'sector', t.id, 'active', 'managed', $4 from template t where t.id = $3
+         returning id`,
+        [accountId, name, templateId, ownerId]);
       await workerPool.query(
         `insert into membership (user_id, business_id, role_id, can_see_money, created_by) values ($1, $2, $3, true, $1)`,
         [ownerId, businessId, ownerRole]);
-      if (sector === 'ev') {
+      if (name === 'Sanpolo EV') {
         await workerPool.query(
           `insert into membership (user_id, business_id, role_id, can_see_money, created_by) values ($1, $2, $3, false, $4)`,
           [managerId, businessId, managerRole, ownerId]);
@@ -71,6 +80,22 @@ try {
     console.log('  Owner  ', DEV_OWNER.phone, DEV_OWNER.password);
     console.log('  Manager', DEV_MANAGER.phone, DEV_MANAGER.password, '(must change it at first login)');
   }
+  // Modules for sample businesses that have none yet (also fills in data seeded before Day 6).
+  for (const [name, templateId] of Object.entries(SEED_TEMPLATES)) {
+    await workerPool.query(
+      `update business set template_id = $2, sector = (select config->>'sector' from template where id = $2)
+       where name = $1 and template_id is null and account_id in (select id from account where name = $3)`,
+      [name, templateId, DEV_ACCOUNT]);
+  }
+  await workerPool.query(
+    `insert into business_module (business_id, module, enabled)
+     select b.id, m.module, coalesce(t.config->'modules' ? m.module, m.module in ('escalations', 'tasks', 'notes'))
+     from business b
+     left join template t on t.id = b.template_id
+     cross join unnest($1::text[]) as m(module)
+     where b.archived_at is null and b.account_id in (select id from account where name = $2)
+       and not exists (select 1 from business_module bm where bm.business_id = b.id)`,
+    [[...MODULES], DEV_ACCOUNT]);
 } finally {
   await Promise.all([apiPool.end(), authPool.end(), workerPool.end()]);
 }

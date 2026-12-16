@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useOutletContext } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import type { MeResponse } from '@obh/shared';
 import { useSelectedBusiness } from '../../lib/selected-business.ts';
 import { Card } from '../../components/ui.tsx';
@@ -23,7 +23,9 @@ export function TodayPage() {
         {shown.map((m) => (
           <li key={m.businessId}>
             <Card>
-              <h2 className="font-medium">{m.businessName}</h2>
+              <h2 className="font-medium">
+                <Link to={`/businesses/${m.businessId}`} className="hover:text-emerald-800">{m.businessName}</Link>
+              </h2>
               <p className="text-sm text-slate-600">{t('today.role', { role: m.role })}</p>
               <p className="text-sm text-slate-600">{m.canSeeMoney ? t('today.moneyVisible') : t('today.moneyHidden')}</p>
             </Card>

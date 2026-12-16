@@ -26,7 +26,8 @@
     "business": "ንግድ",
     "allBusinesses": "ሁሉም ንግዶች",
     "signOut": "ውጣ",
-    "language": "English"
+    "language": "English",
+    "menu": "ማውጫ"
   },
   "today": {
     "title": "ዛሬ",
@@ -39,5 +40,110 @@
     "yourBusinesses": "የእርስዎ ንግዶች"
   },
   "loading": "በመጫን ላይ…",
-  "loadFailed": "መጫን አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።"
+  "loadFailed": "መጫን አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
+  "businesses": {
+    "title": "ንግዶች",
+    "add": "ንግድ ጨምር",
+    "none": "እስካሁን ምንም ንግድ የለም።"
+  },
+  "business": {
+    "status": {
+      "registering": "በምዝገባ ላይ",
+      "active": "ንቁ",
+      "paused": "የቆመ",
+      "closed": "የተዘጋ"
+    },
+    "statusLabel": "ሁኔታ",
+    "archived": "በማህደር የተቀመጠ",
+    "notFound": "ይህ ንግድ አልተገኘም፣ ወይም አባል አይደሉም።",
+    "details": "ዝርዝሮች",
+    "name": "የንግዱ ስም",
+    "runMode": "የሚያስተዳድረው",
+    "runModes": {
+      "managed": "ሥራ አስኪያጅ ያስተዳድራል",
+      "owner_run": "እኔ ራሴ አስተዳድራለሁ"
+    },
+    "sector": "ዘርፍ",
+    "tin": "የግብር ከፋይ መለያ ቁጥር (TIN)",
+    "licenseNo": "የንግድ ፈቃድ ቁጥር",
+    "fiscalYearStart": "የበጀት ዓመት መጀመሪያ",
+    "fiscalYearStartHint": "ወር እና ቀን፣ ለምሳሌ 07-08 ለሐምሌ 8",
+    "invalid": "አንዳንድ መረጃዎች ትክክል አይደሉም። አስተካክለው እንደገና ይሞክሩ።",
+    "modules": "ክፍሎች",
+    "modulesHint": "ይህ ንግድ የሚጠቀማቸውን ብቻ ያብሩ።",
+    "locations": "ቦታዎች",
+    "archiveTitle": "ይህን ንግድ በማህደር አስቀምጥ",
+    "archiveHint": "ከዝርዝሮችዎ ይወጣል፣ ታሪኩ ግን ይነበባል።",
+    "archiveConfirm": "{{name}} በማህደር ይቀመጥ?",
+    "archive": "ንግዱን በማህደር አስቀምጥ"
+  },
+  "newBusiness": {
+    "title": "ንግድ ጨምር",
+    "template": "መነሻ",
+    "switchesOn": "የሚበሩ ክፍሎች፦ {{modules}}።",
+    "checklistCount_one": "{{count}} የማቋቋሚያ ደረጃ ይጨምራል።",
+    "checklistCount_other": "{{count}} የማቋቋሚያ ደረጃዎች ይጨምራል።",
+    "alreadyOperating": "ሥራ ጀምሯል",
+    "alreadyOperatingHint": "ገና በምዝገባ ላይ ከሆነ ምልክት አያድርጉ።",
+    "firstLocation": "የመጀመሪያ ቦታ (አማራጭ)",
+    "submit": "ንግዱን ፍጠር",
+    "failed": "ንግዱን መፍጠር አልተቻለም። እንደገና ይሞክሩ።",
+    "nameRequired": "የንግዱን ስም ያስገቡ።"
+  },
+  "templates": {
+    "importAndSales": {
+      "name": "አስመጪ እና ሻጭ",
+      "description": "ዕቃ አስመጥቶ መሸጥ፣ ለምሳሌ የኤሌክትሪክ ባጃጅ"
+    },
+    "distribution": {
+      "name": "አከፋፋይ",
+      "description": "ምርት ለሱቆች ማከፋፈል፣ ለምሳሌ ለስላሳ መጠጦች"
+    },
+    "structuredOrganization": {
+      "name": "የተደራጀ ድርጅት",
+      "description": "ቦርድ ያለው የአባላት ድርጅት፣ ለምሳሌ ቁጠባና ብድር (SACCO)"
+    },
+    "blank": {
+      "name": "ባዶ",
+      "description": "በመሠረታዊ ነገሮች ይጀምሩ፣ የሚያስፈልግዎትን ያብሩ"
+    }
+  },
+  "modules": {
+    "escalations": "ለውሳኔ የቀረቡ",
+    "tasks": "ተግባራት",
+    "money": "ገንዘብ",
+    "contacts": "አድራሻዎች",
+    "documents": "ሰነዶች",
+    "notes": "ማስታወሻዎች",
+    "calendar": "ቀን መቁጠሪያ",
+    "reports": "ሪፖርቶች",
+    "pipelines": "የሂደት ደረጃዎች",
+    "units": "ክትትል የሚደረግባቸው ዕቃዎች"
+  },
+  "location": {
+    "name": "የቦታው ስም",
+    "type": "ዓይነት",
+    "town": "ከተማ",
+    "types": {
+      "showroom": "ማሳያ ክፍል",
+      "warehouse": "መጋዘን",
+      "store": "ሱቅ",
+      "office": "ቢሮ"
+    },
+    "none": "እስካሁን ምንም ቦታ የለም።",
+    "remove": "አስወግድ",
+    "add": "ቦታ ጨምር"
+  },
+  "checklist": {
+    "title": "የማቋቋሚያ ዝርዝር",
+    "progress": "ከ{{total}} {{done}} ተጠናቋል",
+    "due": "እስከ {{date}}",
+    "newItem": "አዲስ ደረጃ",
+    "add": "ጨምር"
+  },
+  "save": "አስቀምጥ",
+  "saving": "በማስቀመጥ ላይ…",
+  "saved": "ተቀምጧል።",
+  "saveFailed": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
+  "conflict": "እርስዎ እያስተካከሉ ሌላ ሰው ቀይሮታል። የእሱ ስሪት ይታያል፤ ለውጥዎን እንደገና ያድርጉ።"
 }
