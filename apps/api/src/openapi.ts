@@ -126,6 +126,7 @@ export function registerOpenApi(app: FastifyInstance, serverUrl: string) {
         { name: 'Members', description: 'People in a business: invites, roles, money visibility, password resets' },
         { name: 'Roles', description: 'Standard and custom roles and their permissions' },
         { name: 'Escalations', description: 'Items needing the owner: raise, inbox, decisions' },
+        { name: 'Tasks', description: 'Work to do: create, assign, due dates, complete (business or General)' },
         { name: 'Activity', description: 'Who did what, and when' },
         { name: 'System', description: 'Health and monitoring' },
       ],

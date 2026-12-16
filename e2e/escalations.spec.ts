@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Roadmap Week 2 (Day 8): raise an escalation from the phone and find it in the inbox with its
-// history (PRD ESC-1, ACT-1). One-tap decisions are added on Day 9.
+// history (PRD ESC-1, ACT-1). One-tap decisions are tested in tasks.spec.ts (Day 9).
 test('an urgent escalation goes to the top of the inbox and shows its history', async ({ page }) => {
   await page.goto('/sign-in');
   await page.getByLabel('Phone number').fill('0911000001');

@@ -4,6 +4,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
+  GENERAL,
   activityListQuerySchema,
   activitySchema,
   createEscalationRequestSchema,
@@ -19,6 +20,7 @@ import {
 } from '@obh/shared';
 import { uuidv7 } from '@obh/shared/server';
 import { notify, recordActivity } from '../activity.ts';
+import { isAssignable } from './tasks.ts';
 import { withUser } from '../db.ts';
 import { HttpError, forbidden, notFound, parse } from '../http.ts';
 import { errorReply } from '../openapi.ts';
@@ -271,13 +273,8 @@ export function escalationRoutes(
       const taskInput = body.createTask ?? (body.decision === 'convert_to_task' ? { title: current.title } : undefined);
       if (taskInput) {
         await requireModule(db, businessId, 'tasks');
-        if (taskInput.assigneeUserId) {
-          const m = await db.query(
-            `select 1 from membership m where m.user_id = $1 and m.business_id = $2 and m.archived_at is null and m.status = 'active'
-             union all
-             select 1 from business b join account a on a.id = b.account_id where b.id = $2 and a.owner_user_id = $1`,
-            [taskInput.assigneeUserId, businessId]);
-          if (!m.rowCount) throw fieldError('createTask.assigneeUserId', 'The assignee is not a member of this business');
+        if (taskInput.assigneeUserId && !(await isAssignable(db, taskInput.assigneeUserId, { businessId }))) {
+          throw fieldError('createTask.assigneeUserId', 'The assignee is not a member of this business');
         }
         const taskId = uuidv7();
         await db.query(
@@ -290,6 +287,9 @@ export function escalationRoutes(
           `select id, title, assignee_user_id, due_date::text as due_date, priority, status from task where id = $1`, [taskId]);
         const r = t.rows[0];
         task = { id: r.id, title: r.title, assigneeUserId: r.assignee_user_id, dueDate: ymd(r.due_date), priority: r.priority, status: r.status };
+        await recordActivity(db, {
+          businessId, recordType: 'task', recordId: taskId, actorId: me, action: 'created', summary: `From ${current.code ?? 'an escalation'}`,
+        });
       }
 
       const activityId = await recordActivity(db, {
@@ -313,22 +313,25 @@ export function escalationRoutes(
   v1.get('/businesses/:businessId/activity', {
     ...pre,
     schema: {
-      tags: ['Activity'], summary: 'Activity feed of a business (newest first)', params: businessParams,
+      tags: ['Activity'], summary: 'Activity feed of a business, or of General (newest first)',
+      description: 'Task steps appear only for tasks you can see.',
+      params: { type: 'object', properties: { businessId: { type: 'string', description: 'A business id, or `general`' } } },
       querystring: json(activityListQuerySchema), response: { 200: json(listOf(activitySchema)), ...common },
     },
   }, async (req) => {
     const q = parse(activityListQuerySchema, req.query);
     const { businessId } = req.params as { businessId: string };
     const pg_ = page(q);
+    const general = businessId === GENERAL;
     return run(req, async (db) => {
-      await checkAccess(db, businessId, 'member');
+      if (!general) await checkAccess(db, businessId, 'member');
       const { rows } = await db.query(
         `select a.id, a.record_type, a.record_id, a.action, a.summary, a.actor_user_id, p.full_name, a.created_at
          from activity a left join profile p on p.id = a.actor_user_id
-         where a.business_id = $1 and ($2::text is null or a.record_type = $2) and ($3::uuid is null or a.record_id = $3)
+         where a.business_id is not distinct from $1::uuid and ($2::text is null or a.record_type = $2) and ($3::uuid is null or a.record_id = $3)
            and ($4::timestamptz is null or a.created_at >= $4)
          order by a.created_at desc, a.id desc limit $5 offset $6`,
-        [businessId, q.recordType ?? null, q.recordId ?? null, q.from ?? null, pg_.limit + 1, pg_.offset]);
+        [general ? null : businessId, q.recordType ?? null, q.recordId ?? null, q.from ?? null, pg_.limit + 1, pg_.offset]);
       return pg_.result(rows.map((r): Activity => ({
         id: r.id, recordType: r.record_type, recordId: r.record_id, action: r.action, summary: r.summary,
         actor: r.actor_user_id ? { id: r.actor_user_id, name: r.full_name } : null, createdAt: iso(r.created_at)!,

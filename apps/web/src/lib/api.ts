@@ -27,6 +27,11 @@ import {
   type Escalation,
   type EscalationListQuery,
   type UpdateEscalationRequest,
+  type CompleteTaskRequest,
+  type CreateTaskRequest,
+  type Task,
+  type TaskListQuery,
+  type UpdateTaskRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -167,5 +172,18 @@ export const withdrawEscalation = (businessId: string, id: string) =>
   send<Escalation>('DELETE', `/businesses/${businessId}/escalations/${id}`);
 export const decideEscalation = (businessId: string, id: string, body: DecisionRequest) =>
   send<DecisionResponse>('POST', `/businesses/${businessId}/escalations/${id}/decision`, body);
+// ---------------------------------------------------------------- tasks (API_Documentation.md §6 "Tasks")
+// `space` is a business id, or "general" for the owner's General space.
+
+export const listTasks = (space: string, q: TaskListQuery = {}) =>
+  get<List<Task>>(`/businesses/${space}/tasks${qs(q)}`);
+export const getTask = (space: string, id: string) => get<Task>(`/businesses/${space}/tasks/${id}`);
+export const createTask = (space: string, body: CreateTaskRequest) => send<Task>('POST', `/businesses/${space}/tasks`, body);
+export const updateTask = (space: string, id: string, body: UpdateTaskRequest) =>
+  send<Task>('PATCH', `/businesses/${space}/tasks/${id}`, body);
+export const completeTask = (space: string, id: string, body: CompleteTaskRequest) =>
+  send<Task>('POST', `/businesses/${space}/tasks/${id}/complete`, body);
+export const archiveTask = (space: string, id: string) => send<Task>('DELETE', `/businesses/${space}/tasks/${id}`);
+
 export const listActivity = (businessId: string, q: { recordType?: string; recordId?: string } = {}) =>
   get<List<Activity>>(`/businesses/${businessId}/activity${qs(q)}`).then((r) => r.data);

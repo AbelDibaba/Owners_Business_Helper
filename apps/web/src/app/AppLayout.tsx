@@ -46,6 +46,7 @@ export function AppLayout() {
             {[
               { to: '/', label: t('today.title'), end: true },
               { to: '/escalations', label: t('escalations.title'), end: false },
+              { to: '/tasks', label: t('tasks.title'), end: false },
               { to: '/businesses', label: t('businesses.title'), end: false },
               ...(isOwner(me.data) ? [{ to: '/roles', label: t('roles.title'), end: false }] : []),
             ].map((item) => (

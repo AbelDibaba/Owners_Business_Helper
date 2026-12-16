@@ -435,6 +435,8 @@ Each endpoint requires a module and an action. The API checks the user's role in
 
 Outside parties (e.g. the clearing agent) see only records listed in their access grants, and only the actions granted.
 
+Role permissions carry a scope: `all` covers every record of that module in the business, `own` only records the user created or is assigned to, and `assigned` only records assigned to them. Whatever their role, the assignee of a task can always see it, change its status and complete it. Scope is enforced for tasks first; other modules follow as they are built.
+
 ## 14. Versioning and change policy
 
 - The version is in the path (`/api/v1`). Adding fields or endpoints does not change the version; removing or renaming does, and the old version is kept for at least 6 months.

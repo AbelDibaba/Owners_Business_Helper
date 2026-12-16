@@ -4,10 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse } from '@obh/shared';
 import { ApiError, getEscalation, listActivity, withdrawEscalation } from '../../lib/api.ts';
 import { Card, SecondaryButton } from '../../components/ui.tsx';
+import { History } from '../../components/History.tsx';
+import { DecisionPanel } from './DecisionPanel.tsx';
 import { PriorityBadge, StatusBadge, formatMoney, shortDate } from './common.tsx';
 
 // One escalation with its history (API GET .../escalations/{id} and the activity feed; PRD ESC-1,
-// ACT-1). The one-tap decision buttons are added on Day 9.
+// ACT-1), with the one-tap decision buttons (ESC-2, Day 9).
 export function EscalationPage() {
   const { t } = useTranslation();
   const { businessId = '', escalationId = '' } = useParams();
@@ -60,19 +62,8 @@ export function EscalationPage() {
           </p>
         )}
       </Card>
-      <Card>
-        <h2 className="mb-2 text-lg font-semibold">{t('escalations.history')}</h2>
-        <ol className="flex flex-col gap-2" aria-label={t('escalations.history')}>
-          {history.data?.map((a) => (
-            <li key={a.id} className="text-sm">
-              <span className="font-medium">{a.actor?.name ?? t('escalations.someone')}</span>{' '}
-              {t(`activity.${a.action}`, { defaultValue: a.action })}
-              <span className="text-slate-500"> · {shortDate(a.createdAt)}</span>
-              {a.summary && a.action !== 'raised' && <span className="block whitespace-pre-wrap text-slate-700">{a.summary}</span>}
-            </li>
-          ))}
-        </ol>
-      </Card>
+      <DecisionPanel escalation={e} me={me} />
+      <History items={history.data} hideSummaryFor={['raised']} />
       {mine && e.status === 'open' && (
         <SecondaryButton
           className="self-start"

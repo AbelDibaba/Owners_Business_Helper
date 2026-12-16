@@ -193,6 +193,11 @@ describe('raising escalations (ESC-1)', () => {
       expect(body.task).toMatchObject({ title: 'Call the generator technician', assigneeUserId: ids.manager, dueDate: '2026-12-20', priority: 'urgent', status: 'open' });
       const t = await ownerDb.query(`select source_escalation_id from task where id = $1`, [body.task!.id]);
       expect(t.rows[0].source_escalation_id).toBe(broken.id);
+      // The task's own history starts with where it came from; the manager (the assignee) sees it.
+      const feed = await api('manager').get(`/businesses/${businessId}/activity?recordType=task&recordId=${body.task!.id}`);
+      expect(feed.body.data.map((a: { action: string; summary: string }) => [a.action, a.summary])).toEqual([['created', `From ${broken.code}`]]);
+      const task = await api('manager').get(`/businesses/${businessId}/tasks/${body.task!.id}`);
+      expect(task.body.sourceEscalation).toEqual({ id: broken.id, code: broken.code });
     });
   });
 

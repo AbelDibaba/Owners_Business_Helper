@@ -5,3 +5,5 @@ update public.membership set archived_at = now()
 where archived_at is null and user_id in (select id from public.profile where full_name like 'E2E %');
 -- Withdraws escalations left behind by an interrupted browser test (titles start with "E2E ").
 update public.escalation set archived_at = now() where title like 'E2E %' and archived_at is null;
+-- Archives tasks left behind by a browser test (titles start with "E2E ").
+update public.task set archived_at = now() where title like 'E2E %' and archived_at is null;
