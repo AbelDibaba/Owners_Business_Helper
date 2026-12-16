@@ -1,7 +1,7 @@
 // Creates the business owner's login and account on staging or production (Day 10). He then
 // signs in with the temporary password, chooses his own, and adds his businesses in the app.
 // Usage (from the repository root, after scripts/setup-staging-db.sh wrote .env.staging):
-//   pnpm --filter @obh/api create-owner -- --phone 0911234567 --name "Abebe Kebede" --account "Abebe Group"
+//   pnpm --filter @obh/api create-owner:staging --phone 0911234567 --name "Abebe Kebede" --account "Abebe Group"
 import { parseArgs } from 'node:util';
 import { normalizeEthiopianPhone } from '@obh/shared';
 import { createAuth } from '../src/auth.ts';
@@ -9,7 +9,9 @@ import { loadConfig } from '../src/config.ts';
 import { createPool } from '../src/db.ts';
 import { createUserWithProfile, generateTemporaryPassword } from '../src/users.ts';
 
+// pnpm passes a separating "--" through to the script; ignore it.
 const { values } = parseArgs({
+  args: process.argv.slice(2).filter((a) => a !== '--'),
   options: { phone: { type: 'string' }, name: { type: 'string' }, account: { type: 'string' } },
 });
 const phone = values.phone ? normalizeEthiopianPhone(values.phone) : null;

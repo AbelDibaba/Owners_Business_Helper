@@ -86,7 +86,7 @@ One-time setup:
    `STAGING_DATABASE_URL` = the `DATABASE_URL` line of `.env.staging`;
    `RENDER_STAGING_DEPLOY_HOOK_URL` = Render web service → Settings → Deploy Hook.
 5. **Cloudflare build variable:** Worker → Settings → Build → Variables: `VITE_API_URL` = `https://<api>.onrender.com`, then redeploy.
-6. **The owner's login:** `pnpm --filter @obh/api create-owner:staging -- --phone 09… --name "…" --account "…"`
+6. **The owner's login:** `pnpm --filter @obh/api create-owner:staging --phone 09… --name "…" --account "…"`
    prints a temporary password; he picks his own at first sign-in, then adds his businesses.
 
 After that, every merge to `main` runs CI, migrates staging and deploys the API; Cloudflare deploys the web app.
