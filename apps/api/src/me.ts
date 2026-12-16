@@ -11,7 +11,7 @@ export async function loadMe(db: pg.PoolClient, userId: string): Promise<MeRespo
   if (!p) return null;
 
   const account = await db.query(
-    `select a.id, a.name from account a
+    `select a.id, a.name, a.owner_user_id = $1 as is_owner from account a
      order by (a.owner_user_id = $1) desc, a.created_at
      limit 1`,
     [userId],
@@ -41,7 +41,7 @@ export async function loadMe(db: pg.PoolClient, userId: string): Promise<MeRespo
     phone: p.phone,
     language: p.language,
     mustChangePassword: p.must_change_password,
-    account: account.rows[0] ? { id: account.rows[0].id, name: account.rows[0].name } : null,
+    account: account.rows[0] ? { id: account.rows[0].id, name: account.rows[0].name, isOwner: account.rows[0].is_owner } : null,
     memberships: memberships.rows.map((m) => ({
       businessId: m.business_id,
       businessName: m.business_name,

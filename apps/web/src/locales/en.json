@@ -36,8 +36,15 @@
     "role": "Role: {{role}}",
     "moneyVisible": "Can see money",
     "moneyHidden": "Cannot see money",
-    "comingSoon": "Escalations, tasks and money for today come next.",
-    "yourBusinesses": "Your businesses"
+    "comingSoon": "Escalations and money for today come with the full Today screen (Week 5).",
+    "yourBusinesses": "Your businesses",
+    "myTasks": "My tasks",
+    "allMyTasks": "All my tasks",
+    "nothingDue": "Nothing due today or overdue.",
+    "overdueCount_one": "{{count}} overdue",
+    "overdueCount_other": "{{count}} overdue",
+    "dueTodayCount_one": "{{count}} due today",
+    "dueTodayCount_other": "{{count}} due today"
   },
   "loading": "Loading…",
   "loadFailed": "Could not load. Check your connection and try again.",
@@ -273,10 +280,11 @@
     "create": "Create task",
     "filter": "Show",
     "filters": {
+      "mine": "Mine",
+      "overdue": "Overdue",
       "open": "To do",
       "done": "Done"
     },
-    "none": "No tasks here.",
     "list": "Tasks list",
     "general": "General",
     "unassigned": "Nobody yet",
@@ -307,7 +315,13 @@
     "cannotCreate": "Your role cannot create tasks here.",
     "notAllowed": "You cannot change this task.",
     "moduleOff": "Tasks are switched off for this business.",
-    "noBusinessWithModule": "You cannot create tasks in any of your businesses, or Tasks are switched off."
+    "noBusinessWithModule": "You cannot create tasks in any of your businesses, or Tasks are switched off.",
+    "empty": {
+      "mine": "Nothing assigned to you. Well done!",
+      "overdue": "Nothing overdue.",
+      "open": "No tasks to do.",
+      "done": "No finished tasks yet."
+    }
   },
   "decision": {
     "title": "Your decision",

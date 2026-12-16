@@ -106,7 +106,7 @@ describe('GET /api/v1/me', () => {
     expect(res.status).toBe(200);
     const body = meResponseSchema.parse(res.body);
     expect(body).toMatchObject({ id: ownerId, fullName: 'Test Owner', mustChangePassword: false,
-      account: { id: accountId, name: 'Test Group' } });
+      account: { id: accountId, name: 'Test Group', isOwner: true } });
     expect(body.memberships.map((m) => m.businessName)).toEqual(['Test Drinks', 'Test EV']);
     for (const m of body.memberships) expect(m).toMatchObject({ role: 'Owner', canSeeMoney: true, permissions: ['*'] });
   });
@@ -115,6 +115,7 @@ describe('GET /api/v1/me', () => {
     const res = await me(await tokenFor(MANAGER.phone, MANAGER.password));
     const body = meResponseSchema.parse(res.body);
     expect(body.mustChangePassword).toBe(true);
+    expect(body.account).toEqual({ id: accountId, name: 'Test Group', isOwner: false });
     expect(body.memberships).toEqual([
       { businessId: expect.any(String), businessName: 'Test EV', role: 'Manager', canSeeMoney: false,
         permissions: ['tasks.view'] },

@@ -1,5 +1,6 @@
 # Checks every pull request and every push to main (Architecture.md §10, step 1).
-# Deploys to Render staging and production are added when Render is set up.
+# After a push to main passes, migrates the staging database and deploys the API to Render
+# staging (§10, step 2). Production deploys come with release tags.
 name: CI
 
 on:
@@ -9,7 +10,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a run on main midway: it may be migrating staging.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -73,3 +75,47 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+  deploy-staging:
+    # Migrations first, then the code that needs them (Render auto-deploy is off).
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Skip until staging is set up
+        id: ready
+        run: |
+          if [ -z "$STAGING_DATABASE_URL" ] || [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Staging secrets are not set yet; nothing to deploy."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'true'
+
+      - uses: pnpm/action-setup@v4
+        if: steps.ready.outputs.go == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        if: steps.ready.outputs.go == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate the staging database
+        if: steps.ready.outputs.go == 'true'
+        run: pnpm exec dbmate --url "$STAGING_DATABASE_URL" --migrations-dir db/migrations --no-dump-schema up
+
+      - name: Deploy the API to Render staging
+        if: steps.ready.outputs.go == 'true'
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null && echo "Render deploy started."

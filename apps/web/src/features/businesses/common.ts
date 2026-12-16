@@ -1,7 +1,7 @@
 import type { Business, MeResponse } from '@obh/shared';
 
-/** The owner holds every permission ("*") in the businesses he owns. */
-export const isOwner = (me: MeResponse) => me.memberships.some((m) => m.permissions.includes('*'));
+/** Whether the user owns an account (true even before his first business exists). */
+export const isOwner = (me: MeResponse) => me.account?.isOwner ?? false;
 export const ownsBusiness = (me: MeResponse, businessId: string) =>
   me.memberships.some((m) => m.businessId === businessId && m.permissions.includes('*'));
 

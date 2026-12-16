@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useQueries } from '@tanstack/react-query';
-import { GENERAL, type MeResponse, type Task } from '@obh/shared';
-import { listMembers } from '../../lib/api.ts';
+import { GENERAL, type MeResponse, type Task, type TaskListQuery } from '@obh/shared';
+import { listMembers, listTasks } from '../../lib/api.ts';
 import { Badge } from '../../components/ui.tsx';
 import { isOwner } from '../businesses/common.ts';
 
@@ -65,4 +65,31 @@ export function compareTasks(a: Task, b: Task) {
     || (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')
     || rank[a.priority] - rank[b.priority]
     || b.createdAt.localeCompare(a.createdAt);
+}
+
+/**
+ * The spaces to look in: the user's businesses (or the one chosen in the switcher), plus General.
+ * General holds the owner's own tasks, and tasks he gave to someone, so it is included for the
+ * owner always and for anyone else when looking at their own tasks (`mine`).
+ */
+export function taskSpaces(me: MeResponse, selected: string | null, mine: boolean) {
+  return [
+    ...me.memberships.filter((m) => !selected || m.businessId === selected).map((m) => m.businessId),
+    ...(!selected && (mine || isOwner(me)) ? [GENERAL] : []),
+  ];
+}
+
+/** One list query per space, merged and sorted like the API (overdue first). */
+export function useTaskList(spaces: string[], query: TaskListQuery, enabled = true) {
+  const results = useQueries({
+    queries: spaces.map((space) => ({
+      queryKey: ['tasks', space, query],
+      queryFn: () => listTasks(space, { limit: 100, ...query }),
+      enabled,
+    })),
+  });
+  const items = results
+    .flatMap((r, i) => (r.data?.data ?? []).map((task) => ({ task, space: spaces[i]! })))
+    .sort((a, b) => compareTasks(a.task, b.task));
+  return { items, loading: enabled && results.some((r) => r.isPending) };
 }

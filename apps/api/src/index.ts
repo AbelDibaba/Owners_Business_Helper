@@ -20,6 +20,7 @@ const app = buildApp({
   workerPool,
   auth,
   logger: true,
+  corsOrigin: config.webOrigin,
   docsServerUrl: config.apiDocsEnabled ? config.betterAuthUrl : undefined,
 });
 

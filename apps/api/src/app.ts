@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import cors from '@fastify/cors';
 import type pg from 'pg';
 import { fromNodeHeaders } from 'better-auth/node';
 import { healthResponseSchema, meResponseSchema, toJsonSchema, type HealthResponse } from '@obh/shared';
@@ -31,6 +32,12 @@ export function buildApp(opts: {
   logger?: boolean;
   /** Serve the OpenAPI reference at /api/docs; the value is the API's public base URL. */
   docsServerUrl?: string;
+  /**
+   * The web app's address when it is served from another origin (staging: the Cloudflare Worker
+   * calls the Render API). Only this origin may call the API from a browser (Architecture §9
+   * "strict CORS"); the sign-in token header is exposed so the web app can read it.
+   */
+  corsOrigin?: string;
 }): FastifyInstance {
   const app = Fastify({ logger: opts.logger ?? false });
 
@@ -41,6 +48,16 @@ export function buildApp(opts: {
   // (parse() in http.ts), so there is one set of rules and one error shape.
   app.setValidatorCompiler(() => () => true);
   installErrorHandler(app);
+
+  if (opts.corsOrigin) {
+    app.register(cors, {
+      origin: [opts.corsOrigin],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+      allowedHeaders: ['authorization', 'content-type', 'accept-language'],
+      exposedHeaders: ['set-auth-token'],
+      maxAge: 600,
+    });
+  }
 
   if (opts.docsServerUrl) registerOpenApi(app, opts.docsServerUrl);
 

@@ -8,9 +8,11 @@
     "start": "node src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "seed:dev": "node --env-file=../../.env scripts/seed-dev.ts"
+    "seed:dev": "node --env-file=../../.env scripts/seed-dev.ts",
+    "create-owner:staging": "node --env-file=../../.env.staging scripts/create-owner.ts"
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
     "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
     "@obh/shared": "workspace:*",

@@ -62,3 +62,32 @@ pnpm db:check      # applies, rolls back and re-applies every migration
 
 `pnpm db:check` rebuilds the local database from empty, which clears local data. Run the seed again afterwards.
 GitHub Actions runs all of these on every pull request.
+
+## Staging (Render + Cloudflare)
+
+Staging = the Cloudflare Worker `owners-business-helper` (web, deploys from `main`) talking to the
+Render web service `obh-api-staging` and the Render Postgres database `obh-staging` (Architecture §10).
+
+One-time setup:
+
+1. **Render database:** New → Postgres. Name `obh-staging`, database `obh_staging`, region
+   Frankfurt, PostgreSQL 17, plan Free. A free database is deleted 30 days after creation unless
+   upgraded (14 days' grace), so upgrade it before real data goes in.
+2. **Render web service:** New → Web Service → this GitHub repo, branch `main`, region Frankfurt, plan Free.
+   - Build command: `npx --yes pnpm@12.14.0 install --frozen-lockfile`
+   - Start command: `node apps/api/src/index.ts`
+   - Health check path: `/api/v1/health`
+   - Settings → Build & Deploy → Auto-Deploy: **Off** (GitHub Actions deploys after migrating).
+3. **Database users and settings:** with Docker running, from the repo root:
+   `bash scripts/setup-staging-db.sh "<External Database URL>" https://<api>.onrender.com https://<worker>.workers.dev`.
+   It migrates the database, creates the three app users with new passwords, writes `.env.staging`
+   (git-ignored) and prints the settings to paste into the web service's Environment.
+4. **GitHub secrets** (repo → Settings → Secrets and variables → Actions):
+   `STAGING_DATABASE_URL` = the `DATABASE_URL` line of `.env.staging`;
+   `RENDER_STAGING_DEPLOY_HOOK_URL` = Render web service → Settings → Deploy Hook.
+5. **Cloudflare build variable:** Worker → Settings → Build → Variables: `VITE_API_URL` = `https://<api>.onrender.com`, then redeploy.
+6. **The owner's login:** `pnpm --filter @obh/api create-owner:staging -- --phone 09… --name "…" --account "…"`
+   prints a temporary password; he picks his own at first sign-in, then adds his businesses.
+
+After that, every merge to `main` runs CI, migrates staging and deploys the API; Cloudflare deploys the web app.
+A free Render service sleeps after a while without visits, so the first request can take about a minute.

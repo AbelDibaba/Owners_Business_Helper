@@ -1,39 +1,35 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useOutletContext } from 'react-router';
-import { useQueries } from '@tanstack/react-query';
-import { GENERAL, type MeResponse } from '@obh/shared';
-import { listTasks } from '../../lib/api.ts';
+import { Link, useOutletContext, useSearchParams } from 'react-router';
+import type { MeResponse, TaskListQuery } from '@obh/shared';
 import { useSelectedBusiness } from '../../lib/selected-business.ts';
 import { Card } from '../../components/ui.tsx';
 import { PriorityBadge } from '../escalations/common.tsx';
 import { isOwner } from '../businesses/common.ts';
-import { DueDate, TaskStatusBadge, canCreateTasks, compareTasks, spaceName } from './common.tsx';
+import { DueDate, TaskStatusBadge, canCreateTasks, spaceName, taskSpaces, useTaskList } from './common.tsx';
 
-const FILTERS = { open: 'open,in_progress', done: 'done' } as const;
+/** The four views agreed on Day 10 (Roadmap Week 2 "my tasks" and "overdue"). */
+const VIEWS: Record<string, TaskListQuery> = {
+  mine: { assignee: 'me', status: 'open,in_progress' },
+  overdue: { due: 'overdue' },
+  open: { status: 'open,in_progress' },
+  done: { status: 'done' },
+};
+type View = keyof typeof VIEWS;
 
-// Tasks across the user's businesses (and the owner's General space), or the business chosen in
-// the switcher (API GET /businesses/{id}/tasks; PRD TSK-1). "My tasks" and "overdue" views come on Day 10.
+// Tasks across the user's businesses and General, or the business chosen in the switcher
+// (API GET /businesses/{id}/tasks; PRD TSK-1). Staff start on "Mine", the owner on "To do".
+// The view is in the address (?view=overdue) so the Today card can link to it.
 export function TasksPage() {
   const { t } = useTranslation();
   const me = useOutletContext<MeResponse>();
   const [selected] = useSelectedBusiness();
-  const [filter, setFilter] = useState<keyof typeof FILTERS>('open');
-  const spaces = [
-    ...me.memberships.filter((m) => !selected || m.businessId === selected).map((m) => m.businessId),
-    ...(!selected && isOwner(me) ? [GENERAL] : []),
-  ];
-  const results = useQueries({
-    queries: spaces.map((space) => ({
-      queryKey: ['tasks', space, filter],
-      queryFn: () => listTasks(space, { status: FILTERS[filter], limit: 100 }),
-    })),
-  });
-  const items = results
-    .flatMap((r, i) => (r.data?.data ?? []).map((task) => ({ task, space: spaces[i]! })))
-    .sort((a, b) => compareTasks(a.task, b.task));
-  const loading = results.some((r) => r.isPending);
-  const canCreate = spaces.some((s) => canCreateTasks(me, s));
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('view');
+  const view: View = asked && asked in VIEWS ? (asked as View) : isOwner(me) ? 'open' : 'mine';
+  const list = useTaskList(taskSpaces(me, selected, view === 'mine'), VIEWS[view]!);
+  // The overdue count shows on its tab whatever view is open.
+  const overdue = useTaskList(taskSpaces(me, selected, false), VIEWS.overdue!);
+  const canCreate = taskSpaces(me, selected, false).some((s) => canCreateTasks(me, s));
 
   return (
     <section className="flex flex-col gap-4">
@@ -46,22 +42,28 @@ export function TasksPage() {
         )}
       </div>
       <div className="flex flex-wrap gap-1" role="group" aria-label={t('tasks.filter')}>
-        {(Object.keys(FILTERS) as Array<keyof typeof FILTERS>).map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-sm ${filter === f ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'}`}
-          >
-            {t(`tasks.filters.${f}`)}
-          </button>
-        ))}
+        {(Object.keys(VIEWS) as View[]).map((v) => {
+          const count = v === 'overdue' ? overdue.items.length : 0;
+          return (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setParams({ view: v }, { replace: true })}
+              className={`rounded-full px-3 py-1 text-sm ${
+                view === v ? 'bg-emerald-700 text-white' : count ? 'bg-red-50 text-red-700 ring-1 ring-red-300' : 'bg-white text-slate-700 ring-1 ring-slate-300'
+              }`}
+            >
+              {t(`tasks.filters.${v}`)}
+              {count > 0 && <span className="ml-1 font-semibold">{count}</span>}
+            </button>
+          );
+        })}
       </div>
-      {loading && <p className="text-slate-600">{t('loading')}</p>}
-      {!loading && items.length === 0 && <p className="text-slate-600">{t('tasks.none')}</p>}
+      {list.loading && <p className="text-slate-600">{t('loading')}</p>}
+      {!list.loading && list.items.length === 0 && <p className="text-slate-600">{t(`tasks.empty.${view}`)}</p>}
       <ul className="flex flex-col gap-2" aria-label={t('tasks.list')}>
-        {items.map(({ task, space }) => (
+        {list.items.map(({ task, space }) => (
           <li key={task.id}>
             <Link to={`/businesses/${space}/tasks/${task.id}`} className="block">
               <Card>
