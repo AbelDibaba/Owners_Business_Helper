@@ -4,26 +4,38 @@ import type pg from 'pg';
 
 type Db = pg.PoolClient;
 
-/** Records one step on a record (raised, commented, approved, ...). Returns the activity id. */
+/**
+ * Records one step on a record (raised, commented, approved, ...). Returns the activity id.
+ * For the owner's General space pass `businessId: null` and the `accountId`.
+ */
 export async function recordActivity(
   db: Db,
-  a: { businessId: string; recordType: string; recordId: string; actorId: string; action: string; summary?: string | null },
+  a: {
+    businessId: string | null;
+    accountId?: string;
+    recordType: string;
+    recordId: string;
+    actorId: string;
+    action: string;
+    summary?: string | null;
+  },
 ): Promise<string> {
   const { rows } = await db.query(
     // clock_timestamp(): several steps in one request keep their order (now() is fixed per transaction).
     `insert into activity (account_id, business_id, record_type, record_id, actor_user_id, source_type, action, summary, created_at)
-     select b.account_id, b.id, $2, $3, $4,
-            case when private.is_business_owner(b.id) then 'owner' else 'staff' end, $5, $6, clock_timestamp()
-     from business b where b.id = $1
+     values (coalesce($7::uuid, (select b.account_id from business b where b.id = $1::uuid)), $1::uuid, $2, $3, $4,
+             case when ($1::uuid is not null and private.is_business_owner($1::uuid))
+                    or ($1::uuid is null and private.is_account_owner($7::uuid)) then 'owner' else 'staff' end,
+             $5, $6, clock_timestamp())
      returning id`,
-    [a.businessId, a.recordType, a.recordId, a.actorId, a.action, a.summary ?? null]);
+    [a.businessId, a.recordType, a.recordId, a.actorId, a.action, a.summary ?? null, a.accountId ?? null]);
   return rows[0].id;
 }
 
 /** Stores an in-app notification for someone else (never for the person who acted). */
 export async function notify(
   db: Db,
-  n: { userId: string | null | undefined; actorId: string; businessId: string; activityId: string; title: string; body?: string | null },
+  n: { userId: string | null | undefined; actorId: string; businessId: string | null; activityId: string; title: string; body?: string | null },
 ) {
   if (!n.userId || n.userId === n.actorId) return;
   await db.query(
