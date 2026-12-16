@@ -199,5 +199,65 @@
       "Assistant": "ረዳት",
       "Accountant": "የሂሳብ ሠራተኛ"
     }
+  },
+  "escalations": {
+    "title": "ለውሳኔ የቀረቡ",
+    "raise": "አቅርብ",
+    "raiseTitle": "ለውሳኔ አቅርብ",
+    "filter": "አሳይ",
+    "all": "ሁሉም",
+    "none": "ምንም የለም።",
+    "list": "ለውሳኔ የቀረቡ ዝርዝር",
+    "type": "ምንድን ነው?",
+    "types": {
+      "approval": "ማጽደቅ ያስፈልገዋል",
+      "problem": "ችግር",
+      "big_debtor": "ትልቅ ባለዕዳ",
+      "info": "መረጃ"
+    },
+    "titleLabel": "አጭር ርዕስ",
+    "description": "ዝርዝር",
+    "amount": "መጠን በብር (አማራጭ)",
+    "amountHint": "ለምሳሌ 250000",
+    "priority": "አስቸኳይነት",
+    "priorities": {
+      "normal": "መደበኛ",
+      "high": "ከፍተኛ",
+      "urgent": "አስቸኳይ"
+    },
+    "statuses": {
+      "open": "በመጠባበቅ ላይ",
+      "approved": "ጸድቋል",
+      "rejected": "ውድቅ ሆኗል",
+      "converted": "ተግባር ሆኗል",
+      "closed": "ተዘግቷል"
+    },
+    "send": "ለባለቤቱ ላክ",
+    "cannotRaise": "ሚናዎ በዚህ ንግድ ለውሳኔ ማቅረብ አይፈቅድም።",
+    "badAmount": "መጠኑን በቁጥር ያስገቡ፣ ለምሳሌ 250000።",
+    "titleRequired": "አጭር ርዕስ ይጻፉ።",
+    "notFound": "ይህ ጉዳይ አልተገኘም።",
+    "noDescription": "ዝርዝር አልተሰጠም።",
+    "decidedBy": {
+      "approved": "በ{{name}} ጸድቋል፣ {{date}}",
+      "rejected": "በ{{name}} ውድቅ ሆኗል፣ {{date}}",
+      "converted": "በ{{name}} ተግባር ሆኗል፣ {{date}}",
+      "closed": "በ{{name}} ተዘግቷል፣ {{date}}"
+    },
+    "history": "ታሪክ",
+    "someone": "አንድ ሰው",
+    "withdraw": "መልስ",
+    "withdrawConfirm": "ይህ ጉዳይ ይመለስ?",
+    "moduleOff": "ለዚህ ንግድ ለውሳኔ ማቅረብ ጠፍቷል።",
+    "noBusinessWithModule": "በሁሉም ንግዶችዎ ለውሳኔ ማቅረብ ጠፍቷል። ባለቤቱ በንግዱ ቅንብሮች ማብራት ይችላል።"
+  },
+  "activity": {
+    "raised": "አቀረበ",
+    "edited": "አስተካከለ",
+    "commented": "አስተያየት ሰጠ",
+    "approved": "አጸደቀ",
+    "rejected": "ውድቅ አደረገ",
+    "converted": "ተግባር አደረገው",
+    "withdrawn": "መለሰ"
   }
 }

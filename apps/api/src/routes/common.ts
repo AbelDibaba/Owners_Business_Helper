@@ -84,3 +84,36 @@ export const common = {
 };
 export const conflict = { 409: errorReply('Changed by someone else (VERSION_CONFLICT); details.current holds it now') };
 
+
+// ---------------------------------------------------------------- lists
+
+/** Cursor pagination (API_Documentation.md §1 "Lists"): the cursor is the offset of the next page. */
+export function page(query: { limit?: number; cursor?: string }) {
+  const limit = query.limit ?? 50;
+  const offset = query.cursor && /^\d+$/.test(query.cursor) ? Number(query.cursor) : 0;
+  return {
+    limit,
+    offset,
+    /** Pass rows fetched with `limit + 1`; returns the page and the next cursor. */
+    result<T>(rows: T[]) {
+      return { data: rows.slice(0, limit), nextCursor: rows.length > limit ? String(offset + limit) : null };
+    },
+  };
+}
+
+// ---------------------------------------------------------------- modules
+
+/**
+ * New work in a module needs the module switched on for the business (agreed on Day 8): otherwise
+ * 422 BUSINESS_RULE "module_off". Reading existing records stays allowed. A business without a
+ * row for the module (created before Day 6) counts as switched on.
+ */
+export async function requireModule(db: Db, businessId: string, module: string) {
+  const { rows } = await db.query(
+    `select enabled from business_module where business_id = $1 and module = $2`, [businessId, module]);
+  if (rows[0] && !rows[0].enabled) {
+    throw new HttpError(422, 'BUSINESS_RULE', `The ${module} module is switched off for this business.`, {
+      rule: 'module_off', module,
+    });
+  }
+}

@@ -199,5 +199,65 @@
       "Assistant": "Assistant",
       "Accountant": "Accountant"
     }
+  },
+  "escalations": {
+    "title": "Escalations",
+    "raise": "Raise",
+    "raiseTitle": "Raise an escalation",
+    "filter": "Show",
+    "all": "All",
+    "none": "Nothing here.",
+    "list": "Escalations list",
+    "type": "What is it?",
+    "types": {
+      "approval": "Needs approval",
+      "problem": "Problem",
+      "big_debtor": "Big debtor",
+      "info": "Information"
+    },
+    "titleLabel": "Short title",
+    "description": "Details",
+    "amount": "Amount in ETB (optional)",
+    "amountHint": "For example 250000",
+    "priority": "Priority",
+    "priorities": {
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "statuses": {
+      "open": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "converted": "Made a task",
+      "closed": "Closed"
+    },
+    "send": "Send to the owner",
+    "cannotRaise": "Your role cannot raise escalations in this business.",
+    "badAmount": "Enter the amount as a number, for example 250000.",
+    "titleRequired": "Write a short title.",
+    "notFound": "This escalation was not found.",
+    "noDescription": "No details given.",
+    "decidedBy": {
+      "approved": "Approved by {{name}}, {{date}}",
+      "rejected": "Rejected by {{name}}, {{date}}",
+      "converted": "Made a task by {{name}}, {{date}}",
+      "closed": "Closed by {{name}}, {{date}}"
+    },
+    "history": "History",
+    "someone": "Someone",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "Withdraw this escalation?",
+    "moduleOff": "Escalations are switched off for this business.",
+    "noBusinessWithModule": "Escalations are switched off in all your businesses. The owner can switch them on in the business settings."
+  },
+  "activity": {
+    "raised": "raised it",
+    "edited": "edited it",
+    "commented": "commented",
+    "approved": "approved it",
+    "rejected": "rejected it",
+    "converted": "made it a task",
+    "withdrawn": "withdrew it"
   }
 }

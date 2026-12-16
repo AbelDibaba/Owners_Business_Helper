@@ -20,6 +20,13 @@ import {
   type Role,
   type UpdateMemberRequest,
   type UpdateRoleRequest,
+  type Activity,
+  type CreateEscalationRequest,
+  type DecisionRequest,
+  type DecisionResponse,
+  type Escalation,
+  type EscalationListQuery,
+  type UpdateEscalationRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -140,3 +147,25 @@ export const removeMember = (businessId: string, membershipId: string) =>
   send<Member>('DELETE', `/businesses/${businessId}/members/${membershipId}`);
 export const resetMemberPassword = (businessId: string, userId: string) =>
   send<ResetPasswordResponse>('POST', `/businesses/${businessId}/members/${userId}/reset-password`);
+
+// ---------------------------------------------------------------- escalations and activity (API_Documentation.md §6, §10)
+
+const qs = (q: Record<string, string | number | undefined>) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== '') p.set(k, String(v));
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+export const listEscalations = (businessId: string, q: EscalationListQuery = {}) =>
+  get<List<Escalation>>(`/businesses/${businessId}/escalations${qs(q)}`);
+export const getEscalation = (businessId: string, id: string) => get<Escalation>(`/businesses/${businessId}/escalations/${id}`);
+export const raiseEscalation = (businessId: string, body: CreateEscalationRequest) =>
+  send<Escalation>('POST', `/businesses/${businessId}/escalations`, body);
+export const updateEscalation = (businessId: string, id: string, body: UpdateEscalationRequest) =>
+  send<Escalation>('PATCH', `/businesses/${businessId}/escalations/${id}`, body);
+export const withdrawEscalation = (businessId: string, id: string) =>
+  send<Escalation>('DELETE', `/businesses/${businessId}/escalations/${id}`);
+export const decideEscalation = (businessId: string, id: string, body: DecisionRequest) =>
+  send<DecisionResponse>('POST', `/businesses/${businessId}/escalations/${id}/decision`, body);
+export const listActivity = (businessId: string, q: { recordType?: string; recordId?: string } = {}) =>
+  get<List<Activity>>(`/businesses/${businessId}/activity${qs(q)}`).then((r) => r.data);

@@ -3,3 +3,5 @@ update public.business set archived_at = now() where name like 'E2E %' and archi
 -- Removes the business access of people invited by a browser test (names start with "E2E ").
 update public.membership set archived_at = now()
 where archived_at is null and user_id in (select id from public.profile where full_name like 'E2E %');
+-- Withdraws escalations left behind by an interrupted browser test (titles start with "E2E ").
+update public.escalation set archived_at = now() where title like 'E2E %' and archived_at is null;

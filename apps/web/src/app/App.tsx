@@ -8,6 +8,9 @@ import { BusinessesPage } from '../features/businesses/BusinessesPage.tsx';
 import { NewBusinessPage } from '../features/businesses/NewBusinessPage.tsx';
 import { BusinessSettingsPage } from '../features/businesses/BusinessSettingsPage.tsx';
 import { RolesPage } from '../features/roles/RolesPage.tsx';
+import { InboxPage } from '../features/escalations/InboxPage.tsx';
+import { RaiseEscalationPage } from '../features/escalations/RaiseEscalationPage.tsx';
+import { EscalationPage } from '../features/escalations/EscalationPage.tsx';
 
 const queryClient = new QueryClient();
 
@@ -24,6 +27,9 @@ export function App() {
             <Route path="businesses/new" element={<NewBusinessPage />} />
             <Route path="businesses/:businessId" element={<BusinessSettingsPage />} />
             <Route path="roles" element={<RolesPage />} />
+            <Route path="escalations" element={<InboxPage />} />
+            <Route path="escalations/new" element={<RaiseEscalationPage />} />
+            <Route path="businesses/:businessId/escalations/:escalationId" element={<EscalationPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
