@@ -78,7 +78,7 @@ Login and sessions are handled by Better Auth inside the API, mounted at `/api/v
   "phone": "+2519XXXXXXXX",
   "language": "am",
   "mustChangePassword": false,
-  "account": { "id": "0193...", "name": "Abebe Group" },
+  "account": { "id": "0193...", "name": "Abebe Group", "isOwner": true },
   "memberships": [
     { "businessId": "b-ev", "businessName": "Sanpolo EV", "role": "Owner", "canSeeMoney": true, "permissions": ["*"] },
     { "businessId": "b-sacco1", "businessName": "Hawassa SACCO", "role": "Owner", "canSeeMoney": true, "permissions": ["*"] }

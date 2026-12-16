@@ -75,7 +75,7 @@ test('an escalation becomes a task, which is then done', async ({ page }) => {
 test("the owner keeps a personal task in General", async ({ page }) => {
   await signInAsOwner(page);
   const title = `E2E Renew trade licence ${Date.now()}`;
-  await page.getByRole('link', { name: 'Tasks' }).click();
+  await page.getByRole('link', { name: 'Tasks', exact: true }).click();
   await page.getByRole('link', { name: 'New task' }).click();
   await page.getByRole('main').getByLabel('Business').selectOption({ label: 'General' });
   await page.getByLabel('What needs doing?').fill(title);
@@ -97,4 +97,39 @@ test("the owner keeps a personal task in General", async ({ page }) => {
   await page.getByRole('button', { name: 'Archive' }).click();
   await expect(page).toHaveURL(/\/tasks$/);
   await expect(page.getByRole('list', { name: 'Tasks list' })).not.toContainText(title);
+});
+
+// Day 10: "my tasks" and "overdue" (Roadmap Week 2), and the Today card.
+test('an overdue task of mine shows on Today, under Mine and under Overdue', async ({ page }) => {
+  await signInAsOwner(page);
+  const title = `E2E Pay the clearing agent ${Date.now()}`;
+  await page.getByRole('link', { name: 'Tasks', exact: true }).click();
+  await page.getByRole('link', { name: 'New task' }).click();
+  await page.getByRole('main').getByLabel('Business').selectOption({ label: 'Sanpolo EV' });
+  await page.getByLabel('What needs doing?').fill(title);
+  await page.getByLabel('Who does it?').selectOption({ label: 'Owner (dev)' });
+  await page.getByLabel('Due date').fill(inDays(-2));
+  await page.getByRole('button', { name: 'Create task' }).click();
+  await expect(page.getByText(/Overdue since/)).toBeVisible();
+
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  const card = page.getByRole('list', { name: 'My tasks' });
+  await expect(card).toContainText(title);
+  await expect(page.getByText(/\d+ overdue/)).toBeVisible();
+
+  await page.getByRole('link', { name: 'All my tasks' }).click();
+  await expect(page.getByRole('button', { name: 'Mine' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('list', { name: 'Tasks list' }).getByRole('listitem').first()).toContainText(title);
+  await page.getByRole('button', { name: /^Overdue/ }).click();
+  await expect(page).toHaveURL(/view=overdue/);
+  const item = page.getByRole('list', { name: 'Tasks list' }).getByRole('listitem').filter({ hasText: title });
+  await expect(item).toContainText('Overdue since');
+
+  // Done: it leaves the overdue list and the Today card.
+  await item.getByRole('link').click();
+  await page.getByRole('button', { name: 'Mark done' }).click();
+  await expect(page.getByText('Done', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
+  await expect(page.getByText(title)).toHaveCount(0);
 });

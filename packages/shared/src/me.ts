@@ -7,7 +7,8 @@ export const meResponseSchema = z.object({
   phone: z.string(),
   language: z.enum(['am', 'en']).nullable(),
   mustChangePassword: z.boolean(),
-  account: z.object({ id: z.string(), name: z.string() }).nullable(),
+  /** The account the user owns, or else one they work in; isOwner says which. */
+  account: z.object({ id: z.string(), name: z.string(), isOwner: z.boolean() }).nullable(),
   memberships: z.array(
     z.object({
       businessId: z.string(),

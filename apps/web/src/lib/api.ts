@@ -52,12 +52,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Where the API lives. Empty locally (Vite forwards /api to the local API); on staging the build
+ * sets VITE_API_URL to the Render address, e.g. https://obh-api-staging.onrender.com.
+ */
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   const token = getToken();
   if (token) headers.set('authorization', `Bearer ${token}`);
   if (init.body) headers.set('content-type', 'application/json');
-  const res = await fetch(`/api/v1${path}`, { ...init, headers });
+  const res = await fetch(`${API_BASE}/api/v1${path}`, { ...init, headers });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     // API errors use { error: { code, message } }; Better Auth uses { code, message }.

@@ -36,8 +36,15 @@
     "role": "ሚና፦ {{role}}",
     "moneyVisible": "ገንዘብ ማየት ይችላል",
     "moneyHidden": "ገንዘብ ማየት አይችልም",
-    "comingSoon": "የዛሬ ጉዳዮች፣ ተግባራት እና ገንዘብ በቅርቡ ይመጣሉ።",
-    "yourBusinesses": "የእርስዎ ንግዶች"
+    "comingSoon": "የዛሬ ጉዳዮችና ገንዘብ ከሙሉው የዛሬ ገጽ ጋር ይመጣሉ (5ኛ ሳምንት)።",
+    "yourBusinesses": "የእርስዎ ንግዶች",
+    "myTasks": "የእኔ ተግባራት",
+    "allMyTasks": "ሁሉም የእኔ ተግባራት",
+    "nothingDue": "ዛሬ የሚደርስ ወይም የዘገየ ተግባር የለም።",
+    "overdueCount_one": "{{count}} የዘገየ",
+    "overdueCount_other": "{{count}} የዘገዩ",
+    "dueTodayCount_one": "{{count}} ዛሬ የሚደርስ",
+    "dueTodayCount_other": "{{count}} ዛሬ የሚደርሱ"
   },
   "loading": "በመጫን ላይ…",
   "loadFailed": "መጫን አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
@@ -273,10 +280,11 @@
     "create": "ተግባር ፍጠር",
     "filter": "አሳይ",
     "filters": {
+      "mine": "የእኔ",
+      "overdue": "የዘገዩ",
       "open": "የሚሰሩ",
       "done": "የተጠናቀቁ"
     },
-    "none": "እዚህ ምንም ተግባር የለም።",
     "list": "የተግባራት ዝርዝር",
     "general": "አጠቃላይ",
     "unassigned": "እስካሁን ማንም",
@@ -307,7 +315,13 @@
     "cannotCreate": "የእርስዎ ሚና እዚህ ተግባር መፍጠር አይችልም።",
     "notAllowed": "ይህን ተግባር መቀየር አይችሉም።",
     "moduleOff": "ተግባራት ለዚህ ንግድ ጠፍተዋል።",
-    "noBusinessWithModule": "በየትኛውም ንግድዎ ተግባር መፍጠር አይችሉም፣ ወይም ተግባራት ጠፍተዋል።"
+    "noBusinessWithModule": "በየትኛውም ንግድዎ ተግባር መፍጠር አይችሉም፣ ወይም ተግባራት ጠፍተዋል።",
+    "empty": {
+      "mine": "ለእርስዎ የተሰጠ ተግባር የለም።",
+      "overdue": "የዘገየ ተግባር የለም።",
+      "open": "የሚሰራ ተግባር የለም።",
+      "done": "እስካሁን የተጠናቀቀ ተግባር የለም።"
+    }
   },
   "decision": {
     "title": "የእርስዎ ውሳኔ",

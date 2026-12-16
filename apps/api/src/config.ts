@@ -19,7 +19,8 @@ function required(name: string): string {
 
 export function loadConfig(): Config {
   return {
-    apiPort: Number(process.env.API_PORT ?? 3000),
+    // Render sets PORT; locally API_PORT (default 3000).
+    apiPort: Number(process.env.API_PORT ?? process.env.PORT ?? 3000),
     apiDatabaseUrl: required('API_DATABASE_URL'),
     authDatabaseUrl: required('AUTH_DATABASE_URL'),
     workerDatabaseUrl: required('WORKER_DATABASE_URL'),
