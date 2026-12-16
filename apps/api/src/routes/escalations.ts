@@ -23,8 +23,8 @@ import { withUser } from '../db.ts';
 import { HttpError, forbidden, notFound, parse } from '../http.ts';
 import { errorReply } from '../openapi.ts';
 import {
-  UUID, businessParams, checkAccess, childParams, common, conflict, iso, json, page, pick, updateVersioned, ymd,
-  type Db,
+  UUID, businessParams, checkAccess, childParams, common, conflict, iso, json, page, pick, requireModule, updateVersioned,
+  ymd, type Db,
 } from './common.ts';
 
 const ESCALATION_SELECT = `
@@ -77,7 +77,7 @@ export function escalationRoutes(
   const pre = { preHandler: requireUser };
   const tags = ['Escalations'];
   const escParams = childParams('escalationId');
-  const rule422 = { 422: errorReply('Not allowed in this state (BUSINESS_RULE, e.g. escalation_not_open)') };
+  const rule422 = { 422: errorReply('Not allowed now (BUSINESS_RULE: escalation_not_open, or module_off when the module is switched off)') };
 
   v1.get('/businesses/:businessId/escalations', {
     ...pre,
@@ -110,7 +110,7 @@ export function escalationRoutes(
       tags, summary: 'Raise an escalation',
       description: 'Needs escalations.create. Gets a readable code (ES-001, ...). The owner is notified (stored now, shown in Week 5).',
       params: businessParams, body: json(createEscalationRequestSchema),
-      response: { 200: json(escalationSchema), 201: json(escalationSchema), ...common },
+      response: { 200: json(escalationSchema), 201: json(escalationSchema), ...common, ...rule422 },
     },
   }, async (req, reply) => {
     const body = parse(createEscalationRequestSchema, req.body);
@@ -123,6 +123,7 @@ export function escalationRoutes(
         if (existing) return { status: 200, escalation: existing };
       }
       if (!(await can(db, businessId, 'create'))) throw forbidden('Your role cannot raise escalations in this business.');
+      await requireModule(db, businessId, 'escalations');
       const id = body.id ?? uuidv7();
       await db.query(
         `insert into escalation (id, business_id, code, type, title, description, amount, currency, priority, status,
@@ -181,6 +182,7 @@ export function escalationRoutes(
       const row = await loadForChange(db, businessId, escalationId);
       if (row.raised_by !== req.userId && !(await can(db, businessId, 'edit'))) throw forbidden('Only the person who raised it can edit it.');
       if (row.status !== 'open') throw businessRule('escalation_not_open', 'This escalation was already decided.');
+      await requireModule(db, businessId, 'escalations');
       const sets = pick(body, { type: 'type', title: 'title', description: 'description', amount: 'amount', currency: 'currency', priority: 'priority' });
       if (body.amount && !body.currency && sets.currency === undefined) sets.currency = 'ETB';
       if (body.amount === null) sets.currency = null;
@@ -235,6 +237,7 @@ export function escalationRoutes(
     return run(req, async (db) => {
       await checkAccess(db, businessId, 'member');
       const row = await loadForChange(db, businessId, escalationId);
+      await requireModule(db, businessId, 'escalations');
       const decider = await can(db, businessId, 'approve');
       const current = (await loadEscalation(db, businessId, escalationId))!;
 
@@ -267,6 +270,7 @@ export function escalationRoutes(
       let task: CreatedTask | null = null;
       const taskInput = body.createTask ?? (body.decision === 'convert_to_task' ? { title: current.title } : undefined);
       if (taskInput) {
+        await requireModule(db, businessId, 'tasks');
         if (taskInput.assigneeUserId) {
           const m = await db.query(
             `select 1 from membership m where m.user_id = $1 and m.business_id = $2 and m.archived_at is null and m.status = 'active'

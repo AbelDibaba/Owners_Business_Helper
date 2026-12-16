@@ -14,7 +14,8 @@ Day 8 is about escalations: the things people send to the owner for a decision. 
 | 4 | Notifications stored for owner, raiser and task assignee | PRD ESC-2 "the sender is notified" | 🟡 Stored; shown in Week 5 |
 | 5 | Database rule: the raiser may edit or withdraw while open | Database Design "Row-level security" | ✅ Done |
 | 6 | Web: inbox across businesses, raise form, escalation page with history, withdraw | PRD ESC-1, ACT-1 | ✅ Done |
-| 7 | Tests: 9 API tests, OpenAPI check, 1 browser test | Roadmap Week 2 "Done when" | ✅ Done |
+| 7 | Tests: 10 API tests, OpenAPI check, 1 browser test | Roadmap Week 2 "Done when" | ✅ Done |
+| 7a | A switched-off module blocks new work (escalations, and tasks made from them) | PRD BUS-2 "switch modules on or off" | ✅ Done |
 | 8 | Decision buttons on the phone | PRD ESC-2 | ⏭ Day 9 (as planned) |
 | 9 | Attachments on escalations | PRD ESC-1 | ⏸ Week 3 (documents) |
 
@@ -29,6 +30,8 @@ Day 8 is about escalations: the things people send to the owner for a decision. 
   - comments are for deciders and the raiser;
   - deciding twice gets "already decided" (422);
   - the raiser can edit or withdraw while the escalation is open.
+
+- **A switched-off module blocks new work** (decided after the PR was opened, then added to it). When a module is off for a business, nobody can raise, edit or decide in it, not even the owner until he switches it back on. The API answers "422 BUSINESS_RULE module_off". Existing records stay readable, like an archived business. The raise form only offers businesses with Escalations switched on. A business made before Day 6 (with no module rows) counts as switched on. Chosen so "off" really means off, while history is never lost.
 
 My own choices, following the docs:
 - **The raiser's own edits:** the approved rule lets the raiser edit their own open escalation, but the security rules from Day 4 would have blocked staff from doing that. I added a small database change that allows it only while the escalation is open and undecided, so a raiser can never approve their own request.
@@ -61,12 +64,12 @@ None. The work follows API Documentation §6 and §10 as written. The new databa
 - **The history** is the back of the note, where everyone writes in turn: "Abebe sent it, 9:00", "Owner commented: check the guarantors", "Owner approved, 11:30". Nothing written there is ever erased.
 - **Approve, reject, comment or make it a task** are the stamps the owner can put on the note. "Make it a task" is like turning the note into a job card for someone. The stamps are ready on the server; tomorrow I put the stamp buttons on his phone screen.
 - **Notifications** are like a pigeonhole for each worker. When the owner stamps a note, a slip goes into the sender's pigeonhole. Right now the slips pile up neatly; in Week 5 we add the little bell (and Telegram) that tells them a slip is waiting.
+- **Switching a module off** is like locking a drawer: nobody can put new notes in it, but the old notes inside can still be read through the glass.
 - **The raiser's edit rule** is like saying a worker may fix a spelling mistake on their own note while it's still in the tray, but may never stamp it "approved" themselves.
 
 ## What's blocked / waiting on you
 
 - Merging the Day 8 pull request.
-- **Should switching a module off block its use?** Right now, someone can still raise an escalation in a business where "Escalations" is switched off. I can enforce it if you want.
 - The new Amharic text (escalation types, statuses and history words) needs a native-speaker check.
 
 ## What I plan to do next
@@ -86,9 +89,9 @@ None. The work follows API Documentation §6 and §10 as written. The new databa
     - decisions;
     - the activity feed.
   - `src/activity.ts`: `recordActivity()` and `notify()`.
-  - `src/routes/common.ts`: `page()` for lists.
+  - `src/routes/common.ts`: `page()` for lists; `requireModule()` (switched-off module → 422 `module_off`).
   - `src/app.ts`, `src/openapi.ts`: wiring, and the "Escalations" and "Activity" groups.
-  - `test/escalations.test.ts`: 9 tests. `test/openapi.test.ts`: checks the new paths.
+  - `test/escalations.test.ts`: 10 tests, including the switched-off module. `test/openapi.test.ts`: checks the new paths.
 - **Web (`apps/web/src`):**
   - `features/escalations/InboxPage.tsx`, `RaiseEscalationPage.tsx`, `EscalationPage.tsx`, `common.tsx`: the inbox, the send form, the escalation page with its history, and badges and money formatting.
   - `app/App.tsx`, `app/AppLayout.tsx`: the routes and the "Escalations" menu item.
@@ -99,4 +102,4 @@ None. The work follows API Documentation §6 and §10 as written. The new databa
   - `scripts/e2e-cleanup.sql`: also withdraws "E2E" escalations.
 - **Project file:** `context/STATE.md`.
 
-Checks run: migrations up, down and up again (10 applied); typecheck; 103 unit and API tests; web build; 7 browser tests. All passed.
+Checks run: migrations up, down and up again (10 applied); typecheck; 104 unit and API tests; web build; 7 browser tests. All passed.

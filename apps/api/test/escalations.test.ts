@@ -37,6 +37,7 @@ const api = (who: keyof typeof people) => {
     get: (path: string) => t(request(app.server).get(`/api/v1${path}`)),
     post: (path: string, body: object = {}) => t(request(app.server).post(`/api/v1${path}`)).send(body),
     patch: (path: string, body: object) => t(request(app.server).patch(`/api/v1${path}`)).send(body),
+    put: (path: string, body: object) => t(request(app.server).put(`/api/v1${path}`)).send(body),
     del: (path: string) => t(request(app.server).delete(`/api/v1${path}`)),
   };
 };
@@ -84,6 +85,7 @@ afterAll(async () => {
   await ownerDb.query(`delete from task where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from escalation where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from private.sequence_counter where business_id = any($1)`, [biz]);
+  await ownerDb.query(`delete from business_module where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from membership where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from business where account_id = $1`, [accountId]);
   await ownerDb.query(`delete from role_permission where role_id in (select id from role where account_id = $1)`, [accountId]);
@@ -178,7 +180,7 @@ describe('raising escalations (ESC-1)', () => {
     it('converts to a task for a member, or refuses an outsider as assignee', async () => {
       const broken = (await api('owner').get(esc('?type=problem'))).body.data[0] as Escalation;
       const outsider = await api('owner').post(esc(`/${broken.id}/decision`), {
-        version: broken.version, decision: 'convert_to_task', createTask: { title: 'Fix it', assigneeUserId: ids.owner.replace(/.$/, '0') },
+        version: broken.version, decision: 'convert_to_task', createTask: { title: 'Fix it', assigneeUserId: '00000000-0000-7000-8000-000000000000' },
       });
       expect(outsider.status).toBe(400);
       const res = await api('owner').post(esc(`/${broken.id}/decision`), {
@@ -201,5 +203,29 @@ describe('raising escalations (ESC-1)', () => {
     expect(res.body.archivedAt).toBeTruthy();
     expect((await api('owner').get(esc())).body.data.map((e: Escalation) => e.id)).not.toContain(mine.id);
     expect((await api('staff').del(esc(`/${loan.id}`))).status).toBe(422);
+  });
+
+  it('blocks new work while the module is switched off, but keeps history readable', async () => {
+    const setModule = (module: string, enabled: boolean) =>
+      api('owner').put(`/businesses/${businessId}/modules`, { modules: [{ module, enabled }] });
+    const open = await raise('manager', { type: 'approval', title: 'Buy a new printer' });
+
+    expect((await setModule('tasks', false)).status).toBe(200);
+    const convert = await api('owner').post(esc(`/${open.id}/decision`), { version: open.version, decision: 'convert_to_task' });
+    expect(convert.status).toBe(422);
+    expect(convert.body.error.details).toEqual({ rule: 'module_off', module: 'tasks' });
+
+    expect((await setModule('escalations', false)).status).toBe(200);
+    const raised = await api('staff').post(esc(), { type: 'info', title: 'Blocked' });
+    expect(raised.status).toBe(422);
+    expect(raised.body.error.details).toEqual({ rule: 'module_off', module: 'escalations' });
+    expect((await api('owner').post(esc(`/${open.id}/decision`), { version: open.version, decision: 'approve' })).status).toBe(422);
+    expect((await api('manager').patch(esc(`/${open.id}`), { version: open.version, title: 'x' })).status).toBe(422);
+    expect((await api('owner').get(esc())).status).toBe(200);
+    expect((await api('owner').get(esc(`/${open.id}`))).status).toBe(200);
+
+    await setModule('escalations', true);
+    await setModule('tasks', true);
+    expect((await api('owner').post(esc(`/${open.id}/decision`), { version: open.version, decision: 'approve' })).status).toBe(200);
   });
 });

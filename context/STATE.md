@@ -32,6 +32,7 @@ Last updated: Dec 16, 2026 (end of Day 8, Week 2)
 - **Escalations:** types approval, problem, big_debtor, info; priority `normal`/`high`/`urgent` (shared with tasks; checked in the API, not the DB); codes `ES-001`. Lists sort urgent first, then newest. Approve, reject and convert need `escalations.approve` (the owner always has it); comment is for deciders and the raiser; a decided item gets 422 `escalation_not_open`. The raiser may edit or withdraw while open (RLS migration `20261216000000`).
 - **Activity and notifications:** `recordActivity()` / `notify()` in `apps/api/src/activity.ts`. Every escalation step is an activity row (the comment text is the summary). Notification rows are only stored (to the owner on raise, the raiser on a decision, the assignee on a task); Week 5 shows and sends them.
 - **Lists:** `page()` in `routes/common.ts`; the cursor is the next offset.
+- **Module off = no new work:** call `requireModule(db, businessId, module)` on every create, edit or decide (422 `BUSINESS_RULE`, `details.rule: 'module_off'`, even for the owner). Reads stay allowed. A missing `business_module` row counts as on. The screens offer only businesses with the module on.
 - **Role scope** (`all`/`own`/`assigned`) is stored, but `private.can()` doesn't check it yet. Enforce it with tasks (Day 9).
 - **Input and errors in the API:** handlers validate with the shared Zod schemas (`parse()` in `apps/api/src/http.ts`); Fastify's own validator and serializer are switched off. Throw `HttpError`; Postgres 42501 → 403, 23505 → 409.
 - **Updates:** `updateVersioned()` (in `routes/common.ts`, with `checkAccess`, `ownedAccountId`) gives 409 `VERSION_CONFLICT` with `details.current`.
@@ -59,7 +60,6 @@ Last updated: Dec 16, 2026 (end of Day 8, Week 2)
 
 - **Day 8 PR** is waiting for the user to merge.
 - **Escalation attachments** (ESC-1) wait for documents and R2 in Week 3. Approval rules (ESC-3) are P2.
-- **Modules on/off** are not enforced by the API yet (an escalation can be raised where the module is off). Decide whether to enforce this.
 - **Amounts:** people without money visibility can enter an amount but not read it back.
 - **Outside-party grants** (`/members/{id}/grants`, clearing agent) wait for Week 4 pipelines.
 - **Checklist titles** from templates are stored in English; translating them is not decided yet.

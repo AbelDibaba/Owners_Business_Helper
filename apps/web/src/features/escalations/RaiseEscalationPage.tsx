@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useOutletContext } from 'react-router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { ESCALATION_TYPES, PRIORITIES, type CreateEscalationRequest, type MeResponse } from '@obh/shared';
-import { ApiError, raiseEscalation } from '../../lib/api.ts';
+import { ApiError, getModules, raiseEscalation } from '../../lib/api.ts';
 import { useSelectedBusiness } from '../../lib/selected-business.ts';
 import { Button, ErrorText, Field, SelectField } from '../../components/ui.tsx';
 
@@ -15,7 +15,16 @@ export function RaiseEscalationPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selected] = useSelectedBusiness();
-  const [businessId, setBusinessId] = useState(selected ?? me.memberships[0]?.businessId ?? '');
+  // Only businesses with the Escalations module switched on (a switched-off module blocks new work).
+  const modules = useQueries({
+    queries: me.memberships.map((m) => ({ queryKey: ['modules', m.businessId], queryFn: () => getModules(m.businessId) })),
+  });
+  const modulesLoading = modules.some((q) => q.isPending);
+  const allowed = me.memberships.filter((_, i) =>
+    modules[i]?.data?.find((x) => x.module === 'escalations')?.enabled ?? false);
+  const [chosen, setBusinessId] = useState<string | null>(null);
+  const businessId =
+    chosen ?? (allowed.some((m) => m.businessId === selected) ? selected! : allowed[0]?.businessId ?? '');
   const [type, setType] = useState<CreateEscalationRequest['type']>('approval');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -35,6 +44,7 @@ export function RaiseEscalationPage() {
     },
     onError: (err) => {
       if (err instanceof ApiError && err.status === 403) setError(t('escalations.cannotRaise'));
+      else if (err instanceof ApiError && err.details.rule === 'module_off') setError(t('escalations.moduleOff'));
       else if (err instanceof ApiError && err.code === 'VALIDATION_ERROR') {
         const fields = (err.details.fields as Array<{ path: string }> | undefined) ?? [];
         setError(fields.some((f) => f.path === 'amount') ? t('escalations.badAmount') : t('business.invalid'));
@@ -55,13 +65,15 @@ export function RaiseEscalationPage() {
         <Link to="/escalations" className="text-sm text-emerald-800">← {t('escalations.title')}</Link>
         <h1 className="text-xl font-semibold">{t('escalations.raiseTitle')}</h1>
       </div>
-      {me.memberships.length > 1 && (
+      {modulesLoading && <p className="text-slate-600">{t('loading')}</p>}
+      {!modulesLoading && allowed.length === 0 && <ErrorText>{t('escalations.noBusinessWithModule')}</ErrorText>}
+      {allowed.length > 1 && (
         <SelectField
           id="esc-business"
           label={t('layout.business')}
           value={businessId}
           onChange={(e) => setBusinessId(e.target.value)}
-          options={me.memberships.map((m) => ({ value: m.businessId, label: m.businessName }))}
+          options={allowed.map((m) => ({ value: m.businessId, label: m.businessName }))}
         />
       )}
       <fieldset className="flex flex-col gap-2">

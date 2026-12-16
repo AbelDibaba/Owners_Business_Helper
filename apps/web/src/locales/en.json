@@ -247,7 +247,9 @@
     "history": "History",
     "someone": "Someone",
     "withdraw": "Withdraw",
-    "withdrawConfirm": "Withdraw this escalation?"
+    "withdrawConfirm": "Withdraw this escalation?",
+    "moduleOff": "Escalations are switched off for this business.",
+    "noBusinessWithModule": "Escalations are switched off in all your businesses. The owner can switch them on in the business settings."
   },
   "activity": {
     "raised": "raised it",

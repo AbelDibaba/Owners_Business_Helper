@@ -100,3 +100,20 @@ export function page(query: { limit?: number; cursor?: string }) {
     },
   };
 }
+
+// ---------------------------------------------------------------- modules
+
+/**
+ * New work in a module needs the module switched on for the business (agreed on Day 8): otherwise
+ * 422 BUSINESS_RULE "module_off". Reading existing records stays allowed. A business without a
+ * row for the module (created before Day 6) counts as switched on.
+ */
+export async function requireModule(db: Db, businessId: string, module: string) {
+  const { rows } = await db.query(
+    `select enabled from business_module where business_id = $1 and module = $2`, [businessId, module]);
+  if (rows[0] && !rows[0].enabled) {
+    throw new HttpError(422, 'BUSINESS_RULE', `The ${module} module is switched off for this business.`, {
+      rule: 'module_off', module,
+    });
+  }
+}

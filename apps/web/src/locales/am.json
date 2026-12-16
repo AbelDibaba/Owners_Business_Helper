@@ -247,7 +247,9 @@
     "history": "ታሪክ",
     "someone": "አንድ ሰው",
     "withdraw": "መልስ",
-    "withdrawConfirm": "ይህ ጉዳይ ይመለስ?"
+    "withdrawConfirm": "ይህ ጉዳይ ይመለስ?",
+    "moduleOff": "ለዚህ ንግድ ለውሳኔ ማቅረብ ጠፍቷል።",
+    "noBusinessWithModule": "በሁሉም ንግዶችዎ ለውሳኔ ማቅረብ ጠፍቷል። ባለቤቱ በንግዱ ቅንብሮች ማብራት ይችላል።"
   },
   "activity": {
     "raised": "አቀረበ",
