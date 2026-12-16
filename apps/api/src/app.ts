@@ -9,6 +9,7 @@ import { errorReply, registerOpenApi } from './openapi.ts';
 import { installErrorHandler, sendError } from './http.ts';
 import { businessRoutes } from './routes/businesses.ts';
 import { memberRoutes } from './routes/members.ts';
+import { escalationRoutes } from './routes/escalations.ts';
 
 export const API_VERSION = '0.1.0';
 
@@ -128,6 +129,7 @@ export function buildApp(opts: {
       );
 
       businessRoutes(v1, { apiPool, requireUser });
+      escalationRoutes(v1, { apiPool, requireUser });
       if (opts.workerPool) memberRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser });
     },
     { prefix: '/api/v1' },

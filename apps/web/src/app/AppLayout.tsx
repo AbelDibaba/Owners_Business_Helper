@@ -45,6 +45,7 @@ export function AppLayout() {
           <nav aria-label={t('layout.menu')} className="order-last flex w-full gap-1 text-sm sm:order-none sm:w-auto">
             {[
               { to: '/', label: t('today.title'), end: true },
+              { to: '/escalations', label: t('escalations.title'), end: false },
               { to: '/businesses', label: t('businesses.title'), end: false },
               ...(isOwner(me.data) ? [{ to: '/roles', label: t('roles.title'), end: false }] : []),
             ].map((item) => (

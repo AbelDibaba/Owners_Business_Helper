@@ -84,3 +84,19 @@ export const common = {
 };
 export const conflict = { 409: errorReply('Changed by someone else (VERSION_CONFLICT); details.current holds it now') };
 
+
+// ---------------------------------------------------------------- lists
+
+/** Cursor pagination (API_Documentation.md §1 "Lists"): the cursor is the offset of the next page. */
+export function page(query: { limit?: number; cursor?: string }) {
+  const limit = query.limit ?? 50;
+  const offset = query.cursor && /^\d+$/.test(query.cursor) ? Number(query.cursor) : 0;
+  return {
+    limit,
+    offset,
+    /** Pass rows fetched with `limit + 1`; returns the page and the next cursor. */
+    result<T>(rows: T[]) {
+      return { data: rows.slice(0, limit), nextCursor: rows.length > limit ? String(offset + limit) : null };
+    },
+  };
+}
