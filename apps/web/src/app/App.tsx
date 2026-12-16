@@ -7,6 +7,7 @@ import { TodayPage } from '../features/dashboard/TodayPage.tsx';
 import { BusinessesPage } from '../features/businesses/BusinessesPage.tsx';
 import { NewBusinessPage } from '../features/businesses/NewBusinessPage.tsx';
 import { BusinessSettingsPage } from '../features/businesses/BusinessSettingsPage.tsx';
+import { RolesPage } from '../features/roles/RolesPage.tsx';
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ export function App() {
             <Route path="businesses" element={<BusinessesPage />} />
             <Route path="businesses/new" element={<NewBusinessPage />} />
             <Route path="businesses/:businessId" element={<BusinessSettingsPage />} />
+            <Route path="roles" element={<RolesPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

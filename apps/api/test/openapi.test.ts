@@ -8,12 +8,13 @@ import { createAuth } from '../src/auth.ts';
 const url = (user: string, pass: string) => `postgres://${user}:${pass}@127.0.0.1:54320/obh_dev?sslmode=disable`;
 const apiPool = new pg.Pool({ connectionString: process.env.API_DATABASE_URL ?? url('obh_api', 'obh_api_dev') });
 const authPool = new pg.Pool({ connectionString: process.env.AUTH_DATABASE_URL ?? url('obh_auth', 'obh_auth_dev') });
+const workerPool = new pg.Pool({ connectionString: process.env.WORKER_DATABASE_URL ?? url('obh_worker', 'obh_worker_dev') });
 const auth = createAuth({
   authPool, apiPool, secret: 'test-secret-test-secret-test-secret-123', baseURL: 'http://localhost:3000',
   webOrigin: 'http://localhost:5173',
 });
 
-const withDocs = buildApp({ healthPool: apiPool, apiPool, auth, docsServerUrl: 'http://localhost:3000' });
+const withDocs = buildApp({ healthPool: apiPool, apiPool, workerPool, auth, docsServerUrl: 'http://localhost:3000' });
 const withoutDocs = buildApp({ healthPool: apiPool, apiPool, auth });
 
 beforeAll(async () => {
@@ -21,7 +22,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await Promise.all([withDocs.close(), withoutDocs.close()]);
-  await Promise.all([apiPool.end(), authPool.end()]);
+  await Promise.all([apiPool.end(), authPool.end(), workerPool.end()]);
 });
 
 describe('OpenAPI reference', () => {
@@ -45,6 +46,11 @@ describe('OpenAPI reference', () => {
         '/api/v1/businesses/{businessId}/modules',
         '/api/v1/businesses/{businessId}/locations/{locationId}',
         '/api/v1/businesses/{businessId}/checklist/{itemId}',
+        '/api/v1/roles',
+        '/api/v1/roles/{roleId}',
+        '/api/v1/businesses/{businessId}/members',
+        '/api/v1/businesses/{businessId}/members/{membershipId}',
+        '/api/v1/businesses/{businessId}/members/{userId}/reset-password',
       ]),
     );
     // The Better Auth catch-all is hidden; the hand-written entries describe it instead.

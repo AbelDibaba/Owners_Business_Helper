@@ -8,6 +8,7 @@ import { loadMe } from './me.ts';
 import { errorReply, registerOpenApi } from './openapi.ts';
 import { installErrorHandler, sendError } from './http.ts';
 import { businessRoutes } from './routes/businesses.ts';
+import { memberRoutes } from './routes/members.ts';
 
 export const API_VERSION = '0.1.0';
 
@@ -22,6 +23,8 @@ export { sendError };
 export function buildApp(opts: {
   healthPool: pg.Pool;
   apiPool?: pg.Pool;
+  /** Admin lookups across accounts (inviting by phone, reset checks). Member routes need it. */
+  workerPool?: pg.Pool;
   auth?: Auth;
   logger?: boolean;
   /** Serve the OpenAPI reference at /api/docs; the value is the API's public base URL. */
@@ -125,6 +128,7 @@ export function buildApp(opts: {
       );
 
       businessRoutes(v1, { apiPool, requireUser });
+      if (opts.workerPool) memberRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser });
     },
     { prefix: '/api/v1' },
   );

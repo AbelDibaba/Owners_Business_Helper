@@ -145,5 +145,59 @@
   "saving": "በማስቀመጥ ላይ…",
   "saved": "ተቀምጧል።",
   "saveFailed": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
-  "conflict": "እርስዎ እያስተካከሉ ሌላ ሰው ቀይሮታል። የእሱ ስሪት ይታያል፤ ለውጥዎን እንደገና ያድርጉ።"
+  "conflict": "እርስዎ እያስተካከሉ ሌላ ሰው ቀይሮታል። የእሱ ስሪት ይታያል፤ ለውጥዎን እንደገና ያድርጉ።",
+  "cancel": "ተው",
+  "members": {
+    "title": "ሰዎች",
+    "invite": "ሰው ጋብዝ",
+    "fullName": "ሙሉ ስም",
+    "role": "ሚና",
+    "canSeeMoney": "ገንዘብ ማየት ይችላል",
+    "canSeeMoneyHint": "መጠኖች፣ ቀሪ ሂሳቦች እና የገንዘብ መዝገብ። ያለዚህ መረጃ ማስገባት ይችላሉ።",
+    "locations": "ቦታዎች",
+    "locationsHint": "ለሁሉም ቦታዎች ምንም ምልክት አያድርጉ።",
+    "sendInvite": "ጋብዝ",
+    "alreadyMember": "ይህ ሰው አስቀድሞ የዚህ ንግድ አባል ነው።",
+    "passwordFor": "ለ{{name}} ጊዜያዊ የይለፍ ቃል",
+    "temporaryPassword": "ጊዜያዊ የይለፍ ቃል",
+    "passwordOnce": "የሚታየው አሁን ብቻ ነው። እርስዎ ራስዎ ይላኩላቸው፤ መጀመሪያ ሲገቡ የራሳቸውን የይለፍ ቃል ይመርጣሉ።",
+    "copyMessage": "መልዕክቱን ቅዳ",
+    "copied": "ተቀድቷል",
+    "done": "ጨርሻለሁ",
+    "existingLogin": "{{name}} አስቀድሞ መግቢያ አለው፤ በራሱ የይለፍ ቃል መግባት ይችላል።",
+    "message": "Owner Business Helper\nመግቢያ፦ {{url}}\nስልክ፦ {{phone}}\nጊዜያዊ የይለፍ ቃል፦ {{password}}\nመጀመሪያ ሲገቡ የራስዎን የይለፍ ቃል ይመርጣሉ።",
+    "seesMoney": "ገንዘብ ያያል",
+    "notSignedInYet": "ጊዜያዊ የይለፍ ቃል",
+    "edit": "አስተካክል",
+    "resetPassword": "የይለፍ ቃል ቀይር",
+    "remove": "አስወግድ",
+    "resetConfirm": "ለ{{name}} አዲስ ጊዜያዊ የይለፍ ቃል ይሰጥ? ከሁሉም ቦታ ይወጣሉ።",
+    "removeConfirm": "{{name}} ከዚህ ንግድ ይወገድ? ታሪካቸው ይቀመጣል።",
+    "resetRefused": "ይህ ሰው መተግበሪያውን ለሌላ ባለቤትም ይጠቀማል፤ የይለፍ ቃሉን መቀየር የሚችለው ራሱ ብቻ ነው።"
+  },
+  "roles": {
+    "title": "ሚናዎች",
+    "intro": "እያንዳንዱ ሚና ምን ማድረግ እንደሚችል። \"ገንዘብ ማየት ይችላል\" ካልተመረጠ የገንዘብ መጠኖች አይታዩም።",
+    "newRole": "የአዲሱ ሚና ስም",
+    "add": "ሚና ጨምር",
+    "nameTaken": "በዚህ ስም ሚና አስቀድሞ አለ።",
+    "permissionsOf": "የ{{name}} ፈቃዶች",
+    "save": "ፈቃዶችን አስቀምጥ",
+    "actions": {
+      "view": "ማየት",
+      "create": "መጨመር",
+      "edit": "ማስተካከል",
+      "approve": "ማጽደቅ",
+      "delete": "ማስወገድ",
+      "settings": "ቅንብሮች"
+    },
+    "names": {
+      "Owner": "ባለቤት",
+      "Manager": "ሥራ አስኪያጅ",
+      "Staff": "ሠራተኛ",
+      "Board member": "የቦርድ አባል",
+      "Assistant": "ረዳት",
+      "Accountant": "የሂሳብ ሠራተኛ"
+    }
+  }
 }

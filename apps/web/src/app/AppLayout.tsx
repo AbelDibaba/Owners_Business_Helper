@@ -6,6 +6,7 @@ import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
 import { setLanguage } from '../lib/i18n.ts';
 import { useSelectedBusiness } from '../lib/selected-business.ts';
 import { LanguageToggle } from '../components/LanguageToggle.tsx';
+import { isOwner } from '../features/businesses/common.ts';
 
 /** Signed-in area: checks the session, forces a password change, shows the header and switcher. */
 export function AppLayout() {
@@ -45,6 +46,7 @@ export function AppLayout() {
             {[
               { to: '/', label: t('today.title'), end: true },
               { to: '/businesses', label: t('businesses.title'), end: false },
+              ...(isOwner(me.data) ? [{ to: '/roles', label: t('roles.title'), end: false }] : []),
             ].map((item) => (
               <NavLink
                 key={item.to}

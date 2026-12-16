@@ -6,6 +6,7 @@ import { createPool } from './db.ts';
 const config = loadConfig();
 const apiPool = createPool(config.apiDatabaseUrl);
 const authPool = createPool(config.authDatabaseUrl);
+const workerPool = createPool(config.workerDatabaseUrl);
 const auth = createAuth({
   authPool,
   apiPool,
@@ -16,12 +17,13 @@ const auth = createAuth({
 const app = buildApp({
   healthPool: apiPool,
   apiPool,
+  workerPool,
   auth,
   logger: true,
   docsServerUrl: config.apiDocsEnabled ? config.betterAuthUrl : undefined,
 });
 
 app.addHook('onClose', async () => {
-  await Promise.all([apiPool.end(), authPool.end()]);
+  await Promise.all([apiPool.end(), authPool.end(), workerPool.end()]);
 });
 await app.listen({ port: config.apiPort, host: '0.0.0.0' });
