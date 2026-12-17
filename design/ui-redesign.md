@@ -74,7 +74,7 @@ Every list has **loading** (skeletons sized like the content), **empty**, **erro
 | Component | What it does |
 | --- | --- |
 | **StageTimeline** | Vertical list of a pipeline's stages: done (solid tick), current (business colour), skipped (struck through), pending confirmation (dashed), to do (hollow). Each row shows date, who, source and its confirm actions. A horizontal mini version goes on cards. |
-| **BusinessSwitcher** | Pill with the business colour dot(s) and name. It opens All businesses plus each business. Command inside a Drawer (phone) or Popover (laptop). |
+| **BusinessSwitcher** | Pill with the business colour dot(s) and name. It opens All businesses plus each business. Command inside a Drawer (phone) or Popover (laptop). Colours and icons come from `business.color` / `business.icon`. |
 | **ConflictSheet** | Same stage recorded twice (`409 STAGE_ALREADY_RECORDED`): both entries side by side, then confirm, correct or cancel. Stale save (`409 VERSION_CONFLICT`): both versions shown, and your typing is kept. |
 | **PresenceLabel** | "Hana is here" chip, plus an outline on the section being edited. People get colours from a person palette, never a business colour. |
 | **PendingMark** | Dashed outline and a source line for unconfirmed facts (and, from the offline release, the offline queue) |
@@ -88,7 +88,7 @@ Every list has **loading** (skeletons sized like the content), **empty**, **erro
 | Interaction | Used on | Not used on |
 | --- | --- | --- |
 | Toggle squash | Module, money-visibility and follow switches | — |
-| Hold to confirm | Archive business, remove member, reset password, delete entry | Approve / Reject (stay one tap) |
+| Hold to confirm | Archive business, remove member, reset password, delete entry; Approve above the business's `holdToConfirmAbove` | Approve / Reject at or below that amount (one tap) |
 | Magnetic button | Laptop "New" button, mouse only | Touch screens |
 | Tap pill glide | Segmented tabs, Inbox / Tasks views, money in/out | — |
 | Skeleton handoff | Every list and card while loading | — |
@@ -112,7 +112,7 @@ All motion stays under 250 ms. When the phone asks for reduced motion (`prefers-
 | muted | `#555E6C` | `#A7AFBD` |
 | link / focus | `#1B4D89` | `#8DB4F0` |
 
-**Business colours** identify; they never mean good or bad.
+**Business colours** identify; they never mean good or bad. The creator picks one of eight; the sample businesses use:
 
 | Business | Colour | Tint | Dark |
 | --- | --- | --- | --- |
@@ -163,17 +163,19 @@ All motion stays under 250 ms. When the phone asks for reduced motion (`prefers-
 7. Offline entry is a later release (Roadmap R2–R4). The offline states show the target design.
 8. A batch can skip a stage. Skipped stages stay visible, struck through.
 9. The duplicate warning follows Database Design (CNF-6): same business, related record, amount and date. It warns, and the person can save anyway.
-10. Approve and Reject stay one tap with no undo (Day 9). Hold-to-confirm is used only for destructive actions.
+10. Approve and Reject stay one tap with no undo (Day 9), except above the business's hold-to-confirm amount. Hold-to-confirm is also used for destructive actions.
 11. Live label, both conflict screens and pending confirmation follow Architecture "Live updates and conflicts" and are built in Week 4.
 
-## Open questions
+## Decisions (Dec 17, 2026)
 
-1. **Hold-to-confirm on decisions?** Keep one tap (proposed), or hold only for large amounts, e.g. loans over 500,000 ETB?
-2. **Moving the code to shadcn/ui.** The Architecture doc names shadcn/ui, but the current code uses our own `components/ui.tsx`. Moving brings new packages (Radix parts, vaul, sonner, cmdk, @tanstack/react-table, lucide-react), and each needs approval. When should it happen?
-3. **Offline until R4.** Until then, should the offline state show saved data read-only ("Can't save without internet"), or should a small offline queue come earlier?
-4. **Outside-party confirmations** (Week 4 access grants): is the Inbox "Confirm" tab the right home?
-5. **Amharic wording** is a draft and needs a native review (e.g. ጉዳዮች for Inbox, ተግባር for Task).
-6. **Brand colours:** does Sanpolo or the SACCO have colours we should use instead?
-7. **Laptop keyboard shortcuts** (/ search, N new, A approve, R reject): wanted?
-8. **Staff home:** should staff land on "My tasks and my entries today" instead of Today?
-9. **Dark mode:** follow the phone setting, with a manual switch in Settings?
+The answers to the open questions:
+
+1. **Hold-to-confirm on decisions:** only above a per-business amount, `settings.holdToConfirmAbove`, default 500,000 ETB. Below it, Approve and Reject stay one tap.
+2. **shadcn/ui:** approved. The move happens now, on its own branch, before Day 11. Approved packages: Radix parts, vaul, sonner, cmdk, @tanstack/react-table, lucide-react, class-variance-authority, clsx, tailwind-merge, tw-animate-css.
+3. **Offline until R4:** saved data is shown read-only, with "Can't save without internet".
+4. **Outside-party confirmations** stay in the Inbox "Confirm" tab.
+5. **Amharic wording** will be reviewed by the owner.
+6. **Business colour and icon** are picked by whoever creates the business, from a fixed palette (blue, magenta, teal, violet, brown, indigo, olive, slate) and an icon list. New `business.color` and `business.icon` columns; Database Design and API docs updated with approval.
+7. **Laptop keyboard shortcuts:** no.
+8. **Staff home:** staff land on "My tasks and my entries today".
+9. **Dark mode:** a manual switch in Settings, saved on the device. Light is the default.
