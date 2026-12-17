@@ -19,7 +19,7 @@ export function DueDate({ task }: { task: Pick<Task, 'dueDate' | 'overdue'> }) {
   if (!task.dueDate) return null;
   const date = new Date(`${task.dueDate}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   return (
-    <span className={task.overdue ? 'font-medium text-red-700' : ''}>
+    <span className={task.overdue ? 'font-medium text-urgent' : ''}>
       {task.overdue ? t('tasks.overdueOn', { date }) : t('tasks.dueOn', { date })}
     </span>
   );

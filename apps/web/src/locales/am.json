@@ -36,7 +36,7 @@
     "role": "ሚና፦ {{role}}",
     "moneyVisible": "ገንዘብ ማየት ይችላል",
     "moneyHidden": "ገንዘብ ማየት አይችልም",
-    "comingSoon": "የዛሬ ጉዳዮችና ገንዘብ ከሙሉው የዛሬ ገጽ ጋር ይመጣሉ (5ኛ ሳምንት)።",
+    "comingSoon": "የዛሬ ገንዘብ ከሙሉው የዛሬ ገጽ ጋር ይመጣል (5ኛ ሳምንት)።",
     "yourBusinesses": "የእርስዎ ንግዶች",
     "myTasks": "የእኔ ተግባራት",
     "allMyTasks": "ሁሉም የእኔ ተግባራት",
@@ -44,7 +44,11 @@
     "overdueCount_one": "{{count}} የዘገየ",
     "overdueCount_other": "{{count}} የዘገዩ",
     "dueTodayCount_one": "{{count}} ዛሬ የሚደርስ",
-    "dueTodayCount_other": "{{count}} ዛሬ የሚደርሱ"
+    "dueTodayCount_other": "{{count}} ዛሬ የሚደርሱ",
+    "waiting": "እኔን የሚጠብቁ",
+    "openInbox": "ጉዳዮችን ክፈት",
+    "allClear": "ሁሉም ተጠናቋል።",
+    "nothingWaiting": "ውሳኔዎን የሚጠብቅ ጉዳይ የለም።"
   },
   "loading": "በመጫን ላይ…",
   "loadFailed": "መጫን አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
@@ -82,7 +86,31 @@
     "archiveTitle": "ይህን ንግድ በማህደር አስቀምጥ",
     "archiveHint": "ከዝርዝሮችዎ ይወጣል፣ ታሪኩ ግን ይነበባል።",
     "archiveConfirm": "{{name}} በማህደር ይቀመጥ?",
-    "archive": "ንግዱን በማህደር አስቀምጥ"
+    "archive": "ንግዱን በማህደር አስቀምጥ",
+    "color": "ቀለም",
+    "icon": "ምልክት",
+    "holdAbove": "ተጭኖ ማጽደቅ ከዚህ በላይ (ብር)",
+    "holdAboveHint": "ከዚህ መጠን በላይ የሆነ ጉዳይን ለማጽደቅ ተጭኖ መያዝ ያስፈልጋል።",
+    "colors": {
+      "blue": "ሰማያዊ",
+      "magenta": "ማጀንታ",
+      "teal": "አረንጓዴ-ሰማያዊ",
+      "violet": "ወይን ጠጅ",
+      "brown": "ቡናማ",
+      "indigo": "ኢንዲጎ",
+      "olive": "የወይራ",
+      "slate": "ግራጫ"
+    },
+    "icons": {
+      "building": "ሕንፃ",
+      "bajaj": "ባጃጅ",
+      "bottle": "ጠርሙስ",
+      "bank": "ባንክ",
+      "store": "ሱቅ",
+      "truck": "የጭነት መኪና",
+      "factory": "ፋብሪካ",
+      "briefcase": "ቦርሳ"
+    }
   },
   "newBusiness": {
     "title": "ንግድ ጨምር",
@@ -337,6 +365,31 @@
     "taskMade": "ተግባር ተፈጥሯል፦ {{title}}",
     "openTask": "ተግባሩን ክፈት",
     "alreadyDecided": "ይህ ጉዳይ አስቀድሞ ተወስኗል።",
-    "notAllowed": "በዚህ ጉዳይ ላይ መወሰን አይችሉም።"
+    "notAllowed": "በዚህ ጉዳይ ላይ መወሰን አይችሉም።",
+    "holdToApprove": "ለማጽደቅ ይጫኑ እና ይያዙ",
+    "keepHolding": "ይያዙ…",
+    "holdHint": "ትልቅ መጠን፦ አጽድቅን ለአንድ ሰከንድ ተጭነው ይያዙ (ከ{{amount}} በላይ)።"
+  },
+  "nav": {
+    "today": "ዛሬ",
+    "inbox": "ጉዳዮች",
+    "add": "ጨምር",
+    "businesses": "ንግዶች",
+    "more": "ተጨማሪ",
+    "new": "አዲስ",
+    "allBusinesses": "ሁሉም ንግዶች",
+    "waiting_one": "{{count}} እርስዎን ይጠብቃል",
+    "waiting_other": "{{count}} እርስዎን ይጠብቃሉ"
+  },
+  "add": {
+    "title": "ጨምር",
+    "hint": "ምን እንደሚጨምሩ ይምረጡ። ሌሎች ዓይነቶች ወደፊት ይጨመራሉ።",
+    "task": "ተግባር",
+    "escalation": "ጉዳይ አሳውቅ"
+  },
+  "more": {
+    "language": "ቋንቋ",
+    "darkMode": "ጨለማ ገጽታ",
+    "settings": "የዚህ መሣሪያ ቅንብሮች"
   }
 }

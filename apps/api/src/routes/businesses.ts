@@ -4,6 +4,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
+  BUSINESS_ICONS,
+  DEFAULT_HOLD_TO_CONFIRM_ABOVE,
   MODULES,
   businessModuleSchema,
   businessSchema,
@@ -38,7 +40,7 @@ const tags = ['Businesses'];
 // ---------------------------------------------------------------- row mapping
 
 const BUSINESS_COLS = `id, name, sector, template_id, run_mode, status, tin, license_no, fiscal_year_start,
-                       version, created_at, archived_at`;
+                       color, icon, settings, version, created_at, archived_at`;
 const toBusiness = (r: any): Business => ({
   id: r.id,
   name: r.name,
@@ -49,6 +51,13 @@ const toBusiness = (r: any): Business => ({
   tin: r.tin,
   licenseNo: r.license_no,
   fiscalYearStart: r.fiscal_year_start,
+  color: r.color,
+  // An icon key the app no longer knows falls back to the default.
+  icon: (BUSINESS_ICONS as readonly string[]).includes(r.icon) ? r.icon : 'building',
+  settings: {
+    holdToConfirmAbove: typeof r.settings?.holdToConfirmAbove === 'number'
+      ? r.settings.holdToConfirmAbove : DEFAULT_HOLD_TO_CONFIRM_ABOVE,
+  },
   version: r.version,
   createdAt: iso(r.created_at)!,
   archivedAt: iso(r.archived_at),
@@ -182,11 +191,11 @@ export function businessRoutes(
       const id = body.id ?? uuidv7();
       await db.query(
         `insert into business (id, account_id, name, sector, template_id, run_mode, status, tin, license_no,
-                               fiscal_year_start, created_by, updated_by)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)`,
+                               fiscal_year_start, color, icon, created_by, updated_by)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13)`,
         [id, accountId, body.name, body.sector ?? template?.sector ?? null, template?.id ?? null, body.runMode ?? null,
          body.alreadyOperating ? 'active' : 'registering', body.tin ?? null, body.licenseNo ?? null,
-         body.fiscalYearStart ?? null, userId]);
+         body.fiscalYearStart ?? null, body.color ?? 'slate', body.icon ?? 'building', userId]);
 
       // "The owner is a member of every business with the Owner role" (Database_Design.md).
       const role = await db.query(
@@ -241,7 +250,7 @@ export function businessRoutes(
   v1.patch('/businesses/:businessId', {
     ...pre,
     schema: {
-      tags, summary: 'Update details, run mode or status (pause, close, reopen)', params: businessParams,
+      tags, summary: 'Update details, run mode, status (pause, close, reopen), colour, icon or settings', params: businessParams,
       body: json(updateBusinessRequestSchema), response: { 200: json(businessSchema), ...common, ...conflict },
     },
   }, async (req) => {
@@ -249,10 +258,17 @@ export function businessRoutes(
     const { businessId } = req.params as { businessId: string };
     return run(req, async (db) => {
       await checkAccess(db, businessId, 'owner');
+      const sets = pick(body, { name: 'name', sector: 'sector', runMode: 'run_mode', status: 'status', tin: 'tin',
+                                licenseNo: 'license_no', fiscalYearStart: 'fiscal_year_start', color: 'color', icon: 'icon' });
+      if (body.settings) {
+        // Merge, so keys this request leaves out keep their stored value.
+        const { rows } = await db.query(`select settings from business where id = $1`, [businessId]);
+        if (!rows[0]) throw notFound('Business');
+        sets.settings = { ...rows[0].settings, ...body.settings };
+      }
       return updateVersioned(db, {
         table: 'business', where: { id: businessId }, version: body.version, userId: req.userId!, what: 'Business',
-        sets: pick(body, { name: 'name', sector: 'sector', runMode: 'run_mode', status: 'status', tin: 'tin',
-                           licenseNo: 'license_no', fiscalYearStart: 'fiscal_year_start' }),
+        sets,
         load: () => loadBusiness(db, businessId),
       });
     });

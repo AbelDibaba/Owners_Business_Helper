@@ -14,6 +14,7 @@ import { EscalationPage } from '../features/escalations/EscalationPage.tsx';
 import { TasksPage } from '../features/tasks/TasksPage.tsx';
 import { NewTaskPage } from '../features/tasks/NewTaskPage.tsx';
 import { TaskPage } from '../features/tasks/TaskPage.tsx';
+import { MorePage } from '../features/more/MorePage.tsx';
 
 const queryClient = new QueryClient();
 
@@ -30,6 +31,7 @@ export function App() {
             <Route path="businesses/new" element={<NewBusinessPage />} />
             <Route path="businesses/:businessId" element={<BusinessSettingsPage />} />
             <Route path="roles" element={<RolesPage />} />
+            <Route path="more" element={<MorePage />} />
             <Route path="escalations" element={<InboxPage />} />
             <Route path="escalations/new" element={<RaiseEscalationPage />} />
             <Route path="businesses/:businessId/escalations/:escalationId" element={<EscalationPage />} />

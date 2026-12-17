@@ -55,8 +55,8 @@ export function MembersSection({ businessId, canEdit }: { businessId: string; ca
         />
       )}
 
-      {members.isPending && <p className="text-slate-600">{t('loading')}</p>}
-      <ul className="divide-y divide-slate-100" aria-label={t('members.title')}>
+      {members.isPending && <p className="text-muted-foreground">{t('loading')}</p>}
+      <ul className="divide-y divide-border" aria-label={t('members.title')}>
         {members.data?.map((m) => (
           <MemberRow
             key={m.membershipId}
@@ -83,14 +83,14 @@ function PasswordNotice({ notice, onDone }: { notice: Notice; onDone: () => void
     : '';
 
   return (
-    <div role="status" className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+    <div role="status" className="mb-3 rounded-xl border border-border bg-accent p-3">
       {notice.password ? (
         <>
           <p className="font-medium">{t('members.passwordFor', { name: notice.name })}</p>
-          <p className="my-2 select-all rounded-lg bg-white px-3 py-2 text-center font-mono text-2xl tracking-wider" aria-label={t('members.temporaryPassword')}>
+          <p className="my-2 select-all rounded-lg bg-card px-3 py-2 text-center font-mono text-2xl tracking-wider" aria-label={t('members.temporaryPassword')}>
             {notice.password}
           </p>
-          <p className="mb-2 text-sm text-slate-700">{t('members.passwordOnce')}</p>
+          <p className="mb-2 text-sm text-foreground">{t('members.passwordOnce')}</p>
           <div className="flex flex-wrap gap-2">
             <SecondaryButton
               onClick={async () => {
@@ -158,7 +158,7 @@ function InviteForm({
   }
 
   return (
-    <form onSubmit={submit} className="mb-3 flex flex-col gap-3 rounded-xl border border-slate-200 p-3" aria-label={t('members.invite')}>
+    <form onSubmit={submit} className="mb-3 flex flex-col gap-3 rounded-xl border border-border p-3" aria-label={t('members.invite')}>
       <Field id="inv-name" label={t('members.fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} required maxLength={120} />
       <Field
         id="inv-phone"
@@ -194,8 +194,8 @@ function LocationPicker({ locations, value, onChange }: { locations: Location[];
   if (locations.length === 0) return null;
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-slate-700">{t('members.locations')}</legend>
-      <p className="text-xs text-slate-500">{t('members.locationsHint')}</p>
+      <legend className="text-sm font-medium text-foreground">{t('members.locations')}</legend>
+      <p className="text-xs text-muted-foreground">{t('members.locationsHint')}</p>
       {locations.map((l) => (
         <CheckRow
           key={l.id}
@@ -263,7 +263,7 @@ function MemberRow({
         {!m.isOwner && m.canSeeMoney && <Badge tone="amber">{t('members.seesMoney')}</Badge>}
         {m.mustChangePassword && <Badge tone="amber">{t('members.notSignedInYet')}</Badge>}
       </div>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         {localPhone(m.phone)}
         {m.locationIds && ` · ${m.locationIds.map((id) => locations.find((l) => l.id === id)?.name).filter(Boolean).join(', ')}`}
       </p>
@@ -278,7 +278,7 @@ function MemberRow({
             {t('members.resetPassword')}
           </SecondaryButton>
           <SecondaryButton
-            className="border-red-300 text-red-700 hover:bg-red-50"
+            className="border-urgent/40 text-urgent hover:bg-urgent-tint"
             disabled={remove.isPending}
             onClick={() => window.confirm(t('members.removeConfirm', { name: m.fullName ?? '' })) && remove.mutate()}
           >
@@ -289,7 +289,7 @@ function MemberRow({
 
       {editing && (
         <form
-          className="mt-2 flex flex-col gap-3 rounded-xl border border-slate-200 p-3"
+          className="mt-2 flex flex-col gap-3 rounded-xl border border-border p-3"
           onSubmit={(e) => {
             e.preventDefault();
             setError('');

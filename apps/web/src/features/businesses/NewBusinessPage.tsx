@@ -2,10 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LOCATION_TYPES, RUN_MODES, type CreateBusinessRequest } from '@obh/shared';
+import { LOCATION_TYPES, RUN_MODES, type BusinessColor, type BusinessIcon, type CreateBusinessRequest } from '@obh/shared';
 import { createBusiness, listTemplates } from '../../lib/api.ts';
 import { Button, CheckRow, ErrorText, Field, SelectField } from '../../components/ui.tsx';
 import { BUILT_IN_TEMPLATE_KEYS } from './common.ts';
+import { LookPicker, TEMPLATE_LOOKS } from './LookPicker.tsx';
 
 // Create a business from a template (API POST /businesses; PRD BUS-1, CHK-1, principle 5).
 export function NewBusinessPage() {
@@ -21,14 +22,17 @@ export function NewBusinessPage() {
   const [locationType, setLocationType] = useState<string>('');
   const [town, setTown] = useState('');
   const [error, setError] = useState('');
+  // The creator picks the colour and icon; until they do, the template suggests one.
+  const [look, setLook] = useState<{ color: BusinessColor; icon: BusinessIcon } | null>(null);
 
   const chosen = templateId ?? templates.data?.[0]?.id ?? null;
   const template = templates.data?.find((x) => x.id === chosen);
+  const shownLook = look ?? TEMPLATE_LOOKS[BUILT_IN_TEMPLATE_KEYS[chosen ?? ''] ?? 'blank'] ?? TEMPLATE_LOOKS.blank!;
 
   const create = useMutation({
     mutationFn: (body: CreateBusinessRequest) => createBusiness(body),
     onSuccess: async (business) => {
-      queryClient.removeQueries({ queryKey: ['me'] });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
       await queryClient.invalidateQueries({ queryKey: ['businesses'] });
       navigate(`/businesses/${business.id}`);
     },
@@ -44,6 +48,8 @@ export function NewBusinessPage() {
       templateId: chosen ?? undefined,
       alreadyOperating,
       runMode: runMode as CreateBusinessRequest['runMode'],
+      color: shownLook.color,
+      icon: shownLook.icon,
       locations: locationName.trim()
         ? [{ name: locationName.trim(), type: locationType || null, town: town.trim() || null }]
         : undefined,
@@ -53,31 +59,31 @@ export function NewBusinessPage() {
   return (
     <form onSubmit={submit} className="mx-auto flex max-w-xl flex-col gap-5">
       <div>
-        <Link to="/businesses" className="text-sm text-emerald-800">← {t('businesses.title')}</Link>
-        <h1 className="text-xl font-semibold">{t('newBusiness.title')}</h1>
+        <Link to="/businesses" className="text-sm text-link">← {t('businesses.title')}</Link>
+        <h1 className="text-[22px] leading-7 font-bold">{t('newBusiness.title')}</h1>
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-slate-700">{t('newBusiness.template')}</legend>
-        {templates.isPending && <p className="text-slate-600">{t('loading')}</p>}
+        <legend className="mb-1 text-sm font-medium text-foreground">{t('newBusiness.template')}</legend>
+        {templates.isPending && <p className="text-muted-foreground">{t('loading')}</p>}
         {templates.data?.map((tp) => (
           <label
             key={tp.id}
-            className={`flex cursor-pointer gap-3 rounded-xl border bg-white p-3 ${tp.id === chosen ? 'border-emerald-600 ring-1 ring-emerald-600' : 'border-slate-200'}`}
+            className={`flex cursor-pointer gap-3 rounded-xl border bg-card p-3 ${tp.id === chosen ? 'border-primary ring-1 ring-ring' : 'border-border'}`}
           >
-            <input type="radio" name="template" className="mt-1 h-5 w-5 accent-emerald-700" checked={tp.id === chosen} onChange={() => setTemplateId(tp.id)} />
+            <input type="radio" name="template" className="mt-1 h-5 w-5 accent-primary" checked={tp.id === chosen} onChange={() => setTemplateId(tp.id)} />
             <span>
               <span className="block font-medium">
                 {BUILT_IN_TEMPLATE_KEYS[tp.id] ? t(`templates.${BUILT_IN_TEMPLATE_KEYS[tp.id]}.name`) : tp.name}
               </span>
-              <span className="block text-sm text-slate-600">
+              <span className="block text-sm text-muted-foreground">
                 {BUILT_IN_TEMPLATE_KEYS[tp.id] ? t(`templates.${BUILT_IN_TEMPLATE_KEYS[tp.id]}.description`) : tp.description}
               </span>
             </span>
           </label>
         ))}
         {template && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             {t('newBusiness.switchesOn', { modules: template.modules.map((m) => t(`modules.${m}`)).join(', ') })}
             {template.checklist.length > 0 && ` ${t('newBusiness.checklistCount', { count: template.checklist.length })}`}
           </p>
@@ -85,6 +91,7 @@ export function NewBusinessPage() {
       </fieldset>
 
       <Field id="name" label={t('business.name')} value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
+      <LookPicker idPrefix="new" color={shownLook.color} icon={shownLook.icon} onChange={setLook} />
       <CheckRow
         label={t('newBusiness.alreadyOperating')}
         hint={t('newBusiness.alreadyOperatingHint')}
@@ -100,7 +107,7 @@ export function NewBusinessPage() {
       />
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium text-slate-700">{t('newBusiness.firstLocation')}</legend>
+        <legend className="mb-1 text-sm font-medium text-foreground">{t('newBusiness.firstLocation')}</legend>
         <Field id="locationName" label={t('location.name')} value={locationName} onChange={(e) => setLocationName(e.target.value)} maxLength={120} />
         <SelectField
           id="locationType"

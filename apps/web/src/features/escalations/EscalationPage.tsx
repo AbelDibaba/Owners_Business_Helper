@@ -29,10 +29,10 @@ export function EscalationPage() {
     },
   });
 
-  if (escalation.isPending) return <p className="text-slate-600">{t('loading')}</p>;
+  if (escalation.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
   if (escalation.isError) {
     const missing = escalation.error instanceof ApiError && escalation.error.status === 404;
-    return <p className="text-red-700">{missing ? t('escalations.notFound') : t('loadFailed')}</p>;
+    return <p className="text-urgent">{missing ? t('escalations.notFound') : t('loadFailed')}</p>;
   }
   const e = escalation.data;
   const business = me.memberships.find((m) => m.businessId === businessId);
@@ -41,22 +41,22 @@ export function EscalationPage() {
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <div>
-        <Link to="/escalations" className="text-sm text-emerald-800">← {t('escalations.title')}</Link>
+        <Link to="/escalations" className="text-sm text-link">← {t('escalations.title')}</Link>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-slate-500">{e.code}</span>
+          <span className="text-sm font-medium text-muted-foreground">{e.code}</span>
           <StatusBadge status={e.status} />
           <PriorityBadge priority={e.priority} />
         </div>
-        <h1 className="text-xl font-semibold">{e.title}</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-[22px] leading-7 font-bold">{e.title}</h1>
+        <p className="text-sm text-muted-foreground">
           {[business?.businessName, e.type && t(`escalations.types.${e.type}`), e.raisedBy?.name, shortDate(e.createdAt)].filter(Boolean).join(' · ')}
         </p>
       </div>
       <Card>
         {e.amount && <p className="text-2xl font-semibold">{formatMoney(e.amount)}</p>}
-        {e.description ? <p className="whitespace-pre-wrap">{e.description}</p> : <p className="text-slate-500">{t('escalations.noDescription')}</p>}
+        {e.description ? <p className="whitespace-pre-wrap">{e.description}</p> : <p className="text-muted-foreground">{t('escalations.noDescription')}</p>}
         {e.decidedBy && (
-          <p className="mt-3 rounded-lg bg-slate-50 p-2 text-sm">
+          <p className="mt-3 rounded-lg bg-background p-2 text-sm">
             {t(`escalations.decidedBy.${e.status}`, { name: e.decidedBy.name ?? '', date: e.decidedAt ? shortDate(e.decidedAt) : '' })}
             {e.decisionNote && <span className="mt-1 block whitespace-pre-wrap">“{e.decisionNote}”</span>}
           </p>

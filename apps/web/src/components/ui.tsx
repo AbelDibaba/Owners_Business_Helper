@@ -1,75 +1,67 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import { Button as UiButton } from './ui/button.tsx';
+import { Badge as UiBadge } from './ui/badge.tsx';
+import { Card as UiCard } from './ui/card.tsx';
+import { Input, NativeSelect } from './ui/input.tsx';
+import { cn } from '../lib/utils.ts';
 
-// Small shared building blocks. Phone-first: large touch targets, full width on narrow screens.
-export function Button({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+// The app's form and layout pieces, built on shadcn/ui (components/ui). Phone-first: 48 px
+// controls, full-width primary buttons on narrow screens.
+
+export function Button({ className, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <UiButton size="lg" className={cn('w-full', className)} {...props} />;
+}
+
+export function SecondaryButton({ className, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <UiButton type="button" variant="outline" className={className} {...props} />;
+}
+
+export function Field({ label, hint, id, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; id: string }) {
   return (
-    <button
-      className={`w-full rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white hover:bg-emerald-800 disabled:opacity-60 ${className}`}
-      {...props}
-    />
+    <label htmlFor={id} className="block">
+      <span className="mb-1 block text-sm font-medium">{label}</span>
+      <Input id={id} className={className} {...props} />
+      {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+    </label>
   );
 }
 
-export function Field({ label, hint, id, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; id: string }) {
+export function SelectField({
+  label, id, options, className, ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; id: string; options: Array<{ value: string; label: string }> }) {
   return (
     <label htmlFor={id} className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
-      <input id={id} className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-emerald-600 focus:outline-none" {...props} />
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      <span className="mb-1 block text-sm font-medium">{label}</span>
+      <NativeSelect id={id} className={className} {...props}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </NativeSelect>
     </label>
   );
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {
-  return children ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{children}</p> : null;
+  return children ? <p role="alert" className="rounded-[10px] bg-urgent-tint px-3 py-2 text-sm text-urgent">{children}</p> : null;
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">{children}</div>;
-}
-
-export function SecondaryButton({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      className={`rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 ${className}`}
-      {...props}
-    />
-  );
-}
-
-export function SelectField({
-  label, id, options, ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; id: string; options: Array<{ value: string; label: string }> }) {
-  return (
-    <label htmlFor={id} className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
-      <select id={id} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-emerald-600 focus:outline-none" {...props}>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
-    </label>
-  );
+export function Card({ children, className }: { children: ReactNode; className?: string }) {
+  return <UiCard className={className}>{children}</UiCard>;
 }
 
 /** A large tap-friendly checkbox row. */
 export function CheckRow({ label, hint, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode; hint?: ReactNode }) {
   return (
     <label className="flex min-h-12 cursor-pointer items-center gap-3 py-2">
-      <input type="checkbox" className="h-5 w-5 shrink-0 accent-emerald-700" {...props} />
+      <input type="checkbox" className="size-5 shrink-0 accent-primary" {...props} />
       <span className="flex flex-col">
         <span>{label}</span>
-        {hint && <span className="text-xs text-slate-500">{hint}</span>}
+        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </span>
     </label>
   );
 }
 
-export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?: 'slate' | 'amber' | 'emerald' | 'red' }) {
-  const tones = {
-    slate: 'bg-slate-100 text-slate-700',
-    amber: 'bg-amber-100 text-amber-800',
-    emerald: 'bg-emerald-100 text-emerald-800',
-    red: 'bg-red-100 text-red-700',
-  };
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
+const TONES = { slate: 'open', amber: 'high', emerald: 'done', red: 'urgent' } as const;
+
+export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?: keyof typeof TONES }) {
+  return <UiBadge tone={TONES[tone]}>{children}</UiBadge>;
 }

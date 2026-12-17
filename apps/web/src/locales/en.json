@@ -36,7 +36,7 @@
     "role": "Role: {{role}}",
     "moneyVisible": "Can see money",
     "moneyHidden": "Cannot see money",
-    "comingSoon": "Escalations and money for today come with the full Today screen (Week 5).",
+    "comingSoon": "Money for today comes with the full Today screen (Week 5).",
     "yourBusinesses": "Your businesses",
     "myTasks": "My tasks",
     "allMyTasks": "All my tasks",
@@ -44,7 +44,11 @@
     "overdueCount_one": "{{count}} overdue",
     "overdueCount_other": "{{count}} overdue",
     "dueTodayCount_one": "{{count}} due today",
-    "dueTodayCount_other": "{{count}} due today"
+    "dueTodayCount_other": "{{count}} due today",
+    "waiting": "Waiting for me",
+    "openInbox": "Open Inbox",
+    "allClear": "All clear.",
+    "nothingWaiting": "Nothing is waiting for your decision."
   },
   "loading": "Loading…",
   "loadFailed": "Could not load. Check your connection and try again.",
@@ -82,7 +86,31 @@
     "archiveTitle": "Archive this business",
     "archiveHint": "It leaves your lists, but its history stays readable.",
     "archiveConfirm": "Archive {{name}}?",
-    "archive": "Archive business"
+    "archive": "Archive business",
+    "color": "Colour",
+    "icon": "Icon",
+    "holdAbove": "Hold to approve above (ETB)",
+    "holdAboveHint": "Approving an escalation above this amount needs a press-and-hold.",
+    "colors": {
+      "blue": "Blue",
+      "magenta": "Magenta",
+      "teal": "Teal",
+      "violet": "Violet",
+      "brown": "Brown",
+      "indigo": "Indigo",
+      "olive": "Olive",
+      "slate": "Slate"
+    },
+    "icons": {
+      "building": "Building",
+      "bajaj": "Bajaj",
+      "bottle": "Bottle",
+      "bank": "Bank",
+      "store": "Store",
+      "truck": "Truck",
+      "factory": "Factory",
+      "briefcase": "Briefcase"
+    }
   },
   "newBusiness": {
     "title": "Add a business",
@@ -337,6 +365,31 @@
     "taskMade": "Task created: {{title}}",
     "openTask": "Open the task",
     "alreadyDecided": "Someone already decided this escalation.",
-    "notAllowed": "You cannot decide this escalation."
+    "notAllowed": "You cannot decide this escalation.",
+    "holdToApprove": "Hold to approve",
+    "keepHolding": "Keep holding…",
+    "holdHint": "Large amount: press and hold Approve for a second (above {{amount}})."
+  },
+  "nav": {
+    "today": "Today",
+    "inbox": "Inbox",
+    "add": "Add",
+    "businesses": "Businesses",
+    "more": "More",
+    "new": "New",
+    "allBusinesses": "All businesses",
+    "waiting_one": "{{count}} waiting for you",
+    "waiting_other": "{{count}} waiting for you"
+  },
+  "add": {
+    "title": "Add",
+    "hint": "Pick what to add. More kinds come as the app grows.",
+    "task": "Task",
+    "escalation": "Escalation"
+  },
+  "more": {
+    "language": "Language",
+    "darkMode": "Dark mode",
+    "settings": "Settings on this device"
   }
 }

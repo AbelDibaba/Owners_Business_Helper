@@ -240,3 +240,47 @@ describe('creating a business (BUS-1, CHK-1)', () => {
     });
   });
 });
+
+describe('colour, icon and hold-to-confirm amount (Database_Design.md `business`)', () => {
+  it('uses slate, building and 500,000 ETB when nothing is chosen', async () => {
+    const b = await createBusiness({ name: 'Plain Shop', templateId: BLANK });
+    expect(b.color).toBe('slate');
+    expect(b.icon).toBe('building');
+    expect(b.settings.holdToConfirmAbove).toBe(500_000);
+  });
+
+  it('keeps the colour and icon the creator picks', async () => {
+    const b = await createBusiness({ name: 'Blue Bajaj', templateId: IMPORT_AND_SALES, color: 'blue', icon: 'bajaj' });
+    expect([b.color, b.icon]).toEqual(['blue', 'bajaj']);
+    const list = await api(owner).get('/businesses');
+    expect(list.body.data.find((x: Business) => x.id === b.id)).toMatchObject({ color: 'blue', icon: 'bajaj' });
+  });
+
+  it('refuses a colour or icon outside the lists', async () => {
+    const res = await api(owner).post('/businesses', { name: 'Red Shop', color: 'red', icon: 'rocket' });
+    expect(res.status).toBe(400);
+    const paths = res.body.error.details.fields.map((f: { path: string }) => f.path);
+    expect(paths).toEqual(expect.arrayContaining(['color', 'icon']));
+  });
+
+  it('the owner changes colour, icon and the hold amount; other settings are kept', async () => {
+    const b = await createBusiness({ name: 'Changing Shop' });
+    const raw = await ownerDb.query(
+      `update business set settings = settings || '{"other": 1}' where id = $1 returning version`, [b.id]);
+    const res = await api(owner).patch(`/businesses/${b.id}`, {
+      version: raw.rows[0].version, color: 'violet', icon: 'store', settings: { holdToConfirmAbove: 250_000 },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ color: 'violet', icon: 'store', settings: { holdToConfirmAbove: 250_000 } });
+    const stored = await ownerDb.query(`select settings from business where id = $1`, [b.id]);
+    expect(stored.rows[0].settings).toEqual({ other: 1, holdToConfirmAbove: 250_000 });
+
+    const bad = await api(owner).patch(`/businesses/${b.id}`, { version: res.body.version, settings: { holdToConfirmAbove: -1 } });
+    expect(bad.status).toBe(400);
+  });
+
+  it('the database itself refuses an unknown colour', async () => {
+    const b = await createBusiness({ name: 'Check Shop' });
+    await expect(ownerDb.query(`update business set color = 'red' where id = $1`, [b.id])).rejects.toThrow(/business_color_check/);
+  });
+});

@@ -24,6 +24,22 @@ export const businessStatusSchema = z.enum(BUSINESS_STATUSES);
 export const RUN_MODES = ['managed', 'owner_run'] as const;
 export const runModeSchema = z.enum(RUN_MODES);
 
+/**
+ * Business colours (Database_Design.md `business.color`). They tell businesses apart and never
+ * show status, so none of them is red, amber or green.
+ */
+export const BUSINESS_COLORS = ['blue', 'magenta', 'teal', 'violet', 'brown', 'indigo', 'olive', 'slate'] as const;
+export const businessColorSchema = z.enum(BUSINESS_COLORS);
+export type BusinessColor = z.infer<typeof businessColorSchema>;
+
+/** The app's business icon list (`business.icon`); the web app draws each key. */
+export const BUSINESS_ICONS = ['building', 'bajaj', 'bottle', 'bank', 'store', 'truck', 'factory', 'briefcase'] as const;
+export const businessIconSchema = z.enum(BUSINESS_ICONS);
+export type BusinessIcon = z.infer<typeof businessIconSchema>;
+
+/** Above this amount (ETB), approving needs hold-to-confirm unless the business sets its own. */
+export const DEFAULT_HOLD_TO_CONFIRM_ABOVE = 500_000;
+
 /** Suggested location types; any short text is accepted. */
 export const LOCATION_TYPES = ['showroom', 'warehouse', 'store', 'office'] as const;
 
@@ -56,6 +72,12 @@ export const businessSchema = z.object({
   tin: z.string().nullable(),
   licenseNo: z.string().nullable(),
   fiscalYearStart: z.string().nullable(),
+  color: businessColorSchema,
+  icon: businessIconSchema,
+  settings: z.object({
+    /** Approving an item above this amount (ETB) needs hold-to-confirm. */
+    holdToConfirmAbove: z.number().nonnegative(),
+  }),
   version: z.number().int(),
   createdAt: z.string(),
   archivedAt: z.string().nullable(),
@@ -121,6 +143,8 @@ export const createBusinessRequestSchema = z.object({
   tin: optionalText(40),
   licenseNo: optionalText(60),
   fiscalYearStart: fiscalYearStart.optional(),
+  color: businessColorSchema.optional(),
+  icon: businessIconSchema.optional(),
   locations: z.array(createLocationRequestSchema.omit({ id: true })).max(20).optional(),
 });
 export type CreateBusinessRequest = z.infer<typeof createBusinessRequestSchema>;
@@ -134,6 +158,10 @@ export const updateBusinessRequestSchema = z.object({
   tin: optionalText(40),
   licenseNo: optionalText(60),
   fiscalYearStart: fiscalYearStart.nullable().optional(),
+  color: businessColorSchema.optional(),
+  icon: businessIconSchema.optional(),
+  /** Merged into the stored settings; keys left out keep their value. */
+  settings: z.object({ holdToConfirmAbove: z.number().nonnegative().max(1e12).optional() }).optional(),
 });
 export type UpdateBusinessRequest = z.infer<typeof updateBusinessRequestSchema>;
 

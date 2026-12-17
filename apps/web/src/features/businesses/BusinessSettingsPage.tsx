@@ -29,6 +29,8 @@ import {
 } from '../../lib/api.ts';
 import { Badge, Button, Card, CheckRow, ErrorText, Field, SecondaryButton, SelectField } from '../../components/ui.tsx';
 import { ownsBusiness, statusTone } from './common.ts';
+import { LookPicker } from './LookPicker.tsx';
+import { BusinessIconTile } from '../../components/BusinessMark.tsx';
 import { MembersSection } from './MembersSection.tsx';
 
 // One business: details and status, modules, locations, setup checklist
@@ -40,19 +42,20 @@ export function BusinessSettingsPage() {
   const canEdit = ownsBusiness(me, businessId);
   const business = useQuery({ queryKey: ['business', businessId], queryFn: () => getBusiness(businessId) });
 
-  if (business.isPending) return <p className="text-slate-600">{t('loading')}</p>;
+  if (business.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
   if (business.isError) {
     const notFound = business.error instanceof ApiError && business.error.status === 404;
-    return <p className="text-red-700">{notFound ? t('business.notFound') : t('loadFailed')}</p>;
+    return <p className="text-urgent">{notFound ? t('business.notFound') : t('loadFailed')}</p>;
   }
   const b = business.data;
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <div>
-        <Link to="/businesses" className="text-sm text-emerald-800">← {t('businesses.title')}</Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-semibold">{b.name}</h1>
+        <Link to="/businesses" className="text-sm text-link">← {t('businesses.title')}</Link>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <BusinessIconTile color={b.color} icon={b.icon} />
+          <h1 className="text-[22px] leading-7 font-bold">{b.name}</h1>
           <Badge tone={statusTone(b.status)}>{t(`business.status.${b.status}`)}</Badge>
           {b.archivedAt && <Badge>{t('business.archived')}</Badge>}
         </div>
@@ -86,7 +89,7 @@ function DetailsSection({ business, canEdit }: { business: Business; canEdit: bo
     onSuccess: (updated) => {
       queryClient.setQueryData(['business', business.id], updated);
       queryClient.invalidateQueries({ queryKey: ['businesses'] });
-      queryClient.removeQueries({ queryKey: ['me'] });
+      queryClient.invalidateQueries({ queryKey: ['me'] });
       setMessage(t('saved'));
     },
     onError: (err) => {
@@ -113,10 +116,14 @@ function DetailsSection({ business, canEdit }: { business: Business; canEdit: bo
       tin: form.tin.trim() || null,
       licenseNo: form.licenseNo.trim() || null,
       fiscalYearStart: form.fiscalYearStart.trim() || null,
+      color: form.color,
+      icon: form.icon,
+      settings: { holdToConfirmAbove: Number(form.holdToConfirmAbove.replace(/[,\s]/g, '')) },
     });
   }
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+  const holdValid = /^\d{1,3}(,?\d{3})*$|^\d+$/.test(form.holdToConfirmAbove.trim());
   return (
     <Card>
       <SectionTitle>{t('business.details')}</SectionTitle>
@@ -149,10 +156,21 @@ function DetailsSection({ business, canEdit }: { business: Business; canEdit: bo
             placeholder="07-08"
             pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
           />
+          <LookPicker idPrefix="b" color={form.color} icon={form.icon} onChange={(look) => setForm({ ...form, ...look })} />
+          <Field
+            id="b-hold"
+            label={t('business.holdAbove')}
+            hint={t('business.holdAboveHint')}
+            value={form.holdToConfirmAbove}
+            onChange={set('holdToConfirmAbove')}
+            inputMode="numeric"
+            aria-invalid={!holdValid}
+            required
+          />
         </fieldset>
         <ErrorText>{error}</ErrorText>
-        {message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
-        {canEdit && <Button type="submit" disabled={save.isPending}>{save.isPending ? t('saving') : t('save')}</Button>}
+        {message && <p role="status" className="text-sm text-link">{message}</p>}
+        {canEdit && <Button type="submit" disabled={save.isPending || !holdValid}>{save.isPending ? t('saving') : t('save')}</Button>}
       </form>
     </Card>
   );
@@ -166,6 +184,9 @@ const toForm = (b: Business) => ({
   tin: b.tin ?? '',
   licenseNo: b.licenseNo ?? '',
   fiscalYearStart: b.fiscalYearStart ?? '',
+  color: b.color,
+  icon: b.icon,
+  holdToConfirmAbove: b.settings.holdToConfirmAbove.toLocaleString('en-US'),
 });
 
 // ---------------------------------------------------------------- modules
@@ -187,9 +208,9 @@ function ModulesSection({ businessId, canEdit }: { businessId: string; canEdit: 
   return (
     <Card>
       <SectionTitle>{t('business.modules')}</SectionTitle>
-      <p className="mb-1 text-sm text-slate-600">{t('business.modulesHint')}</p>
-      {modules.isPending && <p className="text-slate-600">{t('loading')}</p>}
-      <ul className="divide-y divide-slate-100">
+      <p className="mb-1 text-sm text-muted-foreground">{t('business.modulesHint')}</p>
+      {modules.isPending && <p className="text-muted-foreground">{t('loading')}</p>}
+      <ul className="divide-y divide-border">
         {modules.data?.map((m) => (
           <li key={m.module}>
             <CheckRow
@@ -231,13 +252,13 @@ function LocationsSection({ businessId, canEdit }: { businessId: string; canEdit
   return (
     <Card>
       <SectionTitle>{t('business.locations')}</SectionTitle>
-      {locations.data?.length === 0 && <p className="text-sm text-slate-600">{t('location.none')}</p>}
-      <ul className="mb-3 divide-y divide-slate-100" aria-label={t('business.locations')}>
+      {locations.data?.length === 0 && <p className="text-sm text-muted-foreground">{t('location.none')}</p>}
+      <ul className="mb-3 divide-y divide-border" aria-label={t('business.locations')}>
         {locations.data?.map((l) => (
           <li key={l.id} className="flex items-center justify-between gap-2 py-2">
             <span>
               <span className="block font-medium">{l.name}</span>
-              <span className="block text-sm text-slate-600">
+              <span className="block text-sm text-muted-foreground">
                 {[l.type && t(`location.types.${l.type}`, { defaultValue: l.type }), l.town].filter(Boolean).join(' · ')}
               </span>
             </span>
@@ -251,7 +272,7 @@ function LocationsSection({ businessId, canEdit }: { businessId: string; canEdit
       </ul>
       {canEdit && (
         <form
-          className="flex flex-col gap-3 border-t border-slate-100 pt-3"
+          className="flex flex-col gap-3 border-t border-border pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (name.trim()) add.mutate();
@@ -310,17 +331,17 @@ function ChecklistSection({ businessId, canEdit }: { businessId: string; canEdit
       <SectionTitle>{t('checklist.title')}</SectionTitle>
       {total > 0 && (
         <div className="mb-2">
-          <p className="text-sm text-slate-600">{t('checklist.progress', { done, total })}</p>
-          <div className="mt-1 h-2 rounded-full bg-slate-100" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
-            <div className="h-2 rounded-full bg-emerald-600" style={{ width: `${(done / total) * 100}%` }} />
+          <p className="text-sm text-muted-foreground">{t('checklist.progress', { done, total })}</p>
+          <div className="mt-1 h-2 rounded-full bg-muted" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
+            <div className="h-2 rounded-full bg-primary" style={{ width: `${(done / total) * 100}%` }} />
           </div>
         </div>
       )}
-      <ul className="divide-y divide-slate-100" aria-label={t('checklist.title')}>
+      <ul className="divide-y divide-border" aria-label={t('checklist.title')}>
         {items.data?.map((i) => (
           <li key={i.id}>
             <CheckRow
-              label={<span className={i.doneAt ? 'text-slate-500 line-through' : ''}>{i.title}</span>}
+              label={<span className={i.doneAt ? 'text-muted-foreground line-through' : ''}>{i.title}</span>}
               hint={i.dueDate ? t('checklist.due', { date: i.dueDate }) : undefined}
               checked={!!i.doneAt}
               disabled={!canEdit || tick.isPending}
@@ -332,7 +353,7 @@ function ChecklistSection({ businessId, canEdit }: { businessId: string; canEdit
       {tick.isError && <ErrorText>{t('saveFailed')}</ErrorText>}
       {canEdit && (
         <form
-          className="mt-3 flex gap-2 border-t border-slate-100 pt-3"
+          className="mt-3 flex gap-2 border-t border-border pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (title.trim()) add.mutate();
@@ -341,7 +362,7 @@ function ChecklistSection({ businessId, canEdit }: { businessId: string; canEdit
           <input
             aria-label={t('checklist.newItem')}
             placeholder={t('checklist.newItem')}
-            className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2"
+            className="min-w-0 flex-1 rounded-lg border border-input px-3 py-2"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={200}
@@ -362,7 +383,7 @@ function ArchiveSection({ business }: { business: Business }) {
   const archive = useMutation({
     mutationFn: () => archiveBusiness(business.id),
     onSuccess: () => {
-      queryClient.removeQueries({ queryKey: ['me'] });
+      queryClient.invalidateQueries({ queryKey: ['me'] });
       queryClient.invalidateQueries({ queryKey: ['businesses'] });
       navigate('/businesses');
     },
@@ -370,9 +391,9 @@ function ArchiveSection({ business }: { business: Business }) {
   return (
     <Card>
       <SectionTitle>{t('business.archiveTitle')}</SectionTitle>
-      <p className="mb-3 text-sm text-slate-600">{t('business.archiveHint')}</p>
+      <p className="mb-3 text-sm text-muted-foreground">{t('business.archiveHint')}</p>
       <SecondaryButton
-        className="border-red-300 text-red-700 hover:bg-red-50"
+        className="border-urgent/40 text-urgent hover:bg-urgent-tint"
         disabled={archive.isPending}
         onClick={() => {
           if (window.confirm(t('business.archiveConfirm', { name: business.name }))) archive.mutate();

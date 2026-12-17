@@ -96,6 +96,16 @@ try {
      where b.archived_at is null and b.account_id in (select id from account where name = $2)
        and not exists (select 1 from business_module bm where bm.business_id = b.id)`,
     [[...MODULES], DEV_ACCOUNT]);
+  // Colours and icons for the sample businesses (only while still on the defaults).
+  const looks: Record<string, [string, string]> = {
+    'Sanpolo EV': ['blue', 'bajaj'], 'Soft Drinks Distribution': ['magenta', 'bottle'], 'Hawassa SACCO': ['teal', 'bank'],
+  };
+  for (const [name, [color, icon]] of Object.entries(looks)) {
+    await workerPool.query(
+      `update business set color = $2, icon = $3
+       where name = $1 and color = 'slate' and icon = 'building' and account_id in (select id from account where name = $4)`,
+      [name, color, icon, DEV_ACCOUNT]);
+  }
 } finally {
   await Promise.all([apiPool.end(), authPool.end(), workerPool.end()]);
 }

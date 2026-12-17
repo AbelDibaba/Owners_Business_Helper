@@ -9,9 +9,9 @@ test('an urgent escalation goes to the top of the inbox and shows its history', 
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   const title = `E2E Generator broke ${Date.now()}`;
-  await page.getByRole('link', { name: 'Escalations' }).click();
+  await page.getByRole('link', { name: /^Inbox/ }).click();
   await page.getByRole('link', { name: 'Raise' }).click();
-  await page.getByLabel('Business').selectOption({ label: 'Sanpolo EV' });
+  await page.getByRole('main').getByLabel('Business').selectOption({ label: 'Sanpolo EV' });
   await page.getByRole('radio', { name: 'Problem' }).check();
   await page.getByLabel('Short title').fill(title);
   await page.getByLabel('Details').fill('The showroom generator stopped this morning.');

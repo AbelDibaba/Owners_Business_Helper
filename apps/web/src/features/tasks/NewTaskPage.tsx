@@ -63,10 +63,10 @@ export function NewTaskPage() {
   return (
     <form onSubmit={submit} className="mx-auto flex max-w-xl flex-col gap-4">
       <div>
-        <Link to="/tasks" className="text-sm text-emerald-800">← {t('tasks.title')}</Link>
-        <h1 className="text-xl font-semibold">{t('tasks.newTitle')}</h1>
+        <Link to="/tasks" className="text-sm text-link">← {t('tasks.title')}</Link>
+        <h1 className="text-[22px] leading-7 font-bold">{t('tasks.newTitle')}</h1>
       </div>
-      {modulesLoading && <p className="text-slate-600">{t('loading')}</p>}
+      {modulesLoading && <p className="text-muted-foreground">{t('loading')}</p>}
       {!modulesLoading && spaces.length === 0 && <ErrorText>{t('tasks.noBusinessWithModule')}</ErrorText>}
       {spaces.length > 1 && (
         <SelectField id="task-space" label={t('layout.business')} value={space}

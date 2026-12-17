@@ -30,10 +30,10 @@ export function RolesPage() {
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <div>
-        <h1 className="text-xl font-semibold">{t('roles.title')}</h1>
-        <p className="text-sm text-slate-600">{t('roles.intro')}</p>
+        <h1 className="text-[22px] leading-7 font-bold">{t('roles.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('roles.intro')}</p>
       </div>
-      {roles.isPending && <p className="text-slate-600">{t('loading')}</p>}
+      {roles.isPending && <p className="text-muted-foreground">{t('loading')}</p>}
       {roles.data?.map((r) => <RoleCard key={r.id} role={r} />)}
       <Card>
         <form
@@ -89,7 +89,7 @@ function RoleCard({ role }: { role: Role }) {
   return (
     <Card>
       <h2 className="mb-2 text-lg font-semibold">{roleName(role.name, t)}</h2>
-      <ul className="divide-y divide-slate-100" aria-label={t('roles.permissionsOf', { name: roleName(role.name, t) })}>
+      <ul className="divide-y divide-border" aria-label={t('roles.permissionsOf', { name: roleName(role.name, t) })}>
         {MODULES.map((module) => (
           <li key={module} className="py-2">
             <p className="mb-1 text-sm font-medium">{t(`modules.${module}`)}</p>
@@ -103,7 +103,7 @@ function RoleCard({ role }: { role: Role }) {
                     aria-pressed={on}
                     aria-label={`${t(`modules.${module}`)}: ${t(`roles.actions.${action}`)}`}
                     onClick={() => toggle(module, action)}
-                    className={`rounded-full border px-3 py-1 text-sm ${on ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white text-slate-600'}`}
+                    className={`rounded-full border px-3 py-1 text-sm ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card text-muted-foreground'}`}
                   >
                     {t(`roles.actions.${action}`)}
                   </button>
@@ -114,7 +114,7 @@ function RoleCard({ role }: { role: Role }) {
         ))}
       </ul>
       <ErrorText>{error}</ErrorText>
-      {message && <p role="status" className="text-sm text-emerald-800">{message}</p>}
+      {message && <p role="status" className="text-sm text-link">{message}</p>}
       {changed && (
         <Button className="mt-2" disabled={save.isPending} onClick={() => save.mutate()}>
           {save.isPending ? t('saving') : t('roles.save')}

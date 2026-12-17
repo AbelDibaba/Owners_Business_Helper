@@ -126,9 +126,9 @@ Owner-only unless the owner delegates the permission.
 | GET | `/templates` | Built-in and saved business templates |
 | POST | `/templates` | Save a business setup as a template (`fromBusinessId`) |
 | GET | `/businesses` | Businesses the user belongs to |
-| POST | `/businesses` | Create a business, optionally from `templateId` (creates modules, lists, pipelines and setup checklist) |
+| POST | `/businesses` | Create a business, optionally from `templateId` (creates modules, lists, pipelines and setup checklist); accepts `color` and `icon` (see Database Design, `business`) |
 | GET | `/businesses/{businessId}` | Business details and settings |
-| PATCH | `/businesses/{businessId}` | Update details, `runMode`, `status` (registering, active, paused, closed), settings |
+| PATCH | `/businesses/{businessId}` | Update details, `runMode`, `status` (registering, active, paused, closed), `color`, `icon`, settings (incl. `holdToConfirmAbove`) |
 | DELETE | `/businesses/{businessId}` | Archive the business |
 | GET, PUT | `/businesses/{businessId}/modules` | List or switch modules on and off |
 | GET, POST | `/businesses/{businessId}/locations` | List or add locations (showroom, warehouse, store, office) |

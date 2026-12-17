@@ -1,4 +1,139 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-/* Amharic needs a font with Ethiopic letters; system fonts on Android and iOS include one. */
-html { font-family: system-ui, "Noto Sans Ethiopic", "Nyala", sans-serif; }
+/* Dark mode is a manual switch (More → Dark mode), saved on this device: the `dark` class on <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens from design/ui-redesign.md §4. Neutrals and the ink primary carry the UI;
+ * business colours only tell businesses apart; status colours only carry meaning.
+ */
+:root {
+  --background: #F6F7F9;
+  --foreground: #14171C;
+  --card: #FFFFFF;
+  --card-foreground: #14171C;
+  --popover: #FFFFFF;
+  --popover-foreground: #14171C;
+  --primary: #14171C;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EDEFF2;
+  --secondary-foreground: #14171C;
+  --muted: #EDEFF2;
+  --muted-foreground: #555E6C;
+  --accent: #E6EAF0;
+  --accent-foreground: #14171C;
+  --destructive: #B3261E;
+  --destructive-foreground: #FFFFFF;
+  --border: #DDE1E7;
+  --input: #C5CAD3;
+  --ring: #1B4D89;
+  --link: #1B4D89;
+
+  --urgent: #B3261E;  --urgent-tint: #FDECEC;
+  --high: #8F4A06;    --high-tint: #FEF1DD;
+  --done: #146C36;    --done-tint: #E4F4EA;
+  --open: #3D4450;    --open-tint: #EDEFF2;
+  --pending: #8C93A0;
+
+  --biz-blue: #2457D6;    --biz-blue-tint: #E8EEFD;
+  --biz-magenta: #B4237A; --biz-magenta-tint: #FBE8F2;
+  --biz-teal: #0B7A8A;    --biz-teal-tint: #E2F3F5;
+  --biz-violet: #6941C6;  --biz-violet-tint: #F0EBFB;
+  --biz-brown: #8A5A2B;   --biz-brown-tint: #F5ECE3;
+  --biz-indigo: #3F3FA8;  --biz-indigo-tint: #ECECFA;
+  --biz-olive: #5E6B1F;   --biz-olive-tint: #F0F2E2;
+  --biz-slate: #5B6472;   --biz-slate-tint: #EDEFF2;
+
+  --radius: 0.75rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0F1115;
+  --foreground: #EEF0F4;
+  --card: #171A21;
+  --card-foreground: #EEF0F4;
+  --popover: #171A21;
+  --popover-foreground: #EEF0F4;
+  --primary: #EEF0F4;
+  --primary-foreground: #0F1115;
+  --secondary: #232834;
+  --secondary-foreground: #EEF0F4;
+  --muted: #232834;
+  --muted-foreground: #A7AFBD;
+  --accent: #232A36;
+  --accent-foreground: #EEF0F4;
+  --destructive: #FF8A80;
+  --destructive-foreground: #0F1115;
+  --border: #2A2F3A;
+  --input: #3A4150;
+  --ring: #8DB4F0;
+  --link: #8DB4F0;
+
+  --urgent: #FF8A80;  --urgent-tint: #3A1C1A;
+  --high: #FFB869;    --high-tint: #3A2A12;
+  --done: #7BD69B;    --done-tint: #173323;
+  --open: #C9CFDA;    --open-tint: #232834;
+  --pending: #7C8698;
+
+  --biz-blue: #7EA2FF;    --biz-blue-tint: #1B2440;
+  --biz-magenta: #F27BC0; --biz-magenta-tint: #3A1A2D;
+  --biz-teal: #4FC3D1;    --biz-teal-tint: #123238;
+  --biz-violet: #B39DF5;  --biz-violet-tint: #2A2140;
+  --biz-brown: #D9A77A;   --biz-brown-tint: #33261A;
+  --biz-indigo: #9C9CF0;  --biz-indigo-tint: #22223F;
+  --biz-olive: #B7C46A;   --biz-olive-tint: #262A14;
+  --biz-slate: #A7AFBD;   --biz-slate-tint: #232834;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter", "Noto Sans Ethiopic", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-urgent: var(--urgent);
+  --color-urgent-tint: var(--urgent-tint);
+  --color-high: var(--high);
+  --color-high-tint: var(--high-tint);
+  --color-done: var(--done);
+  --color-done-tint: var(--done-tint);
+  --color-open: var(--open);
+  --color-open-tint: var(--open-tint);
+  --color-pending: var(--pending);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { font-family: var(--font-sans); }
+  body { background: var(--background); color: var(--foreground); }
+  /* Ethiopic script needs more line height than Latin (style guide: about 25% more). */
+  :lang(am) body { line-height: 1.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
