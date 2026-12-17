@@ -32,6 +32,13 @@ import {
   type Task,
   type TaskListQuery,
   type UpdateTaskRequest,
+  type CreateListOptionRequest,
+  type CreateMoneyEntryRequest,
+  type ListOption,
+  type MoneyEntry,
+  type MoneyEntryListQuery,
+  type UpdateListOptionRequest,
+  type UpdateMoneyEntryRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -193,3 +200,33 @@ export const archiveTask = (space: string, id: string) => send<Task>('DELETE', `
 
 export const listActivity = (businessId: string, q: { recordType?: string; recordId?: string } = {}) =>
   get<List<Activity>>(`/businesses/${businessId}/activity${qs(q)}`).then((r) => r.data);
+
+// ---------------------------------------------------------------- money (API_Documentation.md §6 "Money entries")
+
+/** Every entry of the business for the query (all pages). */
+export async function listMoneyEntries(businessId: string, q: MoneyEntryListQuery = {}) {
+  const all: MoneyEntry[] = [];
+  let cursor: string | undefined;
+  do {
+    const res = await get<List<MoneyEntry>>(`/businesses/${businessId}/money-entries${qs({ ...q, limit: 200, cursor } as Record<string, string | number | undefined>)}`);
+    all.push(...res.data);
+    cursor = res.nextCursor ?? undefined;
+  } while (cursor);
+  return all;
+}
+export const getMoneyEntry = (businessId: string, id: string) => get<MoneyEntry>(`/businesses/${businessId}/money-entries/${id}`);
+export const createMoneyEntry = (businessId: string, body: CreateMoneyEntryRequest) =>
+  send<MoneyEntry>('POST', `/businesses/${businessId}/money-entries`, body);
+export const updateMoneyEntry = (businessId: string, id: string, body: UpdateMoneyEntryRequest) =>
+  send<MoneyEntry>('PATCH', `/businesses/${businessId}/money-entries/${id}`, body);
+export const archiveMoneyEntry = (businessId: string, id: string) =>
+  send<MoneyEntry>('DELETE', `/businesses/${businessId}/money-entries/${id}`);
+
+// ---------------------------------------------------------------- configurable lists (§4)
+
+export const listOptions = (businessId: string, listKey: string, includeInactive = false) =>
+  get<List<ListOption>>(`/businesses/${businessId}/lists/${listKey}${includeInactive ? '?includeInactive=true' : ''}`).then((r) => r.data);
+export const createListOption = (businessId: string, listKey: string, body: CreateListOptionRequest) =>
+  send<ListOption>('POST', `/businesses/${businessId}/lists/${listKey}`, body);
+export const updateListOption = (businessId: string, listKey: string, id: string, body: UpdateListOptionRequest) =>
+  send<ListOption>('PATCH', `/businesses/${businessId}/lists/${listKey}/${id}`, body);

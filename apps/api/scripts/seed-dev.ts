@@ -96,6 +96,20 @@ try {
      where b.archived_at is null and b.account_id in (select id from account where name = $2)
        and not exists (select 1 from business_module bm where bm.business_id = b.id)`,
     [[...MODULES], DEV_ACCOUNT]);
+  // Money categories from each business's template (Day 11), for businesses that have none yet.
+  await workerPool.query(
+    `insert into list_option (account_id, business_id, list_key, value, label_en, label_am, sort_order)
+     select b.account_id, b.id, 'money_category_' || d.dir, c.item ->> 0, c.item ->> 1, c.item ->> 2, c.ord::int
+     from business b
+     left join template t on t.id = b.template_id
+     cross join template blank
+     cross join (values ('in'), ('out')) d (dir)
+     cross join lateral jsonb_array_elements(
+       coalesce(t.config -> 'moneyCategories', blank.config -> 'moneyCategories') -> d.dir) with ordinality c (item, ord)
+     where blank.id = '01930000-0000-7000-8000-000000000004' and b.archived_at is null
+       and b.account_id in (select id from account where name = $1)
+       and not exists (select 1 from list_option l where l.business_id = b.id and l.list_key like 'money_category_%')`,
+    [DEV_ACCOUNT]);
   // Colours and icons for the sample businesses (only while still on the defaults).
   const looks: Record<string, [string, string]> = {
     'Sanpolo EV': ['blue', 'bajaj'], 'Soft Drinks Distribution': ['magenta', 'bottle'], 'Hawassa SACCO': ['teal', 'bank'],

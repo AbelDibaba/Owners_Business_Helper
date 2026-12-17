@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext } from 'react-router';
-import { ChevronRight, ListChecks, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronRight, ListChecks, LogOut, ShieldCheck, Wallet } from 'lucide-react';
+import { moneyBusinesses } from '../money/common.tsx';
 import type { MeResponse } from '@obh/shared';
 import { isOwner } from '../businesses/common.ts';
 import { Preferences } from '../../components/shell/Preferences.tsx';
@@ -12,6 +13,7 @@ export function MorePage() {
   const me = useOutletContext<MeResponse>();
   const handleSignOut = useSignOut();
   const links = [
+    ...(moneyBusinesses(me).length > 0 ? [{ to: '/money', label: t('money.title'), Icon: Wallet }] : []),
     { to: '/tasks', label: t('tasks.title'), Icon: ListChecks },
     ...(isOwner(me) ? [{ to: '/roles', label: t('roles.title'), Icon: ShieldCheck }] : []),
   ];

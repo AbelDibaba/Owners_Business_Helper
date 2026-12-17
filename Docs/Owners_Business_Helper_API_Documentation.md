@@ -224,7 +224,7 @@ Maximum file size 20 MB; images are compressed in the browser first.
 }
 ```
 
-If an entry with the same related record, amount and date exists, the response is `409 DUPLICATE_SUSPECTED` with `details.matches`. Sending the same body with `"confirmDuplicate": true` saves it. If the amount is above an approval rule's limit, the response is `403 APPROVAL_REQUIRED` and an approval escalation is created.
+If an entry of the same business with the same date, direction and amount exists (and the same related record, when one is given), the response is `409 DUPLICATE_SUSPECTED` with `details.matches`. The check covers every entry of the business; `details.matches` lists only entries the user may see, and `details.hiddenMatches` counts the rest. Sending the same body with `"confirmDuplicate": true` saves it. If the amount is above an approval rule's limit, the response is `403 APPROVAL_REQUIRED` and an approval escalation is created.
 
 ## 7. Pipelines (EV shipments and any staged flow)
 
@@ -430,7 +430,7 @@ Each endpoint requires a module and an action. The API checks the user's role in
 | escalations | Members of the business | Members | Owner, or approver set in an approval rule | Owner |
 | tasks, calendar, notes, documents, contacts | Members | Members | – | Owner |
 | reports | Owner, Manager, Accountant, Board (agreed forms) | Submitter role of the form | Owner (review) | Owner |
-| money, receivables, commissions | Users with `canSeeMoney` | Users with `canSeeMoney` and the module's edit right | Owner | Owner |
+| money, receivables, commissions | Users with `canSeeMoney`; a user without it sees only the money entries they recorded and the totals of those entries | Create: the module's create right (money visibility not needed). Edit: `canSeeMoney` and the module's edit right | Owner | Owner |
 | pipelines, units, stock, trips, sales, empties, partners | Members with the module | Members with the module; outside parties only on granted records | Owner (confirm, reconcile) | Owner |
 
 Outside parties (e.g. the clearing agent) see only records listed in their access grants, and only the actions granted.

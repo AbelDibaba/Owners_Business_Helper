@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Inbox, LayoutGrid, ListChecks, LogOut, Menu, Plus, ShieldCheck, Sun, type LucideIcon } from 'lucide-react';
+import { Inbox, LayoutGrid, ListChecks, LogOut, Menu, Plus, ShieldCheck, Sun, Wallet, type LucideIcon } from 'lucide-react';
 import type { MeResponse } from '@obh/shared';
 import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
 import { setLanguage } from '../lib/i18n.ts';
@@ -15,6 +15,7 @@ import { BusinessSwitcher } from '../components/shell/BusinessSwitcher.tsx';
 import { Preferences } from '../components/shell/Preferences.tsx';
 import { BusinessIconTile } from '../components/BusinessMark.tsx';
 import { cn } from '../lib/utils.ts';
+import { moneyBusinesses } from '../features/money/common.tsx';
 
 // Signed-in area (design/ui-redesign.md §1): on phones a bottom bar with Today · Inbox · Add ·
 // Businesses · More; on laptops (lg and up) a left sidebar with the business switcher on top.
@@ -68,13 +69,13 @@ function useInboxCount(me: MeResponse) {
   return useWaitingForMe(me, selected).items.length;
 }
 
-const MORE_PATHS = ['/more', '/tasks', '/roles'];
+const MORE_PATHS = ['/more', '/tasks', '/roles', '/money'];
 
 function BottomNav({ me }: { me: MeResponse }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const inbox = useInboxCount(me);
-  const moreActive = MORE_PATHS.some((p) => pathname.startsWith(p)) || /\/tasks\//.test(pathname);
+  const moreActive = MORE_PATHS.some((p) => pathname.startsWith(p)) || /\/(tasks|money)\//.test(pathname);
   const item = (to: string, label: string, Icon: LucideIcon, opts: { end?: boolean; count?: number; active?: boolean } = {}) => (
     <NavLink
       to={to}
@@ -165,6 +166,7 @@ function Sidebar({ me }: { me: MeResponse }) {
       {link('/', t('nav.today'), Sun, { end: true })}
       {link('/escalations', t('nav.inbox'), Inbox, { count: inbox })}
       {link('/tasks', t('tasks.title'), ListChecks)}
+      {moneyBusinesses(me).length > 0 && link('/money', t('money.title'), Wallet)}
       <p className="mt-4 mb-1 px-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('nav.businesses')}</p>
       {me.memberships.map((m) => {
         const b = looks.get(m.businessId);

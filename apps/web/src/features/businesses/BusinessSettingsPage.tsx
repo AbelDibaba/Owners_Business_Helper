@@ -32,6 +32,7 @@ import { ownsBusiness, statusTone } from './common.ts';
 import { LookPicker } from './LookPicker.tsx';
 import { BusinessIconTile } from '../../components/BusinessMark.tsx';
 import { MembersSection } from './MembersSection.tsx';
+import { MoneyCategoriesSection } from './MoneyCategoriesSection.tsx';
 import { useConfirm } from '../../components/ConfirmDialog.tsx';
 
 // One business: details and status, modules, locations, setup checklist
@@ -66,6 +67,7 @@ export function BusinessSettingsPage() {
       <DetailsSection business={b} canEdit={canEdit} />
       <ModulesSection businessId={businessId} canEdit={canEdit} />
       <LocationsSection businessId={businessId} canEdit={canEdit} />
+      {canEdit && !b.archivedAt && <MoneyCategoriesSection businessId={businessId} />}
       {canEdit && !b.archivedAt && <ArchiveSection business={b} />}
     </section>
   );

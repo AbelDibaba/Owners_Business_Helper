@@ -208,7 +208,7 @@ Each provider sits behind a small interface (`send(to, message)`), so the SMS pr
 - Sessions are kept in the database by Better Auth and sent as a bearer token, so a session can be revoked at once; automatic sign-out after inactivity on shared computers
 - HTTPS only; strict CORS allowing only the web app's domain
 - Rate limits on login and on write endpoints (@fastify/rate-limit)
-- All input validated with Zod; output never includes fields the user may not see (money fields removed when `canSeeMoney` is false)
+- All input validated with Zod; output never includes fields the user may not see (money fields removed when `canSeeMoney` is false, except on money entries the user recorded themselves)
 - Files are private; downloads only through signed URLs that expire after 5 minutes
 - Secrets in Render and Cloudflare environment settings, never in the repository
 - Every change is audited (who, when, old value, information source)

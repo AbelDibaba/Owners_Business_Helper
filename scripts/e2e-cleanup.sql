@@ -7,3 +7,5 @@ where archived_at is null and user_id in (select id from public.profile where fu
 update public.escalation set archived_at = now() where title like 'E2E %' and archived_at is null;
 -- Archives tasks left behind by a browser test (titles start with "E2E ").
 update public.task set archived_at = now() where title like 'E2E %' and archived_at is null;
+-- Archives money entries left behind by a browser test (notes start with "E2E ").
+update public.money_entry set archived_at = now() where description like 'E2E %' and archived_at is null;
