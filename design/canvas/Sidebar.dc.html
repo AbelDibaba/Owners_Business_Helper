@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Laptop sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}.sbl:hover{filter:brightness(.97)}</style>
+</helmet>
+<aside aria-label="Main" style="width: 248px; height: {{height}}; box-sizing: border-box; padding: 16px 12px; background: {{c.surface}}; border-right: 1px solid {{c.line}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}; display: flex; flex-direction: column; gap: 4px">
+  <button type="button" aria-haspopup="listbox" aria-label="Switch business, now: {{bizName}}" style="height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid {{c.line}}; background: {{c.ground}}; color: {{c.ink}}; display: flex; align-items: center; gap: 10px; font: 600 14px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer; text-align: left">
+    <span aria-hidden="true" style="display: flex; gap: 2px"><sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{d}}"></span></sc-for></span>
+    <span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{bizName}}</span>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg>
+  </button>
+  <button type="button" style="margin: 8px 0 12px; height: 44px; border-radius: 10px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14px Inter, sans-serif; cursor: pointer">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New<span style="margin-left: 6px; font-size: 12px; font-weight: 500; opacity: .7">N</span>
+  </button>
+  <sc-for list="{{main}}" as="it" hint-placeholder-count="3">
+    <a href="#" class="sbl" aria-current="{{it.current}}" style="height: 40px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{c.ink}}; background: {{it.bg}}; font-size: 14px; font-weight: {{it.weight}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{it.d}}"></path></svg>
+      <span style="flex: 1">{{it.label}}</span>
+      <sc-if value="{{it.hasCount}}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: {{it.countBg}}; color: {{it.countFg}}; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center">{{it.count}}</span></sc-if>
+    </a>
+  </sc-for>
+  <p style="margin: 16px 10px 6px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: {{c.muted}}">Businesses</p>
+  <sc-for list="{{biz}}" as="b" hint-placeholder-count="4">
+    <a href="#" class="sbl" aria-current="{{b.current}}" style="height: 40px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{c.ink}}; background: {{b.bg}}; font-size: 14px; font-weight: {{b.weight}}">
+      <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 6px; background: {{b.tint}}; color: {{b.color}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{b.mono}}</span>
+      <span>{{b.label}}</span>
+    </a>
+    <sc-for list="{{b.subs}}" as="s" hint-placeholder-count="0">
+      <a href="#" class="sbl" aria-current="{{s.current}}" style="height: 36px; padding: 0 10px 0 42px; border-radius: 8px; display: flex; align-items: center; text-decoration: none; color: {{s.color}}; background: {{s.bg}}; font-size: 14px; font-weight: {{s.weight}}">{{s.label}}</a>
+    </sc-for>
+  </sc-for>
+  <p style="margin: 16px 10px 6px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: {{c.muted}}">More</p>
+  <sc-for list="{{more}}" as="it" hint-placeholder-count="5">
+    <a href="#" class="sbl" aria-current="{{it.current}}" style="height: 40px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{c.ink}}; background: {{it.bg}}; font-size: 14px; font-weight: {{it.weight}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{it.d}}"></path></svg>
+      <span style="flex: 1">{{it.label}}</span>
+      <sc-if value="{{it.hasCount}}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: {{it.countBg}}; color: {{it.countFg}}; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center">{{it.count}}</span></sc-if>
+    </a>
+  </sc-for>
+  <span style="flex: 1"></span>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid {{c.line}}">
+    <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: {{c.chip}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">A</span>
+    <span style="flex: 1; font-size: 14px; line-height: 18px"><b>Abel</b><br><span style="color: {{c.muted}}; font-size: 12px">Owner · አማርኛ / EN</span></span>
+  </div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":248,"height":900},"active":{"editor":"enum","options":["today","inbox","tasks","batches","units","contacts","documents","reports","settings"],"default":"today"},"business":{"editor":"enum","options":["all","ev","drinks","sacco"],"default":"all"},"dark":{"editor":"boolean","default":false},"height":{"editor":"int","min":600,"max":1400,"default":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const dark = p.dark ?? false;
+    const active = p.active ?? 'today';
+    const bizSel = p.business ?? 'all';
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#2A3140', sel: '#232A36', primary: '#EEF0F4', onPrimary: '#0F1115' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', sel: '#EBEEF3', primary: '#14171C', onPrimary: '#FFFFFF' };
+    const col = dark
+      ? { ev: ['#7EA2FF', '#1B2440'], drinks: ['#F27BC0', '#3A1A2D'], sacco: ['#4FC3D1', '#123238'] }
+      : { ev: ['#2457D6', '#E8EEFD'], drinks: ['#B4237A', '#FBE8F2'], sacco: ['#0B7A8A', '#E2F3F5'] };
+    const names = { all: 'All businesses', ev: 'Sanpolo EV', drinks: 'Soft drinks', sacco: 'Hawassa SACCO' };
+    const nav = (k, label, d, count, urgent) => ({
+      label, d, current: active === k ? 'page' : 'false', bg: active === k ? c.sel : 'transparent', weight: active === k ? 700 : 500,
+      hasCount: !!count, count: String(count || ''),
+      countBg: urgent ? '#B3261E' : c.chip, countFg: urgent ? '#FFFFFF' : c.ink,
+    });
+    const sub = (k, label) => ({ label, current: active === k ? 'page' : 'false', bg: active === k ? c.sel : 'transparent', weight: active === k ? 700 : 500, color: active === k ? c.ink : c.muted });
+    return {
+      c,
+      height: (p.height ?? 900) + 'px',
+      bizName: names[bizSel],
+      dots: bizSel === 'all' ? [col.ev[0], col.drinks[0], col.sacco[0]] : [col[bizSel][0]],
+      main: [
+        nav('today', 'Today', 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4'),
+        nav('inbox', 'Inbox', 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z', 3, true),
+        nav('tasks', 'Tasks', 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', 2, false),
+      ],
+      biz: [
+        { label: 'Sanpolo EV', mono: 'EV', color: col.ev[0], tint: col.ev[1], current: 'false', bg: 'transparent', weight: 500,
+          subs: [sub('batches', 'Batches'), sub('units', 'Units'), sub('sales', 'Sales')] },
+        { label: 'Soft drinks', mono: 'SD', color: col.drinks[0], tint: col.drinks[1], current: 'false', bg: 'transparent', weight: 500, subs: [] },
+        { label: 'Hawassa SACCO', mono: 'SA', color: col.sacco[0], tint: col.sacco[1], current: 'false', bg: 'transparent', weight: 500, subs: [] },
+      ],
+      more: [
+        nav('calendar', 'Calendar', 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'),
+        nav('contacts', 'Contacts', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'),
+        nav('documents', 'Documents', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'),
+        nav('reports', 'Reports', 'M3 3v18h18M7 15l4-4 3 3 5-6'),
+        nav('settings', 'Settings', 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

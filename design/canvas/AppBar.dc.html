@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App bar with business switcher</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<header style="width: 360px; height: 112px; box-sizing: border-box; padding: 4px 8px 0 12px; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+  <div style="height: 52px; display: flex; align-items: center; gap: 4px">
+    <button type="button" aria-haspopup="listbox" aria-label="{{switchLabel}}" style="height: 44px; max-width: 232px; padding: 0 12px 0 10px; border-radius: 22px; border: 1px solid {{c.line}}; background: {{c.surface}}; color: {{c.ink}}; display: flex; align-items: center; gap: 8px; font: 600 14px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer">
+      <span aria-hidden="true" style="display: flex; gap: 2px">
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{d}}"></span></sc-for>
+      </span>
+      <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{bizName}}</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"></path></svg>
+    </button>
+    <span style="flex: 1"></span>
+    <button type="button" aria-label="{{searchLabel}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {{c.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    </button>
+    <button type="button" aria-label="{{bellLabel}}" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {{c.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      <span aria-hidden="true" style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 4px; background: #B3261E; border: 2px solid {{c.ground}}"></span>
+    </button>
+  </div>
+  <div style="padding: 4px 4px 0 2px">
+    <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{title}}</h1>
+    <p style="margin: 0; font-size: 13px; line-height: 20px; color: {{c.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{subtitle}}</p>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":112},"title":{"editor":"text","default":"Today"},"subtitle":{"editor":"text","default":"Thu · ታኅሣሥ 8, 2019 · Dec 17, 2026"},"business":{"editor":"enum","options":["all","ev","drinks","sacco","general"],"default":"all"},"lang":{"editor":"enum","options":["en","am"],"default":"en"},"dark":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const dark = p.dark ?? false;
+    const am = (p.lang ?? 'en') === 'am';
+    const biz = p.business ?? 'all';
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', ink: '#EEF0F4', muted: '#A7AFBD' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', ink: '#14171C', muted: '#555E6C' };
+    const col = dark
+      ? { ev: '#7EA2FF', drinks: '#F27BC0', sacco: '#4FC3D1', general: '#A7AFBD' }
+      : { ev: '#2457D6', drinks: '#B4237A', sacco: '#0B7A8A', general: '#5B6472' };
+    const names = am
+      ? { all: 'ሁሉም ንግዶች', ev: 'ሳንፖሎ ኢቪ', drinks: 'ለስላሳ መጠጦች', sacco: 'ሀዋሳ ሳኮ', general: 'አጠቃላይ' }
+      : { all: 'All businesses', ev: 'Sanpolo EV', drinks: 'Soft drinks', sacco: 'Hawassa SACCO', general: 'General' };
+    return {
+      c,
+      dots: biz === 'all' ? [col.ev, col.drinks, col.sacco] : [col[biz]],
+      bizName: names[biz],
+      switchLabel: (am ? 'ንግድ ቀይር፤ አሁን: ' : 'Switch business, now: ') + names[biz],
+      searchLabel: am ? 'ፈልግ' : 'Search',
+      bellLabel: am ? 'ማሳወቂያዎች' : 'Notifications',
+      title: p.title ?? (am ? 'ዛሬ' : 'Today'),
+      subtitle: p.subtitle ?? 'Thu · ታኅሣሥ 8, 2019 · Dec 17, 2026',
+    };
+  }
+}
+</script>
+</body>
+</html>

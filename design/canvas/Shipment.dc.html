@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EV batch SH-012</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 360px; min-height: 1700px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+  <div style="height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 4px; background: {{c.ground}}">
+    <button type="button" aria-label="Back to batches" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{c.ink}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+    <span style="flex: 1; font-size: 14px; color: {{c.muted}}">Sanpolo EV · Batches</span>
+    <button type="button" aria-pressed="true" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer">Following</button>
+    <button type="button" aria-label="More actions" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{c.ink}}; font-size: 20px; cursor: pointer">⋯</button>
+  </div>
+
+  <sc-if value="{{showState}}" hint-placeholder-val="{{ false }}">
+    <dc-import name="StateBlock" kind="{{state}}" dark="{{dark}}" height="{{ 1568 }}" hint-size="360px,1568px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{showContent}}" hint-placeholder-val="{{ true }}">
+    <header style="padding: 4px 16px 0">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="font-size: 13px; font-weight: 700; color: {{ev}}">SH-012</span>
+        <span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{evTint}}; color: {{ev}}">Customs</span>
+        <span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{c.chip}}; color: {{c.ink}}">Imported</span>
+      </div>
+      <h1 style="margin: 6px 0 0; font-size: 22px; line-height: 28px; font-weight: 700">40 bajajs · S3 passenger</h1>
+      <p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: {{c.muted}}">Yadea Jiangsu → Djibouti → Modjo · 2 × 40 ft containers</p>
+    </header>
+
+    <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px; background: {{c.chip}}; font-size: 13px; line-height: 18px"><b>Offline.</b> Showing what was saved at 08:42. Stage changes you make are kept on this phone and sent later.</div>
+    </sc-if>
+
+    <div role="alert" style="margin: 12px 16px 0; padding: 12px 14px; border-radius: 12px; background: {{c.warnBg}}; color: {{c.warnFg}}; display: flex; gap: 12px; align-items: center">
+      <span style="flex: 0 0 auto; text-align: center; min-width: 44px"><span style="display: block; font-size: 26px; line-height: 28px; font-weight: 700">2</span><span style="font-size: 12px; font-weight: 600">days</span></span>
+      <span style="font-size: 14px; line-height: 20px"><b>Free storage at Modjo ends</b><br>Fri · ታኅሣሥ 10, 2019 · Dec 19, 2026</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 16px 0">
+      <button type="button" style="height: 64px; border-radius: 12px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 13px Inter, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Next stage</button>
+      <button type="button" style="height: 64px; border-radius: 12px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6"></path></svg>Document</button>
+      <button type="button" style="height: 64px; border-radius: 12px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M2 6h20v12H2zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6"></path></svg>Cost</button>
+    </div>
+
+    <div style="padding: 16px 16px 0; overflow-x: auto">
+      <div role="tablist" aria-label="Record sections" style="display: flex; gap: 4px; border-bottom: 1px solid {{c.line}}; position: relative; width: max-content; min-width: 100%">
+        <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+          <button type="button" role="tab" aria-selected="{{tb.sel}}" onClick="{{tb.pick}}" style="height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid {{tb.line}}; background: transparent; color: {{tb.color}}; font: 600 14px Inter, sans-serif; cursor: pointer; white-space: nowrap">{{tb.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{tabStages}}" hint-placeholder-val="{{ true }}">
+      <ol aria-label="Stages" style="list-style: none; margin: 0; padding: 16px 16px 8px">
+        <sc-for list="{{stages}}" as="s" hint-placeholder-count="8">
+          <li style="display: flex; gap: 12px">
+            <span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; width: 24px; flex: 0 0 24px">
+              <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: {{s.ring}}; background: {{s.fill}}; color: {{s.tick}}; display: flex; align-items: center; justify-content: center">
+                <sc-if value="{{s.isDone}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+                <sc-if value="{{s.isNow}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{c.surface}}"></span></sc-if>
+              </span>
+              <sc-if value="{{s.hasLine}}" hint-placeholder-val="{{ true }}"><span style="flex: 1; width: 2px; min-height: 28px; background: {{s.lineColor}}; border-left: {{s.lineStyle}}"></span></sc-if>
+            </span>
+            <span style="flex: 1; padding-bottom: 18px; min-width: 0">
+              <span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 15px; line-height: 22px; font-weight: {{s.weight}}; color: {{s.labelColor}}; text-decoration: {{s.strike}}">{{s.name}}</span><span style="flex: 1"></span><span style="font-size: 12px; color: {{c.muted}}; white-space: nowrap">{{s.date}}</span></span>
+              <sc-if value="{{s.hasNote}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 4px; padding: {{s.notePad}}; border-radius: 8px; border: {{s.noteBorder}}; font-size: 13px; line-height: 18px; color: {{c.muted}}">{{s.note}}</span></sc-if>
+              <sc-if value="{{s.pending}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px; margin-top: 8px"><button type="button" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 13px Inter, sans-serif; cursor: pointer">Confirm</button><button type="button" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer">Ask Kidus</button></span></sc-if>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+    </sc-if>
+
+    <sc-if value="{{tabDetails}}" hint-placeholder-val="{{ false }}">
+      <dl style="margin: 16px; padding: 4px 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}">
+        <sc-for list="{{details}}" as="d" hint-placeholder-count="8">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: {{d.border}}; font-size: 14px; line-height: 20px"><dt style="color: {{c.muted}}">{{d.k}}</dt><dd style="margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums">{{d.v}}</dd></div>
+        </sc-for>
+      </dl>
+    </sc-if>
+
+    <sc-if value="{{tabDocs}}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px">
+        <sc-for list="{{docs}}" as="d" hint-placeholder-count="6">
+          <a href="#" style="display: block; padding: 12px; border-radius: 12px; background: {{c.surface}}; border: {{d.border}}; text-decoration: none; color: {{c.ink}}">
+            <span aria-hidden="true" style="display: block; height: 64px; border-radius: 8px; background: {{c.chip}}; margin-bottom: 8px"></span>
+            <span style="display: block; font-size: 14px; font-weight: 600">{{d.name}}</span>
+            <span style="display: block; font-size: 12px; color: {{d.stateColor}}">{{d.state}}</span>
+          </a>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{tabNotes}}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="padding: 12px 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}; font-size: 14px; line-height: 20px">Kidus called: containers cleared inspection, duty notice expected tomorrow.<span style="display: block; margin-top: 6px; font-size: 12px; color: {{c.muted}}">Hana · from a call with Kidus · today 10:02</span></div>
+        <div style="padding: 12px 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}; font-size: 14px; line-height: 20px">Two units have scratched mirrors. Claim with the supplier.<span style="display: block; margin-top: 6px; font-size: 12px; color: {{c.muted}}">Dawit · ታኅሣሥ 3 · Dec 12</span></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{tabActivity}}" hint-placeholder-val="{{ false }}">
+      <ul style="list-style: none; margin: 16px; padding: 0; font-size: 14px; line-height: 20px">
+        <sc-for list="{{activity}}" as="a" hint-placeholder-count="5"><li style="padding: 10px 0; border-top: {{a.border}}">{{a.text}}<span style="display: block; font-size: 12px; color: {{c.muted}}">{{a.when}}</span></li></sc-for>
+      </ul>
+    </sc-if>
+
+    <section aria-labelledby="costs" style="margin: 8px 16px 24px; padding: 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}">
+      <h2 id="costs" style="margin: 0 0 8px; font-size: 17px; line-height: 24px; font-weight: 600">Landed cost so far</h2>
+      <sc-for list="{{costs}}" as="k" hint-placeholder-count="4">
+        <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; line-height: 20px; border-top: {{k.border}}"><span style="color: {{c.muted}}">{{k.k}}</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{k.v}}</span></div>
+      </sc-for>
+      <div style="display: flex; justify-content: space-between; padding-top: 10px; margin-top: 4px; border-top: 2px solid {{c.ink}}; font-size: 16px; font-weight: 700"><span>Total in ETB</span><span style="font-variant-numeric: tabular-nums">{{total}}</span></div>
+      <p style="margin: 6px 0 0; font-size: 12px; line-height: 16px; color: {{c.muted}}">USD and CNY are converted at the rate saved with each payment.</p>
+    </section>
+  </sc-if>
+
+  <div style="position: sticky; bottom: 0; margin-top: auto">
+    <dc-import name="PhoneNav" active="businesses" dark="{{dark}}" hint-size="360px,76px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":1700},"state":{"editor":"enum","options":["ready","loading","error","offline"],"default":"ready"},"dark":{"editor":"boolean","default":false},"canSeeMoney":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 1 }; }
+  renderVals() {
+    const p = this.props;
+    const state = p.state ?? 'ready';
+    const dark = p.dark ?? false;
+    const see = p.canSeeMoney ?? true;
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#232834', primary: '#EEF0F4', onPrimary: '#0F1115', warnBg: '#3A2A12', warnFg: '#FFB869', done: '#7BD69B', pending: '#7C8698' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', primary: '#14171C', onPrimary: '#FFFFFF', warnBg: '#FEF1DD', warnFg: '#8F4A06', done: '#146C36', pending: '#8C93A0' };
+    const ev = dark ? '#7EA2FF' : '#2457D6';
+    const evTint = dark ? '#1B2440' : '#E8EEFD';
+    const st = [
+      ['In production', 'done', 'ጥቅምት 22 · Nov 1', ''],
+      ['Shipped', 'done', 'ኅዳር 4 · Nov 13', 'Bill of lading MSKU 4471 · Hana'],
+      ['Pre-inspection', 'skipped', '', 'Skipped: not required for this supplier'],
+      ['Djibouti', 'done', 'ኅዳር 22 · Dec 1', ''],
+      ['Modjo dry port', 'pending', 'today 09:10', 'Kidus, clearing agent · by phone · not yet confirmed'],
+      ['Customs', 'now', 'since ታኅሣሥ 6 · Dec 15', 'Duty notice expected tomorrow'],
+      ['Released', 'todo', '', ''],
+      ['Warehouse', 'todo', '', ''],
+    ];
+    const stages = st.map((s, i) => {
+      const [name, k, date, note] = s;
+      const last = i === st.length - 1;
+      return {
+        name, date, note, hasNote: !!note, hasLine: !last,
+        isDone: k === 'done', isNow: k === 'now', pending: k === 'pending',
+        ring: k === 'done' ? '0' : k === 'now' ? '0' : k === 'pending' ? '2px dashed ' + c.pending : '2px solid ' + c.line2,
+        fill: k === 'done' ? c.done : k === 'now' ? ev : 'transparent',
+        tick: dark ? '#0F1115' : '#FFFFFF',
+        lineColor: k === 'done' ? c.done : 'transparent',
+        lineStyle: k === 'done' ? '0' : '2px dashed ' + c.line2,
+        weight: k === 'now' ? 700 : 600,
+        labelColor: k === 'skipped' || k === 'todo' ? c.muted : c.ink,
+        strike: k === 'skipped' ? 'line-through' : 'none',
+        notePad: k === 'pending' ? '8px 10px' : '0',
+        noteBorder: k === 'pending' ? '1.5px dashed ' + c.pending : '0',
+      };
+    });
+    const labels = ['Details', 'Stages', 'Documents', 'Notes', 'Activity'];
+    const tab = this.state.tab;
+    const m = (v) => (see ? v : '••••');
+    const showState = state === 'loading' || state === 'error';
+    return {
+      c, dark, state, ev, evTint,
+      offline: state === 'offline',
+      showState, showContent: !showState,
+      tabs: labels.map((label, i) => ({ label, sel: tab === i ? 'true' : 'false', line: tab === i ? c.ink : 'transparent', color: tab === i ? c.ink : c.muted, pick: () => this.setState({ tab: i }) })),
+      tabDetails: tab === 0, tabStages: tab === 1, tabDocs: tab === 2, tabNotes: tab === 3, tabActivity: tab === 4,
+      stages,
+      details: [
+        ['Supplier', 'Yadea Jiangsu'], ['Model', 'S3 passenger, 3-seat'], ['Quantity', '40 units'], ['Containers', 'MSKU 4471 · MSKU 4472'],
+        ['Clearing agent', 'Kidus Tesfaye'], ['Owner of batch', 'Hana (import)'], ['Invoice', m('USD 86,000')], ['Opened', 'መስከረም 20 · Sep 30'],
+      ].map((d, i) => ({ k: d[0], v: d[1], border: i ? '1px solid ' + c.line : '0' })),
+      docs: [
+        ['Proforma invoice', 'Signed'], ['Bill of lading', 'Signed'], ['Packing list', 'Uploaded'], ['Insurance', 'Uploaded'], ['Customs declaration', 'Missing'], ['Duty receipt', 'Missing'],
+      ].map((d) => ({ name: d[0], state: d[1], stateColor: d[1] === 'Missing' ? (dark ? '#FF8A80' : '#B3261E') : c.muted, border: d[1] === 'Missing' ? '1.5px dashed ' + c.line2 : '1px solid ' + c.line })),
+      activity: [
+        ['Hana moved the batch to Customs', 'today 10:02'], ['Kidus (by phone, via Hana) said: arrived at Modjo', 'today 09:10'],
+        ['Hana added Bill of lading', 'ኅዳር 4 · Nov 13'], ['Abel approved the proforma invoice', 'ጥቅምት 3 · Oct 13'], ['Hana created the batch', 'መስከረም 20 · Sep 30'],
+      ].map((a, i) => ({ text: a[0], when: a[1], border: i ? '1px solid ' + c.line : '0' })),
+      costs: [
+        ['Invoice (USD 86,000)', m('12,900,000')], ['Freight (CNY 61,500)', m('1,291,500')], ['Djibouti port and transit', m('212,500')], ['Clearing agent', m('48,000')],
+      ].map((k, i) => ({ k: k[0], v: k[1], border: i ? '1px solid ' + c.line : '0' })),
+      total: m('14,452,000'),
+    };
+  }
+}
+</script>
+</body>
+</html>

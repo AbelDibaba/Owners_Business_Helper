@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox (laptop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; height: 900px; display: flex; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+  <dc-import name="Sidebar" active="inbox" dark="{{dark}}" hint-size="248px,900px"></dc-import>
+  <section aria-label="Inbox list" style="width: 420px; flex: 0 0 420px; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column; background: {{c.surface}}">
+    <div style="padding: 20px 20px 12px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Inbox</h1>
+      <div role="tablist" aria-label="Inbox" style="display: flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 999px; background: {{c.track}}">
+        <button type="button" role="tab" aria-selected="true" style="flex: 1; height: 36px; border: 0; border-radius: 999px; background: {{c.surface}}; box-shadow: 0 1px 2px rgba(0,0,0,.14); color: {{c.ink}}; font: 600 13px Inter, sans-serif">Decide · 3</button>
+        <button type="button" role="tab" aria-selected="false" style="flex: 1; height: 36px; border: 0; border-radius: 999px; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif">Confirm · 2</button>
+        <button type="button" role="tab" aria-selected="false" style="flex: 1; height: 36px; border: 0; border-radius: 999px; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif">Updates</button>
+      </div>
+    </div>
+    <sc-for list="{{items}}" as="e" hint-placeholder-count="3">
+      <button type="button" onClick="{{e.pick}}" aria-current="{{e.cur}}" style="display: block; text-align: left; padding: 14px 20px; border: 0; border-top: 1px solid {{c.line}}; border-left: 4px solid {{e.left}}; background: {{e.bg}}; color: {{c.ink}}; cursor: pointer; font-family: inherit">
+        <span style="display: flex; gap: 8px; font-size: 12px; font-weight: 600"><span style="color: {{e.biz}}">{{e.bizName}}</span><span style="color: {{c.muted}}; font-weight: 500">{{e.code}} · {{e.age}}</span><span style="flex: 1"></span><sc-if value="{{e.hasPri}}" hint-placeholder-val="{{ true }}"><span style="padding: 1px 8px; border-radius: 999px; background: {{e.priBg}}; color: {{e.priFg}}">{{e.pri}}</span></sc-if></span>
+        <span style="display: block; margin-top: 4px; font-size: 15px; font-weight: 600">{{e.title}}</span>
+        <span style="display: block; font-size: 13px; color: {{c.muted}}">Raised by {{e.who}}</span>
+      </button>
+    </sc-for>
+  </section>
+  <main style="flex: 1; min-width: 0; padding: 28px 40px; overflow: hidden">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600"><span style="color: {{sel.biz}}">{{sel.bizName}}</span><span style="color: {{c.muted}}">· {{sel.code}} · escalation</span><sc-if value="{{sel.hasPri}}" hint-placeholder-val="{{ true }}"><span style="padding: 1px 8px; border-radius: 999px; background: {{sel.priBg}}; color: {{sel.priFg}}">{{sel.pri}}</span></sc-if></div>
+    <h2 style="margin: 6px 0 2px; font-size: 26px; line-height: 32px; font-weight: 700">{{sel.title}}</h2>
+    <p style="margin: 0; font-size: 14px; color: {{c.muted}}">Raised by {{sel.who}} · {{sel.age}} · following: you, Meseret</p>
+    <div style="display: flex; gap: 8px; margin-top: 20px">
+      <button type="button" style="height: 44px; padding: 0 22px; border-radius: 10px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 15px Inter, sans-serif; cursor: pointer">Approve <span style="opacity: .6; font-weight: 500; margin-left: 6px">A</span></button>
+      <button type="button" style="height: 44px; padding: 0 22px; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">Reject <span style="opacity: .6; font-weight: 500; margin-left: 6px">R</span></button>
+      <button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">Comment</button>
+      <button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">Make a task</button>
+    </div>
+    <div role="tablist" aria-label="Record sections" style="display: flex; gap: 8px; margin-top: 24px; border-bottom: 1px solid {{c.line}}">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{t.sel}}" style="height: 44px; padding: 0 12px; border: 0; border-bottom: 3px solid {{t.line}}; background: transparent; color: {{t.color}}; font: 600 14px Inter, sans-serif">{{t.label}}</button></sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; margin-top: 20px">
+      <dl style="margin: 0; display: grid; grid-template-columns: 140px minmax(0, 1fr); row-gap: 12px; font-size: 15px; line-height: 22px; align-content: start">
+        <sc-for list="{{sel.facts}}" as="f" hint-placeholder-count="4"><dt style="color: {{c.muted}}">{{f.k}}</dt><dd style="margin: 0; font-weight: 600">{{f.v}}</dd></sc-for>
+      </dl>
+      <div>
+        <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 600">Activity</h3>
+        <ol style="list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 20px">
+          <li style="padding: 8px 0">Meseret raised it, urgent<span style="display: block; font-size: 12px; color: {{c.muted}}">today 08:40</span></li>
+          <li style="padding: 8px 0; border-top: 1px solid {{c.line}}">Meseret added 3 documents<span style="display: block; font-size: 12px; color: {{c.muted}}">today 08:55</span></li>
+          <li style="padding: 8px 0; border-top: 1px solid {{c.line}}">Abel commented: “check the guarantors first”<span style="display: block; font-size: 12px; color: {{c.muted}}">today 09:30</span></li>
+        </ol>
+        <label style="display: block; margin-top: 12px; font-size: 13px; font-weight: 600; color: {{c.muted}}">Note with your decision (optional)<textarea rows="3" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.ink}}; font: 14px/20px Inter, sans-serif; resize: none"></textarea></label>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900},"dark":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 0 }; }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', track: '#232834', primary: '#EEF0F4', onPrimary: '#0F1115', sel: '#1E2430', urgent: '#FF8A80', urgentBg: '#3A1C1A', highBg: '#3A2A12', highFg: '#FFB869' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', track: '#E6EAF0', primary: '#14171C', onPrimary: '#FFFFFF', sel: '#F1F4F8', urgent: '#B3261E', urgentBg: '#FDECEC', highBg: '#FEF1DD', highFg: '#8F4A06' };
+    const B = dark ? { ev: '#7EA2FF', drinks: '#F27BC0', sacco: '#4FC3D1' } : { ev: '#2457D6', drinks: '#B4237A', sacco: '#0B7A8A' };
+    const data = [
+      { code: 'ES-031', biz: B.sacco, bizName: 'Hawassa SACCO', pri: 'Urgent', priBg: c.urgentBg, priFg: c.urgent, hasPri: true, age: '2 h ago', who: 'Meseret (loan officer)', title: 'Approve loan of 900,000 ETB',
+        facts: [{ k: 'Member', v: 'Tigist Alemu · #0412' }, { k: 'Amount', v: '900,000 ETB · 24 months' }, { k: 'Savings', v: '310,000 ETB (34%)' }, { k: 'Guarantors', v: '2 of 2 signed' }, { k: 'Documents', v: 'Application.pdf · Guarantors.jpg · ID.jpg' }] },
+      { code: 'ES-029', biz: B.ev, bizName: 'Sanpolo EV', pri: 'High', priBg: c.highBg, priFg: c.highFg, hasPri: true, age: 'today 07:15', who: 'Dawit (warehouse)', title: 'Generator broke: 38,000 ETB repair',
+        facts: [{ k: 'Where', v: 'Modjo warehouse' }, { k: 'Quote', v: '38,000 ETB · Abebe Electric' }, { k: 'Needed by', v: 'Fri · ታኅሣሥ 9 · Dec 18' }] },
+      { code: 'ES-027', biz: B.drinks, bizName: 'Soft drinks', pri: '', priBg: '', priFg: '', hasPri: false, age: 'yesterday', who: 'Yonas (sales)', title: 'Selam Shop owes 186,400 ETB',
+        facts: [{ k: 'Overdue', v: '47 days' }, { k: 'Ask', v: 'Stop credit until paid' }, { k: 'Last paid', v: 'ኅዳር 19 · Nov 28' }] },
+    ];
+    const s = this.state.sel;
+    return {
+      c, dark,
+      items: data.map((e, i) => Object.assign({}, e, { cur: i === s ? 'true' : 'false', bg: i === s ? c.sel : 'transparent', left: i === s ? e.biz : 'transparent', pick: () => this.setState({ sel: i }) })),
+      sel: data[s],
+      tabs: ['Details', 'Timeline', 'Documents', 'Notes', 'Activity'].map((label, i) => ({ label, sel: i === 0 ? 'true' : 'false', line: i === 0 ? c.ink : 'transparent', color: i === 0 ? c.ink : c.muted })),
+    };
+  }
+}
+</script>
+</body>
+</html>

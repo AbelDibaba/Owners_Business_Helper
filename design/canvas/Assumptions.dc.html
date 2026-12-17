@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assumptions and open questions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 64px; background: #F6F7F9; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: #14171C; display: flex; flex-direction: column; gap: 32px">
+  <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 700">Assumptions and open questions</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start">
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 28px">
+      <h2 style="margin: 0 0 14px; font-size: 20px; line-height: 28px">Assumptions I made</h2>
+      <ol style="margin: 0; padding-left: 22px; font-size: 15px; line-height: 23px; display: flex; flex-direction: column; gap: 10px">
+        <li>The owner works mostly from a phone; staff mainly add entries and update stages. Laptop is for review, boards and tables.</li>
+        <li>The phone bar has the brief’s five items, so <b>Tasks</b> lives under More (and on Today as “Due and overdue”). On laptop it sits in the top group of the sidebar.</li>
+        <li>Business colours: EV blue, Soft drinks magenta, SACCO teal, General slate. They were picked so none looks like the red / amber / green status colours.</li>
+        <li>People in presence labels get colours from a separate palette (purple shown) so they’re never confused with a business.</li>
+        <li>All names, amounts and rates are sample data. Rates assumed ≈150 ETB per USD and ≈21 ETB per CNY.</li>
+        <li>Ethiopian dates were computed from Dec 17, 2026 = ታኅሣሥ 8, 2019 (Thursday).</li>
+        <li>A person without money visibility sees “••••” wherever an amount appears, totals included. The eye button only hides amounts on screen, for privacy in public.</li>
+        <li>Offline entry is a later release (Roadmap R2–R4). The offline states shown are the target. The wording is always “Saved on this phone, sent when you’re back online”.</li>
+        <li>A batch can skip a stage (pre-inspection); skipped stages stay visible, struck through.</li>
+        <li>Duplicate warning follows the Database Design rule: same business, related record, amount and date (409 DUPLICATE_SUSPECTED). It warns; the person can save anyway.</li>
+        <li>Approve and Reject on the phone stay one tap with no undo, as agreed on Day 9. Hold-to-confirm is used only for destructive actions.</li>
+      </ol>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 28px">
+      <h2 style="margin: 0 0 14px; font-size: 20px; line-height: 28px">Open questions for you</h2>
+      <ol style="margin: 0; padding-left: 22px; font-size: 15px; line-height: 23px; display: flex; flex-direction: column; gap: 10px">
+        <li><b>Hold-to-confirm on decisions?</b> Your note lists hold-to-confirm, but Day 9 agreed decisions act on the first tap. Keep one tap (my proposal), or hold for large amounts only (e.g. loans over 500,000 ETB)?</li>
+        <li><b>Moving the code to shadcn/ui.</b> The Architecture doc names shadcn/ui, but today’s code uses our own <code>ui.tsx</code>. It brings new packages (Radix parts, vaul, sonner, cmdk, TanStack Table, lucide-react), and each needs your approval. When should it happen, and in which roadmap day?</li>
+        <li><b>Offline until R4.</b> Offline entry arrives in a later release. Until then, should the offline state show saved data <i>read-only</i> with “Can’t save without internet”, or should we bring a small offline queue forward?</li>
+        <li><b>Outside-party confirmations</b> (Kidus reporting by phone) depend on outside-party access, planned for Week 4. Is the Confirm tab fine as the place for them?</li>
+        <li><b>Amharic wording</b> on these screens is my draft. Who can review it? Some terms (ጉዳዮች for Inbox, ተግባር for Task) are choices.</li>
+        <li><b>Business colours and icons.</b> Does Sanpolo or the SACCO have brand colours we should use instead?</li>
+        <li><b>Laptop keyboard shortcuts</b> (/ search, N new, A approve, R reject). Do you want them?</li>
+        <li><b>Staff home.</b> Should staff open the app on “My tasks and my entries today” instead of the owner’s Today?</li>
+                <li><b>Dark mode</b> follows the phone setting, with a manual switch in Settings. OK?</li>
+      </ol>
+    </section>
+  </div>
+  <p style="margin: 0; font-size: 14px; line-height: 21px; color: #555E6C">Live label, version conflict, same-stage conflict and duplicate warning follow Architecture “Live updates and conflicts” and Database Design “Activity, conflicts and audit”. They are built in Week 4 (conflict rules). Nothing in Docs/ has been changed; question 2 needs dependency approval before any code.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

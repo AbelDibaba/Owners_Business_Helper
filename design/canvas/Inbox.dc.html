@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 360px; min-height: 1240px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+  <dc-import name="AppBar" title="Inbox" subtitle="{{subtitle}}" dark="{{dark}}" business="all" hint-size="360px,112px"></dc-import>
+
+  <div style="padding: 8px 16px 4px">
+    <div role="tablist" aria-label="Inbox" style="position: relative; display: flex; padding: 4px; border-radius: 999px; background: {{c.track}}">
+      <span aria-hidden="true" style="position: absolute; top: 4px; left: 4px; width: calc((100% - 8px) / 3); height: 40px; border-radius: 999px; background: {{c.surface}}; box-shadow: 0 1px 2px rgba(0,0,0,.14); transform: translateX({{pillX}}); transition: transform .22s cubic-bezier(.3,.7,.2,1)"></span>
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{tb.sel}}" onClick="{{tb.pick}}" style="position: relative; flex: 1; height: 40px; border: 0; background: transparent; color: {{c.ink}}; font: 600 14px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px">{{tb.label}}<sc-if value="{{tb.hasN}}" hint-placeholder-val="{{ true }}"><span style="min-width: 20px; height: 20px; border-radius: 10px; background: {{tb.nBg}}; color: {{tb.nFg}}; font-size: 12px; line-height: 20px">{{tb.n}}</span></sc-if></button>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="margin: 8px 16px 0; padding: 10px 12px; border-radius: 10px; background: {{c.chip}}; font-size: 13px; line-height: 18px"><b>Offline.</b> Your decisions are saved on this phone and sent when you’re back online.</div>
+  </sc-if>
+
+  <sc-if value="{{showState}}" hint-placeholder-val="{{ false }}">
+    <dc-import name="StateBlock" kind="{{state}}" dark="{{dark}}" height="{{ 980 }}" hint-size="360px,980px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{showDecisions}}" hint-placeholder-val="{{ true }}">
+    <main style="flex: 1; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: {{c.muted}}">Needs your decision · urgent first</p>
+      <sc-for list="{{items}}" as="e" hint-placeholder-count="3">
+        <article style="background: {{c.surface}}; border: 1px solid {{e.border}}; border-radius: 12px; overflow: hidden">
+          <button type="button" aria-expanded="{{e.expanded}}" onClick="{{e.toggle}}" style="display: block; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-left: 4px solid {{e.biz}}; background: transparent; color: {{c.ink}}; cursor: pointer; font-family: inherit">
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600"><span style="color: {{e.biz}}">{{e.bizName}}</span><span style="color: {{c.muted}}; font-weight: 500">{{e.code}} · {{e.age}}</span><span style="flex: 1"></span><sc-if value="{{e.hasPri}}" hint-placeholder-val="{{ true }}"><span style="padding: 2px 8px; border-radius: 999px; background: {{e.priBg}}; color: {{e.priFg}}">{{e.pri}}</span></sc-if></span>
+            <span style="display: block; margin-top: 6px; font-size: 16px; line-height: 22px; font-weight: 600">{{e.title}}</span>
+            <span style="display: block; font-size: 13px; line-height: 18px; color: {{c.muted}}">Raised by {{e.who}}</span>
+          </button>
+          <sc-if value="{{e.showDetail}}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 14px 14px 18px; display: flex; flex-direction: column; gap: 12px">
+              <dl style="margin: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); row-gap: 6px; font-size: 14px; line-height: 20px">
+                <sc-for list="{{e.facts}}" as="f" hint-placeholder-count="3"><dt style="color: {{c.muted}}">{{f.k}}</dt><dd style="margin: 0; font-weight: 500">{{f.v}}</dd></sc-for>
+              </dl>
+              <div style="display: flex; gap: 8px">
+                <sc-for list="{{e.docs}}" as="d" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; background: {{c.chip}}; font-size: 13px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"></path></svg>{{d}}</span></sc-for>
+              </div>
+              <label style="font-size: 13px; font-weight: 600; color: {{c.muted}}">Note (optional)
+                <input placeholder="e.g. check the guarantors first" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.ground}}; color: {{c.ink}}; font: 15px Inter, sans-serif">
+              </label>
+            </div>
+          </sc-if>
+          <sc-if value="{{e.open}}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 14px 12px 18px">
+              <button type="button" onClick="{{e.approve}}" style="height: 44px; border-radius: 10px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 15px Inter, sans-serif; cursor: pointer">Approve</button>
+              <button type="button" onClick="{{e.reject}}" style="height: 44px; border-radius: 10px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">Reject</button>
+              <sc-if value="{{e.showDetail}}" hint-placeholder-val="{{ false }}">
+                <button type="button" style="height: 44px; border-radius: 10px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">Comment</button>
+                <button type="button" style="height: 44px; border-radius: 10px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">Make a task</button>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{e.decided}}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="margin: 0 14px 12px 18px; padding: 10px 12px; border-radius: 10px; background: {{e.doneBg}}; color: {{e.doneFg}}; font-size: 14px; font-weight: 600; border: {{e.doneBorder}}">{{e.doneText}}</div>
+          </sc-if>
+        </article>
+      </sc-for>
+      <p style="margin: 4px 0 0; font-size: 13px; line-height: 18px; color: {{c.muted}}">Approve and Reject act on the first tap and tell the person who raised it. Tap a card to read details, add a note or make it a task.</p>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{showConfirm}}" hint-placeholder-val="{{ false }}">
+    <main style="flex: 1; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: {{c.muted}}">Entered by outside parties · not yet confirmed</p>
+      <sc-for list="{{confirms}}" as="q" hint-placeholder-count="2">
+        <article style="background: {{c.surface}}; border: 1.5px dashed {{c.pending}}; border-radius: 12px; padding: 12px 14px">
+          <div style="font-size: 12px; font-weight: 600; color: {{q.biz}}">{{q.bizName}} · {{q.code}}</div>
+          <p style="margin: 6px 0 2px; font-size: 16px; line-height: 22px; font-weight: 600">{{q.title}}</p>
+          <p style="margin: 0 0 10px; font-size: 13px; line-height: 18px; color: {{c.muted}}">{{q.src}}</p>
+          <div style="display: flex; gap: 8px">
+            <button type="button" style="flex: 1; height: 44px; border-radius: 10px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 15px Inter, sans-serif; cursor: pointer">Confirm</button>
+            <button type="button" style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">Not right</button>
+          </div>
+        </article>
+      </sc-for>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{showUpdates}}" hint-placeholder-val="{{ false }}">
+    <ul style="flex: 1; list-style: none; margin: 12px 16px 24px; padding: 0; background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px; align-self: stretch; height: max-content">
+      <sc-for list="{{updates}}" as="u" hint-placeholder-count="4">
+        <li style="display: flex; gap: 12px; padding: 12px 14px; border-top: {{u.border}}">
+          <span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 7px; border-radius: 4px; background: {{u.dot}}; flex: 0 0 8px"></span>
+          <span style="flex: 1; font-size: 14px; line-height: 20px">{{u.text}}<span style="display: block; font-size: 12px; color: {{c.muted}}">{{u.when}}</span></span>
+        </li>
+      </sc-for>
+    </ul>
+  </sc-if>
+
+  <div style="position: sticky; bottom: 0; margin-top: auto">
+    <dc-import name="PhoneNav" active="inbox" dark="{{dark}}" inbox-count="{{openCount}}" hint-size="360px,76px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":1240},"state":{"editor":"enum","options":["ready","loading","empty","error","offline"],"default":"ready"},"dark":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 0, open: 'ES-031', decided: {} }; }
+  renderVals() {
+    const p = this.props;
+    const state = p.state ?? 'ready';
+    const dark = p.dark ?? false;
+    const offline = state === 'offline';
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#232834', track: '#232834', primary: '#EEF0F4', onPrimary: '#0F1115', pending: '#7C8698' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', track: '#E6EAF0', primary: '#14171C', onPrimary: '#FFFFFF', pending: '#8C93A0' };
+    const B = dark ? { ev: '#7EA2FF', drinks: '#F27BC0', sacco: '#4FC3D1' } : { ev: '#2457D6', drinks: '#B4237A', sacco: '#0B7A8A' };
+    const S = dark
+      ? { urgent: ['#3A1C1A', '#FF8A80'], high: ['#3A2A12', '#FFB869'], done: ['#173323', '#7BD69B'], open: ['#232834', '#C9CFDA'] }
+      : { urgent: ['#FDECEC', '#B3261E'], high: ['#FEF1DD', '#8F4A06'], done: ['#E4F4EA', '#146C36'], open: ['#EDEFF2', '#3D4450'] };
+    const data = [
+      { id: 'ES-031', biz: 'sacco', bizName: 'Hawassa SACCO', pri: 'urgent', age: '2 h', who: 'Meseret (loan officer)', title: 'Approve loan of 900,000 ETB',
+        facts: [{ k: 'Member', v: 'Tigist Alemu · #0412' }, { k: 'Amount', v: '900,000 ETB · 24 months' }, { k: 'Savings', v: '310,000 ETB (34%)' }, { k: 'Guarantors', v: '2 of 2 signed' }], docs: ['Application.pdf', 'Guarantors.jpg'] },
+      { id: 'ES-029', biz: 'ev', bizName: 'Sanpolo EV', pri: 'high', age: 'today 07:15', who: 'Dawit (warehouse)', title: 'Generator broke: 38,000 ETB repair',
+        facts: [{ k: 'Where', v: 'Modjo warehouse' }, { k: 'Quote', v: '38,000 ETB · Abebe Electric' }, { k: 'Needed by', v: 'Fri · ታኅሣሥ 9 · Dec 18' }], docs: ['Photo.jpg'] },
+      { id: 'ES-027', biz: 'drinks', bizName: 'Soft drinks', pri: '', age: 'yesterday', who: 'Yonas (sales)', title: 'Selam Shop owes 186,400 ETB',
+        facts: [{ k: 'Overdue', v: '47 days' }, { k: 'Ask', v: 'Stop credit until paid' }, { k: 'Last paid', v: 'ኅዳር 19 · Nov 28' }], docs: [] },
+    ];
+    const { tab, open, decided } = this.state;
+    const items = data.map((e) => {
+      const d = decided[e.id];
+      const exp = open === e.id && !d;
+      return {
+        code: e.id, biz: B[e.biz], bizName: e.bizName, age: e.age, who: e.who, title: e.title, facts: e.facts, docs: e.docs,
+        hasPri: !!e.pri, pri: e.pri === 'urgent' ? 'Urgent' : 'High', priBg: e.pri ? S[e.pri][0] : '', priFg: e.pri ? S[e.pri][1] : '',
+        expanded: exp ? 'true' : 'false', showDetail: exp, open: !d, decided: !!d,
+        border: exp ? c.line2 : c.line,
+        toggle: () => this.setState({ open: open === e.id ? null : e.id }),
+        doneText: offline
+          ? (d === 'approved' ? 'Approved · saved on this phone, sends when online' : 'Rejected · saved on this phone, sends when online')
+          : (d === 'approved' ? 'Approved · ' + e.who.split(' ')[0] + ' was told' : 'Rejected · ' + e.who.split(' ')[0] + ' was told'),
+        doneBg: offline ? 'transparent' : d === 'approved' ? S.done[0] : S.open[0],
+        doneFg: offline ? c.ink : d === 'approved' ? S.done[1] : S.open[1],
+        doneBorder: offline ? '1.5px dashed ' + c.pending : '0',
+        approve: () => this.setState({ decided: Object.assign({}, decided, { [e.id]: 'approved' }) }),
+        reject: () => this.setState({ decided: Object.assign({}, decided, { [e.id]: 'rejected' }) }),
+      };
+    });
+    const openCount = items.filter((e) => e.open).length;
+    const labels = ['Decide', 'Confirm', 'Updates'];
+    const counts = [openCount, 2, 0];
+    const showState = state === 'loading' || state === 'error' || state === 'empty';
+    return {
+      c, dark, state, offline, openCount,
+      subtitle: openCount + ' need a decision · 2 to confirm',
+      tabs: labels.map((label, i) => ({ label, sel: tab === i ? 'true' : 'false', pick: () => this.setState({ tab: i }),
+        hasN: counts[i] > 0, n: String(counts[i]), nBg: i === 0 ? '#B3261E' : c.chip, nFg: i === 0 ? '#FFFFFF' : c.ink })),
+      pillX: tab * 100 + '%',
+      showState,
+      showDecisions: !showState && tab === 0,
+      showConfirm: !showState && tab === 1,
+      showUpdates: !showState && tab === 2,
+      items,
+      confirms: [
+        { biz: B.ev, bizName: 'Sanpolo EV', code: 'SH-012', title: 'Arrived at Modjo dry port', src: 'Kidus, clearing agent · by phone · today 09:10' },
+        { biz: B.drinks, bizName: 'Soft drinks', code: 'TR-118', title: 'Delivered 120 crates to Selam Shop', src: 'Driver Getachew · from his phone · 08:20' },
+      ],
+      updates: [
+        { dot: B.ev, text: 'SH-012 moved to Customs (Hana)', when: 'today 10:02', border: '0' },
+        { dot: B.drinks, text: 'Yonas logged 54,000 ETB from Bole route', when: 'today 09:40', border: '1px solid ' + c.line },
+        { dot: B.sacco, text: 'Meseret added 3 documents to ES-031', when: 'today 08:55', border: '1px solid ' + c.line },
+        { dot: B.ev, text: 'Unit S3-0217 sold to Mulu Transport', when: 'yesterday', border: '1px solid ' + c.line },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

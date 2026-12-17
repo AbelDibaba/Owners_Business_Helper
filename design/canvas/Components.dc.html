@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components (shadcn/ui map)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 64px; background: #F6F7F9; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: #14171C; display: flex; flex-direction: column; gap: 32px">
+  <div>
+    <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 700">Components</h1>
+    <p style="margin: 8px 0 0; font-size: 16px; line-height: 24px; color: #3D4450; max-width: 1100px">Most of the UI is standard shadcn/ui (Radix underneath, styled with Tailwind). Only nine components are custom; they are built from the same primitives and tokens, so they theme with light/dark and Amharic like everything else.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start">
+    <section>
+      <h2 style="margin: 0 0 12px; font-size: 20px; line-height: 28px">From shadcn/ui</h2>
+      <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 12px; overflow: hidden; font-size: 14px; line-height: 20px">
+        <thead><tr style="text-align: left; background: #EDEFF2"><th scope="col" style="width: 30%; padding: 10px 14px">shadcn/ui</th><th scope="col" style="width: 70%; padding: 10px 14px">Where we use it</th></tr></thead>
+        <tbody>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Button</th><td style="padding: 10px 14px">Every action. Primary = ink fill; secondary = outline; destructive uses Hold-to-confirm.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Drawer (vaul)</th><td style="padding: 10px 14px">Phone bottom sheets: Add sheet, Quick log, Money entry, conflict sheet, filters.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Sheet</th><td style="padding: 10px 14px">Laptop side panels: record preview beside a list, New … forms.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Dialog / Alert Dialog</th><td style="padding: 10px 14px">Laptop confirmations only. Phone uses Drawer.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Tabs</th><td style="padding: 10px 14px">Record sections (Details · Stages · Documents · Notes · Activity); Inbox and Tasks views, with the gliding pill.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Toggle Group</th><td style="padding: 10px 14px">Money in / out, currency ETB · USD · CNY, filter chips.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Switch</th><td style="padding: 10px 14px">Modules on/off, money visibility, follow (squash on press).</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Card</th><td style="padding: 10px 14px">Escalation cards, business cards, money card.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Badge</th><td style="padding: 10px 14px">Status and priority pills, counts.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Table (+ TanStack Table)</th><td style="padding: 10px 14px">Laptop lists: units, tasks, money, members.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Command</th><td style="padding: 10px 14px">Global search (/ on laptop, search icon on phone), business switcher list.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Dropdown Menu / Popover</th><td style="padding: 10px 14px">⋯ menus (origin-aware), “Move to…” on board cards, date picker shell.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Form, Input, Textarea, Select, Radio Group, Checkbox, Label</th><td style="padding: 10px 14px">All entry forms; task check-off; conflict choice.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Skeleton</th><td style="padding: 10px 14px">Loading states, sized exactly like the content (skeleton handoff).</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Sonner (toast)</th><td style="padding: 10px 14px">“Saved”, “Saved on this phone”, “Sent”. Never for errors that need action.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Alert</th><td style="padding: 10px 14px">Offline banner, deadline banner, version conflict, duplicate warning.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Avatar, Tooltip, Separator, Scroll Area</th><td style="padding: 10px 14px">People and presence; laptop icon hints; layout.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Sidebar</th><td style="padding: 10px 14px">Laptop navigation with the switcher on top.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2 style="margin: 0 0 12px; font-size: 20px; line-height: 28px">Custom (built on the primitives)</h2>
+      <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 12px; overflow: hidden; font-size: 14px; line-height: 20px">
+        <thead><tr style="text-align: left; background: #EDEFF2"><th scope="col" style="width: 30%; padding: 10px 14px">Component</th><th scope="col" style="width: 70%; padding: 10px 14px">What it does · built from</th></tr></thead>
+        <tbody>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">StageTimeline</th><td style="padding: 10px 14px">Vertical list of a pipeline’s stages: done (solid tick), current (business colour), skipped (struck), pending confirmation (dashed), to do (hollow). Each row shows date, who, source and its confirm actions. Horizontal mini version on cards. <i>Ordered list + Badge + Button.</i></td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">BusinessSwitcher</th><td style="padding: 10px 14px">Pill showing the business colour dot(s) and name; opens a list of All businesses + each business (colour, icon, role). Remembered per user. Pre-selects the business in Add. <i>Command inside Drawer (phone) / Popover (laptop).</i></td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">ConflictSheet</th><td style="padding: 10px 14px">Lists only the fields both people changed, side by side with who/when; one radio per field; merged notes are confirmed in green. <i>Drawer / Dialog + Radio Group.</i></td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">PresenceLabel</th><td style="padding: 10px 14px">“Hana is here” chip and the outline on the section being edited. <i>Avatar + Badge.</i></td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">PendingMark</th><td style="padding: 10px 14px">Dashed outline + source line (“Kidus, clearing agent · by phone”) for unconfirmed facts and the offline queue. <i>A variant of Card / Badge.</i></td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">Money</th><td style="padding: 10px 14px">Formats amounts (thousands separators, tabular figures, currency), converts USD/CNY with the saved rate, and shows •••• when the person can’t see money. Eye button hides amounts on screen.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">EthDate</th><td style="padding: 10px 14px">One date, two calendars: “ታኅሣሥ 8, 2019 · Dec 17, 2026”. Short and long forms; the date picker shows both.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">HoldButton</th><td style="padding: 10px 14px">Hold-to-confirm for destructive actions: fills in 1 s, cancels on release, and announces progress to screen readers. A keyboard user holds Enter.</td></tr>
+          <tr style="border-top: 1px solid #DDE1E7"><th scope="row" style="text-align: left; padding: 10px 14px; font-weight: 600">PhoneNav + RecordHeader</th><td style="padding: 10px 14px">Bottom bar with the raised Add button and Inbox badge; the shared record header (code, status, key facts, actions) for every record type.</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 24px; padding: 18px 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; font-size: 14px; line-height: 21px">
+        <h3 style="margin: 0 0 8px; font-size: 16px">Rules every component follows</h3>
+        <ul style="margin: 0; padding-left: 18px">
+          <li>Touch targets at least 44 px (48 px for primary actions).</li>
+          <li>Business colour identifies, status colour means something. Never mix the two jobs.</li>
+          <li>Status is never colour alone: always a word or icon as well.</li>
+          <li>Every label has an Amharic string; Ethiopic text gets more line height.</li>
+          <li>Motion under 250 ms; prefers-reduced-motion turns it into an instant change.</li>
+          <li>Each list has loading, empty, error and offline states.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

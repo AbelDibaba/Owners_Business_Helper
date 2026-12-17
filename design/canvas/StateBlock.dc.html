@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loading, empty, error and offline states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes sbShimmer{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}
+.sb-sk{border-radius:6px;animation:sbShimmer 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.sb-sk{animation:none}}
+</style>
+</helmet>
+<section aria-live="polite" aria-busy="{{busy}}" style="width: 360px; height: {{height}}; box-sizing: border-box; padding: 16px; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}; display: flex; flex-direction: column; gap: 12px">
+  <sc-if value="{{isLoading}}" hint-placeholder-val="{{ true }}">
+    <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{loadingText}}</span>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+      <div aria-hidden="true" style="height: 84px; box-sizing: border-box; padding: 16px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between"><span class="sb-sk" style="width: {{r.a}}; height: 14px; background: {{c.sk}}"></span><span class="sb-sk" style="width: 56px; height: 14px; background: {{c.sk}}"></span></div>
+        <span class="sb-sk" style="width: {{r.b}}; height: 18px; background: {{c.sk}}"></span>
+      </div>
+    </sc-for>
+  </sc-if>
+  <sc-if value="{{isMessage}}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 0 16px">
+      <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 32px; background: {{iconBg}}; color: {{iconFg}}; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{iconPath}}"></path></svg>
+      </span>
+      <h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">{{heading}}</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 22px; color: {{c.muted}}; max-width: 280px">{{body}}</p>
+      <sc-if value="{{hasAction}}" hint-placeholder-val="{{ true }}">
+        <button type="button" style="height: 48px; padding: 0 20px; border-radius: 10px; border: {{actionBorder}}; background: {{actionBg}}; color: {{actionFg}}; font: 600 15px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer">{{action}}</button>
+      </sc-if>
+    </div>
+  </sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":420},"kind":{"editor":"enum","options":["loading","empty","error","offline","done"],"default":"empty"},"lang":{"editor":"enum","options":["en","am"],"default":"en"},"dark":{"editor":"boolean","default":false},"height":{"editor":"int","min":200,"max":1400,"default":420},"heading":{"editor":null},"body":{"editor":null},"action":{"editor":null}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const dark = p.dark ?? false;
+    const am = (p.lang ?? 'en') === 'am';
+    const kind = p.kind ?? 'empty';
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', ink: '#EEF0F4', muted: '#A7AFBD', sk: '#2A2F3A', primary: '#EEF0F4', onPrimary: '#0F1115' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', ink: '#14171C', muted: '#555E6C', sk: '#E4E7EC', primary: '#14171C', onPrimary: '#FFFFFF' };
+    const T = {
+      empty: am
+        ? ['ሁሉም ተጠናቋል', 'የሚጠብቅዎት ጉዳይ የለም። አዲስ ሲመጣ እዚህ ይታያል።', '']
+        : ['All clear', 'Nothing is waiting for you. New items appear here as soon as someone raises them.', ''],
+      error: am
+        ? ['መጫን አልተቻለም', 'አገልጋዩ አልመለሰም። ያስቀመጡት ነገር አልጠፋም።', 'እንደገና ሞክር']
+        : ['Couldn’t load this', 'The server didn’t answer. Nothing you saved is lost.', 'Try again'],
+      offline: am
+        ? ['ኢንተርኔት የለም', 'ከመጨረሻው ግንኙነት የተቀመጠውን እያሳየን ነው። የሚጨምሩት በዚህ ስልክ ተቀምጦ ኢንተርኔት ሲገኝ ይላካል።', 'ዝርዝሩን አሳይ']
+        : ['You’re offline', 'Showing what was saved at the last connection. Anything you add stays on this phone and is sent when you’re back online.', 'Show saved list'],
+      done: am
+        ? ['ተልኳል', 'ውሳኔዎ ለአስነሺው ተነግሯል።', '']
+        : ['Sent', 'Your decision was sent to the person who raised it.', ''],
+    };
+    const I = {
+      empty: 'M20 6 9 17l-5-5',
+      error: 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01',
+      offline: 'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.7M16.8 11.2A10 10 0 0 1 19 12.9M12 20h.01',
+      done: 'M20 6 9 17l-5-5',
+    };
+    const bg = {
+      empty: dark ? '#173323' : '#E4F4EA', done: dark ? '#173323' : '#E4F4EA',
+      error: dark ? '#3A1C1A' : '#FDECEC', offline: dark ? '#2A2F3A' : '#EDEFF2',
+    };
+    const fg = {
+      empty: dark ? '#7BD69B' : '#146C36', done: dark ? '#7BD69B' : '#146C36',
+      error: dark ? '#FF8A80' : '#B3261E', offline: c.ink,
+    };
+    const t = T[kind] || T.empty;
+    const action = p.action ?? t[2];
+    const primary = kind === 'error';
+    return {
+      c,
+      height: (p.height ?? 420) + 'px',
+      busy: kind === 'loading' ? 'true' : 'false',
+      isLoading: kind === 'loading',
+      isMessage: kind !== 'loading',
+      loadingText: am ? 'በመጫን ላይ…' : 'Loading…',
+      rows: [{ a: '120px', b: '220px' }, { a: '90px', b: '180px' }, { a: '140px', b: '240px' }, { a: '100px', b: '160px' }],
+      heading: p.heading ?? t[0],
+      body: p.body ?? t[1],
+      action,
+      hasAction: !!action,
+      iconPath: I[kind] || I.empty,
+      iconBg: bg[kind] || bg.empty,
+      iconFg: fg[kind] || fg.empty,
+      actionBg: primary ? c.primary : 'transparent',
+      actionFg: primary ? c.onPrimary : c.ink,
+      actionBorder: primary ? '0' : '1px solid ' + c.line,
+    };
+  }
+}
+</script>
+</body>
+</html>

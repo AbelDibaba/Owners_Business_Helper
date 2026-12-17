@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Style guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1B4D89}a:hover{color:#123764}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:18px}
+.sw i{display:block;height:56px;border-radius:10px;border:1px solid rgba(20,23,28,.08)}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 64px; background: #F6F7F9; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: #14171C; display: flex; flex-direction: column; gap: 40px">
+  <div>
+    <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 700">Style guide</h1>
+    <p style="margin: 8px 0 0; font-size: 16px; line-height: 24px; color: #3D4450; max-width: 1000px">Calm and plain, like a well-kept ledger. Black and white do the work; colour only says which business it is, or that something needs attention. These values become Tailwind theme tokens and shadcn/ui CSS variables.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Neutrals and actions</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <div class="sw"><i style="background: #F6F7F9"></i><b>Ground</b><span class="num">#F6F7F9</span></div>
+        <div class="sw"><i style="background: #FFFFFF"></i><b>Surface</b><span class="num">#FFFFFF</span></div>
+        <div class="sw"><i style="background: #DDE1E7"></i><b>Line</b><span class="num">#DDE1E7</span></div>
+        <div class="sw"><i style="background: #14171C"></i><b>Ink / primary</b><span class="num">#14171C</span></div>
+        <div class="sw"><i style="background: #555E6C"></i><b>Muted text</b><span class="num">#555E6C · 6.4:1</span></div>
+        <div class="sw"><i style="background: #1B4D89"></i><b>Link / focus</b><span class="num">#1B4D89</span></div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3D4450">Primary buttons are ink on white: the highest contrast in sunlight, and never confused with a business or status colour.</p>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Business colours</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <div class="sw"><i style="background: #2457D6"></i><b>Sanpolo EV</b><span class="num">#2457D6</span><span class="num" style="color: #555E6C">tint #E8EEFD</span></div>
+        <div class="sw"><i style="background: #B4237A"></i><b>Soft drinks</b><span class="num">#B4237A</span><span class="num" style="color: #555E6C">tint #FBE8F2</span></div>
+        <div class="sw"><i style="background: #0B7A8A"></i><b>Hawassa SACCO</b><span class="num">#0B7A8A</span><span class="num" style="color: #555E6C">tint #E2F3F5</span></div>
+        <div class="sw"><i style="background: #5B6472"></i><b>General</b><span class="num">#5B6472</span><span class="num" style="color: #555E6C">tint #EDEFF2</span></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: #E8EEFD; color: #1A43A8; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2457D6"></span>Sanpolo EV</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: #FBE8F2; color: #8E1A60; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #B4237A"></span>Soft drinks</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: #E2F3F5; color: #075C68; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #0B7A8A"></span>Hawassa SACCO</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3D4450">Used only for identity: switcher, chips, the 4 px edge of a business card. The owner picks one of 8 when adding a business; a name or initial always goes with it.</p>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Status colours (meaning only)</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 20px">
+        <div style="display: flex; align-items: center; gap: 12px"><span style="min-width: 96px; text-align: center; padding: 4px 10px; border-radius: 999px; background: #FDECEC; color: #B3261E; font-weight: 600">Urgent</span><span>urgent, overdue, error · #B3261E</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="min-width: 96px; text-align: center; padding: 4px 10px; border-radius: 999px; background: #FEF1DD; color: #8F4A06; font-weight: 600">High</span><span>high, due soon, warning · #8F4A06</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="min-width: 96px; text-align: center; padding: 4px 10px; border-radius: 999px; background: #E4F4EA; color: #146C36; font-weight: 600">Done</span><span>done, approved, confirmed · #146C36</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="min-width: 96px; box-sizing: border-box; text-align: center; padding: 3px 10px; border-radius: 999px; border: 1px dashed #5B6472; color: #3D4450; font-weight: 600">Pending</span><span>pending confirmation, not yet sent</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="min-width: 96px; text-align: center; padding: 4px 10px; border-radius: 999px; background: #EDEFF2; color: #3D4450; font-weight: 600">Open</span><span>neutral states: open, info, draft</span></div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3D4450">Every status also has a word or icon, never colour alone. Red and green differ in lightness, so they can be told apart without colour.</p>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Type scale · Inter + Noto Sans Ethiopic</h2>
+      <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; align-items: baseline">
+        <span style="font-size: 12px; color: #555E6C">Figure 28/34 · 700</span><span class="num" style="font-size: 28px; line-height: 34px; font-weight: 700">ETB 320,000</span><span class="num" style="font-size: 28px; line-height: 40px; font-weight: 700">320,000 ብር</span>
+        <span style="font-size: 12px; color: #555E6C">Title 22/28 · 700</span><span style="font-size: 22px; line-height: 28px; font-weight: 700">Waiting for me</span><span style="font-size: 22px; line-height: 34px; font-weight: 700">እኔን የሚጠብቁ</span>
+        <span style="font-size: 12px; color: #555E6C">Heading 17/24 · 600</span><span style="font-size: 17px; line-height: 24px; font-weight: 600">Loan request needs approval</span><span style="font-size: 17px; line-height: 28px; font-weight: 600">የብድር ጥያቄ ውሳኔ ይፈልጋል</span>
+        <span style="font-size: 12px; color: #555E6C">Body 16/24 · 400</span><span style="font-size: 16px; line-height: 24px">Free storage at Modjo ends in 2 days.</span><span style="font-size: 16px; line-height: 26px">በሞጆ ነፃ የማከማቻ ጊዜ በ2 ቀን ያልቃል።</span>
+        <span style="font-size: 12px; color: #555E6C">Small 14/20 · 500</span><span style="font-size: 14px; line-height: 20px; font-weight: 500">Kidus · clearing agent · by phone</span><span style="font-size: 14px; line-height: 22px; font-weight: 500">ኪዱስ · የጉምሩክ አስተላላፊ · በስልክ</span>
+        <span style="font-size: 12px; color: #555E6C">Caption 12/16 · 600</span><span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #555E6C">Due and overdue</span><span style="font-size: 13px; line-height: 20px; font-weight: 600; color: #555E6C">የደረሱና ያለፉ</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3D4450">Ethiopic gets about 25% more line height and never goes below 13 px. No uppercase in Amharic. Layouts allow labels 40% longer or shorter: buttons wrap to two lines rather than cut words.</p>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Money and dates</h2>
+      <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px 16px; font-size: 15px; line-height: 22px; align-items: baseline">
+        <span style="color: #555E6C; font-size: 13px">Birr, default</span><span class="num"><b>ETB 45,000.00</b> · or in Amharic <b>45,000 ብር</b></span>
+        <span style="color: #555E6C; font-size: 13px">Import costs</span><span class="num"><b>USD 6,400.00</b> · <b>CNY 312,000</b> · shows ≈ ETB at the saved rate</span>
+        <span style="color: #555E6C; font-size: 13px">No money visibility</span><span class="num"><b>ETB ••••••</b> · same width, never a blank</span>
+        <span style="color: #555E6C; font-size: 13px">In / out</span><span class="num"><b style="color: #146C36">+ 184,500</b> in · <b>− 62,000</b> out (sign plus word, not colour alone)</span>
+        <span style="color: #555E6C; font-size: 13px">Key dates</span><span><b>ታኅሣሥ 8, 2019</b> · Dec 17, 2026</span>
+        <span style="color: #555E6C; font-size: 13px">Short dates in lists</span><span>Today · Yesterday · ታኅሣሥ 6 (Dec 15) · 2 h ago</span>
+        <span style="color: #555E6C; font-size: 13px">Who and where from</span><span>Kidus (clearing agent) · by phone · 10:02</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3D4450">All figures use tabular numerals so columns line up. Amounts are right-aligned in tables and lists.</p>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Spacing, radius, touch</h2>
+      <div style="display: flex; align-items: flex-end; gap: 12px; font-size: 12px; color: #555E6C">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 4px; height: 4px; background: #14171C"></span>4</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 8px; height: 8px; background: #14171C"></span>8</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 12px; height: 12px; background: #14171C"></span>12</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 16px; height: 16px; background: #14171C"></span>16</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 24px; height: 24px; background: #14171C"></span>24</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 32px; height: 32px; background: #14171C"></span>32</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 48px; height: 48px; background: #14171C"></span>48</div>
+      </div>
+      <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 22px; color: #3D4450">
+        <li>4 px grid. Screen edge 16 px on phone, 32 px on laptop.</li>
+        <li>Radius: 10 buttons and inputs · 12 cards · 20 sheets · full for chips.</li>
+        <li>Touch targets 48 px (above the 44 px floor); 8 px between targets.</li>
+        <li>Primary action sits in the bottom third, in thumb reach.</li>
+      </ul>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Icons · Lucide (shadcn default)</h2>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; font-size: 12px; line-height: 16px; color: #3D4450; text-align: center">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Today</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1Z"></path></svg>Inbox</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>Add</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"></path></svg>Business</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>More</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Approve</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>Reject</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path><circle cx="12" cy="13" r="3"></circle></svg>Photo</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3M20 17h2v-3.3a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14v8.7"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>Shipment</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14171C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 12 4v16"></path><path d="M12 9h5l-2 3h3l-6 8"></path></svg>Pending</div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3D4450">1.75 px stroke, 24 px in navigation, 20 px in lists, 16 px inline. An icon-only button always has a label for screen readers.</p>
+    </section>
+
+    <section style="background: #171A21; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; color: #EEF0F4">
+      <h2 style="margin: 0; font-size: 20px; line-height: 28px">Dark mode</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; font-size: 12px; line-height: 16px">
+        <div class="sw"><i style="background: #0F1115; border-color: #2A2F3A"></i>Ground<span class="num">#0F1115</span></div>
+        <div class="sw"><i style="background: #171A21; border-color: #2A2F3A"></i>Surface<span class="num">#171A21</span></div>
+        <div class="sw"><i style="background: #EEF0F4"></i>Ink<span class="num">#EEF0F4</span></div>
+        <div class="sw"><i style="background: #A7AFBD"></i>Muted<span class="num">#A7AFBD</span></div>
+        <div class="sw"><i style="background: #7EA2FF"></i>EV<span class="num">#7EA2FF</span></div>
+        <div class="sw"><i style="background: #F27BC0"></i>Drinks<span class="num">#F27BC0</span></div>
+        <div class="sw"><i style="background: #4FC3D1"></i>SACCO<span class="num">#4FC3D1</span></div>
+        <div class="sw"><i style="background: #FF8A80"></i>Urgent<span class="num">#FF8A80</span></div>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #A7AFBD">Follows the phone's setting, with a switch in Settings. Outdoors, light mode is the default: dark is for evenings.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
