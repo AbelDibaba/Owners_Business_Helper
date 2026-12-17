@@ -391,5 +391,8 @@
     "language": "Language",
     "darkMode": "Dark mode",
     "settings": "Settings on this device"
+  },
+  "confirmDialog": {
+    "goBack": "Go back"
   }
 }

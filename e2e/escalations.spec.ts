@@ -31,8 +31,14 @@ test('an urgent escalation goes to the top of the inbox and shows its history', 
 
   // Withdraw it so the sample data stays tidy.
   await first.getByRole('link').click();
-  page.once('dialog', (d) => d.accept());
+  // The app's own confirm box (never the browser's): "Go back" keeps it, the button confirms.
   await page.getByRole('button', { name: 'Withdraw' }).click();
+  const ask = page.getByRole('alertdialog', { name: 'Withdraw this escalation?' });
+  await ask.getByRole('button', { name: 'Go back' }).click();
+  await expect(ask).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Withdraw' })).toBeVisible();
+  await page.getByRole('button', { name: 'Withdraw' }).click();
+  await ask.getByRole('button', { name: 'Withdraw' }).click();
   await expect(page).toHaveURL(/\/escalations$/);
   await expect(page.getByRole('list', { name: 'Escalations list' })).not.toContainText(title);
 });

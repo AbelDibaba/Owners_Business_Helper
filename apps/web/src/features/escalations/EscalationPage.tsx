@@ -7,6 +7,7 @@ import { Card, SecondaryButton } from '../../components/ui.tsx';
 import { History } from '../../components/History.tsx';
 import { DecisionPanel } from './DecisionPanel.tsx';
 import { PriorityBadge, StatusBadge, formatMoney, shortDate } from './common.tsx';
+import { useConfirm } from '../../components/ConfirmDialog.tsx';
 
 // One escalation with its history (API GET .../escalations/{id} and the activity feed; PRD ESC-1,
 // ACT-1), with the one-tap decision buttons (ESC-2, Day 9).
@@ -21,6 +22,7 @@ export function EscalationPage() {
     queryKey: ['activity', 'escalation', escalationId],
     queryFn: () => listActivity(businessId, { recordType: 'escalation', recordId: escalationId }),
   });
+  const confirm = useConfirm();
   const withdraw = useMutation({
     mutationFn: () => withdrawEscalation(businessId, escalationId),
     onSuccess: () => {
@@ -68,7 +70,9 @@ export function EscalationPage() {
         <SecondaryButton
           className="self-start"
           disabled={withdraw.isPending}
-          onClick={() => window.confirm(t('escalations.withdrawConfirm')) && withdraw.mutate()}
+          onClick={async () => {
+            if (await confirm({ title: t('escalations.withdrawConfirm'), confirmLabel: t('escalations.withdraw'), destructive: true })) withdraw.mutate();
+          }}
         >
           {t('escalations.withdraw')}
         </SecondaryButton>

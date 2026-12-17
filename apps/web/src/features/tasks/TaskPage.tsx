@@ -10,6 +10,7 @@ import { PriorityBadge } from '../escalations/common.tsx';
 import { ownsBusiness, isOwner } from '../businesses/common.ts';
 import { DueDate, TaskStatusBadge, canEditTasks, spaceName, useAssignees } from './common.tsx';
 import { TaskFields, type TaskDraft } from './TaskFields.tsx';
+import { useConfirm } from '../../components/ConfirmDialog.tsx';
 
 // One task: status buttons for the assignee, edit for people with tasks.edit, and its history
 // (API GET/PATCH .../tasks/{id}, POST .../complete; PRD TSK-1, ACT-1). `businessId` may be "general".
@@ -48,6 +49,7 @@ export function TaskPage() {
   const complete = useMutation({
     mutationFn: (version: number) => completeTask(space, taskId, { version, note: note.trim() || null }), onSuccess: onSaved, onError,
   });
+  const confirm = useConfirm();
   const archive = useMutation({
     mutationFn: () => archiveTask(space, taskId),
     onSuccess: () => {
@@ -68,7 +70,7 @@ export function TaskPage() {
   const owner = x.businessId ? ownsBusiness(me, x.businessId) : isOwner(me);
   const unfinished = x.status === 'open' || x.status === 'in_progress';
   const busy = update.isPending || complete.isPending || archive.isPending;
-  const act = (fn: () => void) => () => { setError(''); fn(); };
+  const act = (fn: () => void | Promise<void>) => () => { setError(''); fn(); };
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
@@ -155,12 +157,16 @@ export function TaskPage() {
           )}
           {editor && unfinished && (
             <SecondaryButton disabled={busy}
-              onClick={act(() => window.confirm(t('tasks.cancelConfirm')) && update.mutate({ version: x.version, status: 'cancelled' }))}>
+              onClick={act(async () => {
+                if (await confirm({ title: t('tasks.cancelConfirm'), confirmLabel: t('tasks.cancelTask'), destructive: true })) update.mutate({ version: x.version, status: 'cancelled' });
+              })}>
               {t('tasks.cancelTask')}
             </SecondaryButton>
           )}
           {(owner || x.createdBy?.id === me.id) && (
-            <SecondaryButton disabled={busy} onClick={act(() => window.confirm(t('tasks.archiveConfirm')) && archive.mutate())}>
+            <SecondaryButton disabled={busy} onClick={act(async () => {
+              if (await confirm({ title: t('tasks.archiveConfirm'), confirmLabel: t('tasks.archive'), destructive: true })) archive.mutate();
+            })}>
               {t('tasks.archive')}
             </SecondaryButton>
           )}

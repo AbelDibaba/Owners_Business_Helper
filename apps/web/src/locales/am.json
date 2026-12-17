@@ -391,5 +391,8 @@
     "language": "ቋንቋ",
     "darkMode": "ጨለማ ገጽታ",
     "settings": "የዚህ መሣሪያ ቅንብሮች"
+  },
+  "confirmDialog": {
+    "goBack": "ተመለስ"
   }
 }

@@ -32,6 +32,7 @@ import { ownsBusiness, statusTone } from './common.ts';
 import { LookPicker } from './LookPicker.tsx';
 import { BusinessIconTile } from '../../components/BusinessMark.tsx';
 import { MembersSection } from './MembersSection.tsx';
+import { useConfirm } from '../../components/ConfirmDialog.tsx';
 
 // One business: details and status, modules, locations, setup checklist
 // (API_Documentation.md §4; PRD BUS-1, BUS-2, BUS-3, CHK-1). Members can read; only the owner edits.
@@ -380,6 +381,7 @@ function ArchiveSection({ business }: { business: Business }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const confirm = useConfirm();
   const archive = useMutation({
     mutationFn: () => archiveBusiness(business.id),
     onSuccess: () => {
@@ -395,8 +397,8 @@ function ArchiveSection({ business }: { business: Business }) {
       <SecondaryButton
         className="border-urgent/40 text-urgent hover:bg-urgent-tint"
         disabled={archive.isPending}
-        onClick={() => {
-          if (window.confirm(t('business.archiveConfirm', { name: business.name }))) archive.mutate();
+        onClick={async () => {
+          if (await confirm({ title: t('business.archiveConfirm', { name: business.name }), confirmLabel: t('business.archive'), destructive: true })) archive.mutate();
         }}
       >
         {t('business.archive')}

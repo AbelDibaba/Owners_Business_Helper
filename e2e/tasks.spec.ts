@@ -118,8 +118,8 @@ test("the owner keeps a personal task in General", async ({ page }) => {
 
   // Archive it so the sample data stays tidy.
   await item.getByRole('link').click();
-  page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: 'Archive' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click();
   await expect(page).toHaveURL(/\/tasks$/);
   await expect(page.getByRole('list', { name: 'Tasks list' })).not.toContainText(title);
 });

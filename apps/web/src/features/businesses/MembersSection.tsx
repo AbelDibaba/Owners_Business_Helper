@@ -14,6 +14,7 @@ import {
   updateMember,
 } from '../../lib/api.ts';
 import { Badge, Button, Card, CheckRow, ErrorText, Field, SecondaryButton, SelectField } from '../../components/ui.tsx';
+import { useConfirm } from '../../components/ConfirmDialog.tsx';
 
 // People in a business: invite by phone with a temporary password, role, money visibility,
 // locations, reset password, remove (API_Documentation.md §5; PRD USR-1, USR-2).
@@ -243,6 +244,7 @@ function MemberRow({
       refresh();
     },
   });
+  const confirm = useConfirm();
   const reset = useMutation({
     mutationFn: () => resetMemberPassword(businessId, m.userId),
     onSuccess: (res) => {
@@ -273,14 +275,18 @@ function MemberRow({
           <SecondaryButton onClick={() => setEditing(true)}>{t('members.edit')}</SecondaryButton>
           <SecondaryButton
             disabled={reset.isPending}
-            onClick={() => window.confirm(t('members.resetConfirm', { name: m.fullName ?? '' })) && reset.mutate()}
+            onClick={async () => {
+              if (await confirm({ title: t('members.resetConfirm', { name: m.fullName ?? '' }), confirmLabel: t('members.resetPassword'), destructive: true })) reset.mutate();
+            }}
           >
             {t('members.resetPassword')}
           </SecondaryButton>
           <SecondaryButton
             className="border-urgent/40 text-urgent hover:bg-urgent-tint"
             disabled={remove.isPending}
-            onClick={() => window.confirm(t('members.removeConfirm', { name: m.fullName ?? '' })) && remove.mutate()}
+            onClick={async () => {
+              if (await confirm({ title: t('members.removeConfirm', { name: m.fullName ?? '' }), confirmLabel: t('members.remove'), destructive: true })) remove.mutate();
+            }}
           >
             {t('members.remove')}
           </SecondaryButton>
