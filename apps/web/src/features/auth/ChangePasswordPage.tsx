@@ -36,7 +36,7 @@ export function ChangePasswordPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4">
       <h1 className="text-lg font-semibold">{t('changePassword.title')}</h1>
-      <p className="text-sm text-slate-600">{t('changePassword.intro')}</p>
+      <p className="text-sm text-muted-foreground">{t('changePassword.intro')}</p>
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field id="current" label={t('changePassword.current')} type="password" autoComplete="current-password"
           value={current} onChange={(e) => setCurrent(e.target.value)} />

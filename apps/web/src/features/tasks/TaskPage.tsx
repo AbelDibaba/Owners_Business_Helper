@@ -10,6 +10,7 @@ import { PriorityBadge } from '../escalations/common.tsx';
 import { ownsBusiness, isOwner } from '../businesses/common.ts';
 import { DueDate, TaskStatusBadge, canEditTasks, spaceName, useAssignees } from './common.tsx';
 import { TaskFields, type TaskDraft } from './TaskFields.tsx';
+import { useConfirm } from '../../components/ConfirmDialog.tsx';
 
 // One task: status buttons for the assignee, edit for people with tasks.edit, and its history
 // (API GET/PATCH .../tasks/{id}, POST .../complete; PRD TSK-1, ACT-1). `businessId` may be "general".
@@ -48,6 +49,7 @@ export function TaskPage() {
   const complete = useMutation({
     mutationFn: (version: number) => completeTask(space, taskId, { version, note: note.trim() || null }), onSuccess: onSaved, onError,
   });
+  const confirm = useConfirm();
   const archive = useMutation({
     mutationFn: () => archiveTask(space, taskId),
     onSuccess: () => {
@@ -57,10 +59,10 @@ export function TaskPage() {
     onError,
   });
 
-  if (task.isPending) return <p className="text-slate-600">{t('loading')}</p>;
+  if (task.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
   if (task.isError) {
     const missing = task.error instanceof ApiError && task.error.status === 404;
-    return <p className="text-red-700">{missing ? t('tasks.notFound') : t('loadFailed')}</p>;
+    return <p className="text-urgent">{missing ? t('tasks.notFound') : t('loadFailed')}</p>;
   }
   const x = task.data;
   const assigned = x.assignee?.id === me.id;
@@ -68,23 +70,23 @@ export function TaskPage() {
   const owner = x.businessId ? ownsBusiness(me, x.businessId) : isOwner(me);
   const unfinished = x.status === 'open' || x.status === 'in_progress';
   const busy = update.isPending || complete.isPending || archive.isPending;
-  const act = (fn: () => void) => () => { setError(''); fn(); };
+  const act = (fn: () => void | Promise<void>) => () => { setError(''); fn(); };
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <div>
-        <Link to="/tasks" className="text-sm text-emerald-800">← {t('tasks.title')}</Link>
+        <Link to="/tasks" className="text-sm text-link">← {t('tasks.title')}</Link>
         <div className="flex flex-wrap items-center gap-2">
           <TaskStatusBadge status={x.status} />
           <PriorityBadge priority={x.priority} />
           {x.sourceEscalation && x.businessId && (
-            <Link to={`/businesses/${x.businessId}/escalations/${x.sourceEscalation.id}`} className="text-sm text-emerald-800 underline">
+            <Link to={`/businesses/${x.businessId}/escalations/${x.sourceEscalation.id}`} className="text-sm text-link underline">
               {t('tasks.fromEscalation', { code: x.sourceEscalation.code ?? '' })}
             </Link>
           )}
         </div>
-        <h1 className="text-xl font-semibold">{x.title}</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-[22px] leading-7 font-bold">{x.title}</h1>
+        <p className="text-sm text-muted-foreground">
           {spaceName(me, x.businessId, t)} · {x.assignee?.name ?? t('tasks.unassigned')}
           {x.dueDate && <> · <DueDate task={x} /></>}
         </p>
@@ -113,8 +115,8 @@ export function TaskPage() {
         </Card>
       ) : (
         <Card>
-          {x.description ? <p className="whitespace-pre-wrap">{x.description}</p> : <p className="text-slate-500">{t('escalations.noDescription')}</p>}
-          {x.completedAt && <p className="mt-2 text-sm text-emerald-800">{t('tasks.completedOn', { date: new Date(x.completedAt).toLocaleString() })}</p>}
+          {x.description ? <p className="whitespace-pre-wrap">{x.description}</p> : <p className="text-muted-foreground">{t('escalations.noDescription')}</p>}
+          {x.completedAt && <p className="mt-2 text-sm text-link">{t('tasks.completedOn', { date: new Date(x.completedAt).toLocaleString() })}</p>}
         </Card>
       )}
 
@@ -122,9 +124,9 @@ export function TaskPage() {
         <Card>
           <div className="flex flex-col gap-3">
             <label htmlFor="task-note" className="block">
-              <span className="mb-1 block text-sm font-medium text-slate-700">{t('tasks.doneNote')}</span>
+              <span className="mb-1 block text-sm font-medium text-foreground">{t('tasks.doneNote')}</span>
               <textarea id="task-note" rows={2} maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-emerald-600 focus:outline-none" />
+                className="w-full rounded-lg border border-input px-3 py-3 text-base focus:border-ring focus:outline-none" />
             </label>
             <div className="grid grid-cols-2 gap-2">
               {x.status === 'open' && (
@@ -155,12 +157,16 @@ export function TaskPage() {
           )}
           {editor && unfinished && (
             <SecondaryButton disabled={busy}
-              onClick={act(() => window.confirm(t('tasks.cancelConfirm')) && update.mutate({ version: x.version, status: 'cancelled' }))}>
+              onClick={act(async () => {
+                if (await confirm({ title: t('tasks.cancelConfirm'), confirmLabel: t('tasks.cancelTask'), destructive: true })) update.mutate({ version: x.version, status: 'cancelled' });
+              })}>
               {t('tasks.cancelTask')}
             </SecondaryButton>
           )}
           {(owner || x.createdBy?.id === me.id) && (
-            <SecondaryButton disabled={busy} onClick={act(() => window.confirm(t('tasks.archiveConfirm')) && archive.mutate())}>
+            <SecondaryButton disabled={busy} onClick={act(async () => {
+              if (await confirm({ title: t('tasks.archiveConfirm'), confirmLabel: t('tasks.archive'), destructive: true })) archive.mutate();
+            })}>
               {t('tasks.archive')}
             </SecondaryButton>
           )}

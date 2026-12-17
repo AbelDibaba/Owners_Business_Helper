@@ -34,6 +34,7 @@ test('the owner invites a SACCO officer, who signs in with the temporary passwor
   await expect(people).toContainText(name);
   await expect(people.getByRole('listitem').filter({ hasText: name })).toContainText('Temporary password');
 
+  await page.getByRole('link', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page, phone, password);
   await expect(page).toHaveURL(/\/change-password$/);
@@ -46,11 +47,14 @@ test('the owner invites a SACCO officer, who signs in with the temporary passwor
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('Hawassa SACCO');
   await expect(cards).toContainText('Role: Staff');
+  await page.getByRole('link', { name: 'More' }).click();
+  await expect(page.getByRole('link', { name: 'Tasks' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Roles' })).toHaveCount(0); // owner only
 });
 
 test('the owner changes what a role may do', async ({ page }) => {
   await signIn(page, OWNER.phone, OWNER.password);
+  await page.getByRole('link', { name: 'More' }).click();
   await page.getByRole('link', { name: 'Roles' }).click();
   const staff = page.getByRole('list', { name: 'Permissions of Staff' });
   const toggle = staff.getByRole('button', { name: 'Calendar: View' });

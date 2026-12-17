@@ -16,8 +16,8 @@ export function History({ items, hideSummaryFor = [] }: { items: Activity[] | un
           <li key={a.id} className="text-sm">
             <span className="font-medium">{a.actor?.name ?? t('escalations.someone')}</span>{' '}
             {t(`activity.${a.action}`, { defaultValue: a.action })}
-            <span className="text-slate-500"> · {when(a.createdAt)}</span>
-            {a.summary && !hideSummaryFor.includes(a.action) && <span className="block whitespace-pre-wrap text-slate-700">{a.summary}</span>}
+            <span className="text-muted-foreground"> · {when(a.createdAt)}</span>
+            {a.summary && !hideSummaryFor.includes(a.action) && <span className="block whitespace-pre-wrap text-foreground">{a.summary}</span>}
           </li>
         ))}
       </ol>

@@ -7,6 +7,7 @@ import { Card, SecondaryButton } from '../../components/ui.tsx';
 import { History } from '../../components/History.tsx';
 import { DecisionPanel } from './DecisionPanel.tsx';
 import { PriorityBadge, StatusBadge, formatMoney, shortDate } from './common.tsx';
+import { useConfirm } from '../../components/ConfirmDialog.tsx';
 
 // One escalation with its history (API GET .../escalations/{id} and the activity feed; PRD ESC-1,
 // ACT-1), with the one-tap decision buttons (ESC-2, Day 9).
@@ -21,6 +22,7 @@ export function EscalationPage() {
     queryKey: ['activity', 'escalation', escalationId],
     queryFn: () => listActivity(businessId, { recordType: 'escalation', recordId: escalationId }),
   });
+  const confirm = useConfirm();
   const withdraw = useMutation({
     mutationFn: () => withdrawEscalation(businessId, escalationId),
     onSuccess: () => {
@@ -29,10 +31,10 @@ export function EscalationPage() {
     },
   });
 
-  if (escalation.isPending) return <p className="text-slate-600">{t('loading')}</p>;
+  if (escalation.isPending) return <p className="text-muted-foreground">{t('loading')}</p>;
   if (escalation.isError) {
     const missing = escalation.error instanceof ApiError && escalation.error.status === 404;
-    return <p className="text-red-700">{missing ? t('escalations.notFound') : t('loadFailed')}</p>;
+    return <p className="text-urgent">{missing ? t('escalations.notFound') : t('loadFailed')}</p>;
   }
   const e = escalation.data;
   const business = me.memberships.find((m) => m.businessId === businessId);
@@ -41,22 +43,22 @@ export function EscalationPage() {
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <div>
-        <Link to="/escalations" className="text-sm text-emerald-800">← {t('escalations.title')}</Link>
+        <Link to="/escalations" className="text-sm text-link">← {t('escalations.title')}</Link>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-slate-500">{e.code}</span>
+          <span className="text-sm font-medium text-muted-foreground">{e.code}</span>
           <StatusBadge status={e.status} />
           <PriorityBadge priority={e.priority} />
         </div>
-        <h1 className="text-xl font-semibold">{e.title}</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-[22px] leading-7 font-bold">{e.title}</h1>
+        <p className="text-sm text-muted-foreground">
           {[business?.businessName, e.type && t(`escalations.types.${e.type}`), e.raisedBy?.name, shortDate(e.createdAt)].filter(Boolean).join(' · ')}
         </p>
       </div>
       <Card>
         {e.amount && <p className="text-2xl font-semibold">{formatMoney(e.amount)}</p>}
-        {e.description ? <p className="whitespace-pre-wrap">{e.description}</p> : <p className="text-slate-500">{t('escalations.noDescription')}</p>}
+        {e.description ? <p className="whitespace-pre-wrap">{e.description}</p> : <p className="text-muted-foreground">{t('escalations.noDescription')}</p>}
         {e.decidedBy && (
-          <p className="mt-3 rounded-lg bg-slate-50 p-2 text-sm">
+          <p className="mt-3 rounded-lg bg-background p-2 text-sm">
             {t(`escalations.decidedBy.${e.status}`, { name: e.decidedBy.name ?? '', date: e.decidedAt ? shortDate(e.decidedAt) : '' })}
             {e.decisionNote && <span className="mt-1 block whitespace-pre-wrap">“{e.decisionNote}”</span>}
           </p>
@@ -68,7 +70,9 @@ export function EscalationPage() {
         <SecondaryButton
           className="self-start"
           disabled={withdraw.isPending}
-          onClick={() => window.confirm(t('escalations.withdrawConfirm')) && withdraw.mutate()}
+          onClick={async () => {
+            if (await confirm({ title: t('escalations.withdrawConfirm'), confirmLabel: t('escalations.withdraw'), destructive: true })) withdraw.mutate();
+          }}
         >
           {t('escalations.withdraw')}
         </SecondaryButton>

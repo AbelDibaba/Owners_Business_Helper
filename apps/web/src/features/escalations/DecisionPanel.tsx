@@ -2,9 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { DecisionRequest, DecisionResponse, Escalation, MeResponse } from '@obh/shared';
+import { DEFAULT_HOLD_TO_CONFIRM_ABOVE, type DecisionRequest, type DecisionResponse, type Escalation, type MeResponse } from '@obh/shared';
 import { ApiError, decideEscalation } from '../../lib/api.ts';
 import { Button, Card, ErrorText, SecondaryButton } from '../../components/ui.tsx';
+import { Button as UiButton } from '../../components/ui/button.tsx';
+import { HoldButton } from '../../components/ui/hold-button.tsx';
+import { Textarea } from '../../components/ui/input.tsx';
+import { useBusinessLooks } from '../../lib/businesses.ts';
+import { formatMoney } from './common.tsx';
 import { TaskFields, emptyDraft, type TaskDraft } from '../tasks/TaskFields.tsx';
 import { useAssignees } from '../tasks/common.tsx';
 
@@ -14,7 +19,8 @@ export const canDecide = (me: MeResponse, businessId: string) =>
 
 // One-tap decisions on the phone (agreed on Day 9): approve and reject act on the first tap with an
 // optional note; comment needs the note; "make a task" opens a short form. Decisions are final.
-// API POST .../escalations/{id}/decision; PRD ESC-2.
+// Above the business's hold amount (settings.holdToConfirmAbove, ETB), Approve must be held
+// (decided Dec 17, 2026). API POST .../escalations/{id}/decision; PRD ESC-2.
 export function DecisionPanel({ escalation: e, me }: { escalation: Escalation; me: MeResponse }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -25,6 +31,8 @@ export function DecisionPanel({ escalation: e, me }: { escalation: Escalation; m
   const [error, setError] = useState('');
   const [made, setMade] = useState<DecisionResponse['task']>(null);
   const assignees = useAssignees(me, taskDraft ? e.businessId : '');
+  const holdAbove = useBusinessLooks().get(e.businessId)?.settings.holdToConfirmAbove ?? DEFAULT_HOLD_TO_CONFIRM_ABOVE;
+  const mustHold = !!e.amount && e.amount.currency === 'ETB' && Number(e.amount.amount) > holdAbove;
 
   const decide = useMutation({
     mutationFn: (body: Omit<DecisionRequest, 'version'>) =>
@@ -57,8 +65,8 @@ export function DecisionPanel({ escalation: e, me }: { escalation: Escalation; m
   if (made) {
     return (
       <Card>
-        <p className="text-emerald-800">{t('decision.taskMade', { title: made.title })}</p>
-        <Link to={`/businesses/${e.businessId}/tasks/${made.id}`} className="mt-1 inline-block text-sm font-medium text-emerald-800 underline">
+        <p className="text-link">{t('decision.taskMade', { title: made.title })}</p>
+        <Link to={`/businesses/${e.businessId}/tasks/${made.id}`} className="mt-1 inline-block text-sm font-medium text-link underline">
           {t('decision.openTask')}
         </Link>
       </Card>
@@ -71,13 +79,15 @@ export function DecisionPanel({ escalation: e, me }: { escalation: Escalation; m
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{decider && open ? t('decision.title') : t('decision.commentTitle')}</h2>
         <label htmlFor="decision-note" className="block">
-          <span className="mb-1 block text-sm font-medium text-slate-700">
+          <span className="mb-1 block text-sm font-medium text-foreground">
             {decider && open ? t('decision.note') : t('decision.comment')}
           </span>
-          <textarea id="decision-note" rows={2} maxLength={4000} value={note} onChange={(ev) => setNote(ev.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-emerald-600 focus:outline-none" />
+          <Textarea id="decision-note" rows={2} maxLength={4000} value={note} onChange={(ev) => setNote(ev.target.value)} className="min-h-20" />
         </label>
 
+        {decider && open && mustHold && (
+          <p className="text-sm text-muted-foreground">{t('decision.holdHint', { amount: formatMoney({ amount: String(holdAbove), currency: 'ETB' }) })}</p>
+        )}
         {taskDraft ? (
           <form className="flex flex-col gap-3" onSubmit={(ev) => {
             ev.preventDefault();
@@ -103,11 +113,21 @@ export function DecisionPanel({ escalation: e, me }: { escalation: Escalation; m
             <div className="grid grid-cols-2 gap-2">
               {decider && open && (
                 <>
-                  <Button type="button" disabled={busy} onClick={() => go({ decision: 'approve' })}>{t('decision.approve')}</Button>
-                  <button type="button" disabled={busy} onClick={() => go({ decision: 'reject' })}
-                    className="w-full rounded-lg bg-red-700 px-4 py-3 font-medium text-white hover:bg-red-800 disabled:opacity-60">
+                  {mustHold ? (
+                    <HoldButton
+                      disabled={busy}
+                      onConfirm={() => go({ decision: 'approve' })}
+                      holdingText={t('decision.keepHolding')}
+                      hint={t('decision.holdHint', { amount: formatMoney({ amount: String(holdAbove), currency: 'ETB' }) })}
+                    >
+                      {t('decision.holdToApprove')}
+                    </HoldButton>
+                  ) : (
+                    <Button type="button" disabled={busy} onClick={() => go({ decision: 'approve' })}>{t('decision.approve')}</Button>
+                  )}
+                  <UiButton type="button" size="lg" variant="outline" disabled={busy} onClick={() => go({ decision: 'reject' })} className="w-full">
                     {t('decision.reject')}
-                  </button>
+                  </UiButton>
                   <SecondaryButton className="py-3" disabled={busy} onClick={() => { setError(''); setTaskDraft({ ...emptyDraft(e.title), priority: e.priority }); }}>
                     {t('decision.makeTask')}
                   </SecondaryButton>

@@ -32,8 +32,8 @@ export function InboxPage() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">{t('escalations.title')}</h1>
-        <Link to="/escalations/new" className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800">
+        <h1 className="text-[22px] leading-7 font-bold">{t('nav.inbox')}</h1>
+        <Link to="/escalations/new" className="inline-flex h-11 items-center rounded-[10px] bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90">
           {t('escalations.raise')}
         </Link>
       </div>
@@ -44,30 +44,30 @@ export function InboxPage() {
             type="button"
             aria-pressed={status === s}
             onClick={() => setStatus(s)}
-            className={`rounded-full border px-3 py-1 text-sm ${status === s ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white text-slate-600'}`}
+            className={`rounded-full border px-3 py-1 text-sm ${status === s ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card text-muted-foreground'}`}
           >
             {s ? t(`escalations.statuses.${s}`) : t('escalations.all')}
           </button>
         ))}
       </div>
-      {loading && <p className="text-slate-600">{t('loading')}</p>}
-      {results.some((r) => r.isError) && <p className="text-red-700">{t('loadFailed')}</p>}
+      {loading && <p className="text-muted-foreground">{t('loading')}</p>}
+      {results.some((r) => r.isError) && <p className="text-urgent">{t('loadFailed')}</p>}
       {!loading && items.length === 0 && <Card>{t('escalations.none')}</Card>}
       <ul className="flex flex-col gap-2" aria-label={t('escalations.list')}>
         {items.map(({ e, businessName }) => (
           <li key={e.id}>
             <Link
               to={`/businesses/${e.businessId}/escalations/${e.id}`}
-              className="block rounded-xl border border-slate-200 bg-white p-3 shadow-sm hover:border-emerald-600"
+              className="block rounded-xl border border-border bg-card p-3 shadow-sm hover:border-primary"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-slate-500">{e.code}</span>
+                <span className="text-xs font-medium text-muted-foreground">{e.code}</span>
                 <PriorityBadge priority={e.priority} />
                 {status === '' && <StatusBadge status={e.status} />}
-                <span className="ml-auto text-xs text-slate-500">{shortDate(e.createdAt)}</span>
+                <span className="ml-auto text-xs text-muted-foreground">{shortDate(e.createdAt)}</span>
               </div>
               <p className="font-medium">{e.title}</p>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted-foreground">
                 {[businessName, e.raisedBy?.name, e.amount && formatMoney(e.amount)].filter(Boolean).join(' · ')}
               </p>
             </Link>

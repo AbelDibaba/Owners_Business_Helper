@@ -43,6 +43,10 @@ Last updated: Dec 16, 2026 (end of Day 10 and Week 2)
 - **Staging:** Render (Frankfurt, free) web service `obh-api-staging` (build `npx --yes pnpm@12.14.0 install --frozen-lockfile`, start `node apps/api/src/index.ts`, auto-deploy off) and Postgres `obh-staging` (free: deleted after 30 days unless upgraded). `scripts/setup-staging-db.sh` migrates, creates the app users with random passwords, writes `.env.staging`; `create-owner:staging` makes the owner. CI job `deploy-staging` (push to `main`): dbmate on `STAGING_DATABASE_URL`, then the Render deploy hook; skipped until those secrets exist.
 - **CORS:** `@fastify/cors`, only `WEB_ORIGIN`; exposes `set-auth-token`. The API uses `PORT` when `API_PORT` is unset.
 - **Web app:** React 18, React Router 7 (v8 needs React 19), TanStack Query, Tailwind 4, i18next (en/am). Session token in localStorage, sent as a bearer token.
+- **UI (Dec 17, `design/ui-redesign.md`):** shadcn/ui pieces in `apps/web/src/components/ui/` (Radix, vaul, lucide; colours only via tokens in `index.css`). Phone: bottom bar Today · Inbox · Add · Businesses · More; laptop: sidebar. Add sheet = Task, Escalation. Dark mode is a manual switch saved on the device (`obh.theme`), light default.
+- **Business look:** `business.color` (8-colour palette, default slate) and `icon` (default building), picked by the creator; never shows status. Hold-to-approve for ETB amounts above `settings.holdToConfirmAbove` (default 500,000). Offline: saved data read-only (not built yet).
+- **Confirmations:** never `window.confirm/alert/prompt`; use `useConfirm()` (`components/ConfirmDialog.tsx`, Radix AlertDialog): title, action-named button, "Go back".
+- **In the app, refresh `/me` with awaited `invalidateQueries`;** `removeQueries` only on sign-in and change-password.
 - **TypeScript:** runs directly on Node ≥ 22.18; `.ts` import extensions; `erasableSyntaxOnly` (no enums or parameter properties).
 - **Tests:** API files run one at a time. Test phones: DB +25191799…, auth +2519178/9…, business +2519176/7…, members +2519173/4/5…, escalations +2519167/8/9…, tasks +2519160…6…, dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by the global setup.
 - **CI:** db:check, dev users, typecheck, tests, web build, Playwright (Pixel 7) with the dev seed.
@@ -54,7 +58,7 @@ Last updated: Dec 16, 2026 (end of Day 10 and Week 2)
 
 ## Open items
 
-- **Day 10 PR** is waiting for the user to merge.
+- **PR #17** (design spec) and the **shadcn/ui PR** (`feat/shadcn-ui`) wait for the user to merge. Not yet built: Command-list switcher (cmdk), TanStack Table and sonner (approved when needed), offline read-only state; bundle is 180 kB gzipped.
 - **Render setup** (user): account, database, web service, GitHub secrets, Cloudflare `VITE_API_URL`; then sign in on staging and try the Week 2 "Done when". Unconfirmed: whether Render's DB user has CREATEROLE (the setup script checks and stops if not).
 - **Smoke tests on staging** after deploy (Architecture §10 step 2).
 - **Escalation attachments** (ESC-1) wait for documents and R2 in Week 3. Approval rules (ESC-3) are P2.

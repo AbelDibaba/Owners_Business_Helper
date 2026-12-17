@@ -11,9 +11,9 @@ async function signInAsOwner(page: Page) {
 }
 
 async function raise(page: Page, title: string) {
-  await page.getByRole('link', { name: 'Escalations' }).click();
+  await page.getByRole('link', { name: /^Inbox/ }).click();
   await page.getByRole('link', { name: 'Raise' }).click();
-  await page.getByLabel('Business').selectOption({ label: 'Sanpolo EV' });
+  await page.getByRole('main').getByLabel('Business').selectOption({ label: 'Sanpolo EV' });
   await page.getByLabel('Short title').fill(title);
   await page.getByRole('button', { name: 'Send to the owner' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
@@ -36,6 +36,30 @@ test('the owner approves an escalation with one tap', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
   // A decided escalation still takes comments (the browser tests' setup archives E2E items).
   await expect(page.getByRole('button', { name: 'Comment' })).toBeVisible();
+});
+
+test('a large amount needs a press-and-hold to approve; the Add sheet opens the forms', async ({ page }) => {
+  await signInAsOwner(page);
+  const title = `E2E Loan for Tigist ${Date.now()}`;
+  // Raise it from the Add sheet (bottom bar "+").
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('navigation', { name: 'Add' }).getByRole('link', { name: 'Escalation' }).click();
+  await page.getByRole('main').getByLabel('Business').selectOption({ label: 'Sanpolo EV' });
+  await page.getByLabel('Short title').fill(title);
+  await page.getByLabel('Amount in ETB (optional)').fill('900,000');
+  await page.getByRole('button', { name: 'Send to the owner' }).click();
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+
+  // Above 500,000 ETB (the default): a quick tap does nothing, holding approves.
+  const hold = page.getByRole('button', { name: 'Hold to approve' });
+  await hold.click();
+  await expect(page.getByRole('list', { name: 'History' })).not.toContainText('approved it');
+  await hold.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(1300);
+  await page.mouse.up();
+  await expect(page.getByText(/^Approved by Owner \(dev\)/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'History' })).toContainText('approved it');
 });
 
 test('an escalation becomes a task, which is then done', async ({ page }) => {
@@ -75,6 +99,7 @@ test('an escalation becomes a task, which is then done', async ({ page }) => {
 test("the owner keeps a personal task in General", async ({ page }) => {
   await signInAsOwner(page);
   const title = `E2E Renew trade licence ${Date.now()}`;
+  await page.getByRole('link', { name: 'More' }).click();
   await page.getByRole('link', { name: 'Tasks', exact: true }).click();
   await page.getByRole('link', { name: 'New task' }).click();
   await page.getByRole('main').getByLabel('Business').selectOption({ label: 'General' });
@@ -93,8 +118,8 @@ test("the owner keeps a personal task in General", async ({ page }) => {
 
   // Archive it so the sample data stays tidy.
   await item.getByRole('link').click();
-  page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: 'Archive' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Archive' }).click();
   await expect(page).toHaveURL(/\/tasks$/);
   await expect(page.getByRole('list', { name: 'Tasks list' })).not.toContainText(title);
 });
@@ -103,6 +128,7 @@ test("the owner keeps a personal task in General", async ({ page }) => {
 test('an overdue task of mine shows on Today, under Mine and under Overdue', async ({ page }) => {
   await signInAsOwner(page);
   const title = `E2E Pay the clearing agent ${Date.now()}`;
+  await page.getByRole('link', { name: 'More' }).click();
   await page.getByRole('link', { name: 'Tasks', exact: true }).click();
   await page.getByRole('link', { name: 'New task' }).click();
   await page.getByRole('main').getByLabel('Business').selectOption({ label: 'Sanpolo EV' });

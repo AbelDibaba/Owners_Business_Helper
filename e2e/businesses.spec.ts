@@ -39,8 +39,8 @@ test('the owner sets up a new business from a template', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Saved.');
 
   // Archive it again so the sample data keeps its three businesses.
-  page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: 'Archive business' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Archive business' }).click();
   await expect(page).toHaveURL(/\/businesses$/);
   await expect(page.getByRole('list', { name: 'Businesses' })).not.toContainText(name);
 });

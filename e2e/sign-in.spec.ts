@@ -25,9 +25,21 @@ test('the owner signs in, sees his businesses, switches business and language, a
   await expect(businessCards(page)).toHaveCount(1);
   await expect(businessCards(page)).toContainText('Sanpolo EV');
 
+  // Language and sign out live under More (design/ui-redesign.md §1).
+  await page.getByRole('link', { name: 'More' }).click();
   await page.getByRole('button', { name: 'አማርኛ' }).click();
+  await page.getByRole('link', { name: 'ዛሬ' }).click();
   await expect(page.getByRole('heading', { name: 'ዛሬ' })).toBeVisible();
+  await page.getByRole('link', { name: 'ተጨማሪ' }).click();
   await page.getByRole('button', { name: 'English' }).click();
+
+  // Dark mode is a switch saved on this device.
+  await page.getByRole('switch', { name: 'Dark mode' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByRole('switch', { name: 'Dark mode' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
@@ -54,4 +66,7 @@ test('a manager with a temporary password must choose a new one, then sees only 
   await expect(businessCards(page)).toHaveCount(1);
   await expect(businessCards(page)).toContainText('Sanpolo EV');
   await expect(businessCards(page)).toContainText('Cannot see money');
+  // Staff land on their own tasks: no "Waiting for me" (they do not decide).
+  await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Waiting for me/ })).toHaveCount(0);
 });

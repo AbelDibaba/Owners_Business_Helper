@@ -62,10 +62,10 @@ export function RaiseEscalationPage() {
   return (
     <form onSubmit={submit} className="mx-auto flex max-w-xl flex-col gap-4">
       <div>
-        <Link to="/escalations" className="text-sm text-emerald-800">← {t('escalations.title')}</Link>
-        <h1 className="text-xl font-semibold">{t('escalations.raiseTitle')}</h1>
+        <Link to="/escalations" className="text-sm text-link">← {t('escalations.title')}</Link>
+        <h1 className="text-[22px] leading-7 font-bold">{t('escalations.raiseTitle')}</h1>
       </div>
-      {modulesLoading && <p className="text-slate-600">{t('loading')}</p>}
+      {modulesLoading && <p className="text-muted-foreground">{t('loading')}</p>}
       {!modulesLoading && allowed.length === 0 && <ErrorText>{t('escalations.noBusinessWithModule')}</ErrorText>}
       {allowed.length > 1 && (
         <SelectField
@@ -77,11 +77,11 @@ export function RaiseEscalationPage() {
         />
       )}
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-slate-700">{t('escalations.type')}</legend>
+        <legend className="mb-1 text-sm font-medium text-foreground">{t('escalations.type')}</legend>
         <div className="grid grid-cols-2 gap-2">
           {ESCALATION_TYPES.map((x) => (
-            <label key={x} className={`flex cursor-pointer items-center gap-2 rounded-xl border bg-white p-3 ${type === x ? 'border-emerald-600 ring-1 ring-emerald-600' : 'border-slate-200'}`}>
-              <input type="radio" name="type" className="h-5 w-5 accent-emerald-700" checked={type === x} onChange={() => setType(x)} />
+            <label key={x} className={`flex cursor-pointer items-center gap-2 rounded-xl border bg-card p-3 ${type === x ? 'border-primary ring-1 ring-ring' : 'border-border'}`}>
+              <input type="radio" name="type" className="h-5 w-5 accent-primary" checked={type === x} onChange={() => setType(x)} />
               {t(`escalations.types.${x}`)}
             </label>
           ))}
@@ -89,11 +89,11 @@ export function RaiseEscalationPage() {
       </fieldset>
       <Field id="esc-title" label={t('escalations.titleLabel')} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
       <label htmlFor="esc-description" className="block">
-        <span className="mb-1 block text-sm font-medium text-slate-700">{t('escalations.description')}</span>
+        <span className="mb-1 block text-sm font-medium text-foreground">{t('escalations.description')}</span>
         <textarea
           id="esc-description"
           rows={4}
-          className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-emerald-600 focus:outline-none"
+          className="w-full rounded-lg border border-input px-3 py-3 text-base focus:border-ring focus:outline-none"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={4000}

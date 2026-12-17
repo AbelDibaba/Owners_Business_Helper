@@ -23,11 +23,11 @@ export function TaskFields({
         onChange={(e) => set({ title: e.target.value })} />
       {withDescription && (
         <label htmlFor={`${idPrefix}-description`} className="block">
-          <span className="mb-1 block text-sm font-medium text-slate-700">{t('tasks.description')}</span>
+          <span className="mb-1 block text-sm font-medium text-foreground">{t('tasks.description')}</span>
           <textarea
             id={`${idPrefix}-description`}
             rows={3}
-            className="w-full rounded-lg border border-slate-300 px-3 py-3 text-base focus:border-emerald-600 focus:outline-none"
+            className="w-full rounded-lg border border-input px-3 py-3 text-base focus:border-ring focus:outline-none"
             value={draft.description}
             onChange={(e) => set({ description: e.target.value })}
             maxLength={4000}

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import type { Escalation } from '@obh/shared';
+import { useQueries } from '@tanstack/react-query';
+import type { Escalation, MeResponse } from '@obh/shared';
+import { listEscalations } from '../../lib/api.ts';
 import { Badge } from '../../components/ui.tsx';
 
 /** "250000.00" → "250,000 ETB" (amounts are strings from the API, never floats in storage). */
@@ -23,3 +25,25 @@ export function StatusBadge({ status }: { status: Escalation['status'] }) {
 
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/**
+ * Open escalations waiting for this user's decision, across the businesses where they may decide
+ * (or only the one chosen in the switcher): urgent first, then newest. Feeds the Inbox badge and
+ * Today's "Waiting for me".
+ */
+export function useWaitingForMe(me: MeResponse, selected: string | null) {
+  const businesses = me.memberships.filter(
+    (m) => (!selected || m.businessId === selected) && (m.permissions.includes('*') || m.permissions.includes('escalations.approve')),
+  );
+  const results = useQueries({
+    queries: businesses.map((b) => ({
+      queryKey: ['escalations', b.businessId, 'open'],
+      queryFn: () => listEscalations(b.businessId, { status: 'open', limit: 100 }),
+    })),
+  });
+  const rank = { urgent: 0, high: 1, normal: 2 } as const;
+  const items = results
+    .flatMap((r, i) => (r.data?.data ?? []).map((e) => ({ e, businessName: businesses[i]!.businessName })))
+    .sort((a, b) => rank[a.e.priority] - rank[b.e.priority] || b.e.createdAt.localeCompare(a.e.createdAt));
+  return { items, loading: results.some((r) => r.isPending), error: results.some((r) => r.isError) };
+}

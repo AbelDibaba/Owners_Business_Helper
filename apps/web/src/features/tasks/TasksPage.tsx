@@ -3,6 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router';
 import type { MeResponse, TaskListQuery } from '@obh/shared';
 import { useSelectedBusiness } from '../../lib/selected-business.ts';
 import { Card } from '../../components/ui.tsx';
+import { Segmented } from '../../components/ui/segmented.tsx';
 import { PriorityBadge } from '../escalations/common.tsx';
 import { isOwner } from '../businesses/common.ts';
 import { DueDate, TaskStatusBadge, canCreateTasks, spaceName, taskSpaces, useTaskList } from './common.tsx';
@@ -34,34 +35,23 @@ export function TasksPage() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">{t('tasks.title')}</h1>
+        <h1 className="text-[22px] leading-7 font-bold">{t('tasks.title')}</h1>
         {canCreate && (
-          <Link to="/tasks/new" className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800">
+          <Link to="/tasks/new" className="inline-flex h-11 items-center rounded-[10px] bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90">
             {t('tasks.new')}
           </Link>
         )}
       </div>
-      <div className="flex flex-wrap gap-1" role="group" aria-label={t('tasks.filter')}>
-        {(Object.keys(VIEWS) as View[]).map((v) => {
-          const count = v === 'overdue' ? overdue.items.length : 0;
-          return (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setParams({ view: v }, { replace: true })}
-              className={`rounded-full px-3 py-1 text-sm ${
-                view === v ? 'bg-emerald-700 text-white' : count ? 'bg-red-50 text-red-700 ring-1 ring-red-300' : 'bg-white text-slate-700 ring-1 ring-slate-300'
-              }`}
-            >
-              {t(`tasks.filters.${v}`)}
-              {count > 0 && <span className="ml-1 font-semibold">{count}</span>}
-            </button>
-          );
-        })}
-      </div>
-      {list.loading && <p className="text-slate-600">{t('loading')}</p>}
-      {!list.loading && list.items.length === 0 && <p className="text-slate-600">{t(`tasks.empty.${view}`)}</p>}
+      <Segmented
+        label={t('tasks.filter')}
+        value={view}
+        onChange={(v) => setParams({ view: v }, { replace: true })}
+        options={(Object.keys(VIEWS) as View[]).map((v) => ({
+          value: v, label: t(`tasks.filters.${v}`), count: v === 'overdue' ? overdue.items.length : 0, urgent: true,
+        }))}
+      />
+      {list.loading && <p className="text-muted-foreground">{t('loading')}</p>}
+      {!list.loading && list.items.length === 0 && <p className="text-muted-foreground">{t(`tasks.empty.${view}`)}</p>}
       <ul className="flex flex-col gap-2" aria-label={t('tasks.list')}>
         {list.items.map(({ task, space }) => (
           <li key={task.id}>
@@ -70,10 +60,10 @@ export function TasksPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <TaskStatusBadge status={task.status} />
                   <PriorityBadge priority={task.priority} />
-                  <span className="text-xs text-slate-500">{spaceName(me, task.businessId, t)}</span>
+                  <span className="text-xs text-muted-foreground">{spaceName(me, task.businessId, t)}</span>
                 </div>
                 <p className="mt-1 font-medium">{task.title}</p>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-muted-foreground">
                   {task.assignee?.name ?? t('tasks.unassigned')}
                   {task.dueDate && <> · <DueDate task={task} /></>}
                 </p>
