@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.tbtn{transition:transform .12s ease}.tbtn:active{transform:scale(.97)}
+@media (prefers-reduced-motion: reduce){.tbtn{transition:none}.tbtn:active{transform:none}}
+</style>
+</helmet>
+<div lang="{{lang}}" style="width: 360px; min-height: 1560px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}; line-height: {{lh}}">
+  <dc-import name="AppBar" title="{{t.title}}" subtitle="{{t.date}}" lang="{{lang}}" dark="{{dark}}" business="all" hint-size="360px,112px"></dc-import>
+
+  <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="margin: 4px 16px 0; padding: 10px 12px; border-radius: 10px; background: {{c.chip}}; display: flex; gap: 10px; align-items: flex-start; font-size: 13px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" style="flex: 0 0 18px; margin-top: 2px"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.7M12 20h.01"></path></svg>
+      <span><b>{{t.offTitle}}</b> {{t.offBody}}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showState}}" hint-placeholder-val="{{ false }}">
+    <dc-import name="StateBlock" kind="{{state}}" lang="{{lang}}" dark="{{dark}}" height="{{ 1372 }}" hint-size="360px,1372px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{showContent}}" hint-placeholder-val="{{ true }}">
+    <main style="flex: 1; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 24px">
+
+      <section aria-labelledby="wfm">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px">
+          <h2 id="wfm" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">{{t.waiting}} <span style="color: {{c.muted}}; font-weight: 500">· {{waitingCount}}</span></h2>
+          <a href="#" style="font-size: 14px; font-weight: 600; color: {{c.link}}; text-decoration: none; padding: 10px 0">{{t.seeAll}}</a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{escs}}" as="e" hint-placeholder-count="3">
+            <article style="background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px; overflow: hidden">
+              <div style="padding: 12px 14px 10px; border-left: 4px solid {{e.biz}}">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; font-weight: 600">
+                  <span style="color: {{e.biz}}">{{e.bizName}}</span>
+                  <span style="color: {{c.muted}}; font-weight: 500">{{e.code}}</span>
+                  <span style="flex: 1"></span>
+                  <sc-if value="{{e.hasPri}}" hint-placeholder-val="{{ true }}"><span style="padding: 2px 8px; border-radius: 999px; background: {{e.priBg}}; color: {{e.priFg}}">{{e.pri}}</span></sc-if>
+                </div>
+                <p style="margin: 6px 0 2px; font-size: 16px; line-height: 22px; font-weight: 600">{{e.title}}</p>
+                <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{c.muted}}">{{e.meta}}</p>
+              </div>
+              <sc-if value="{{e.open}}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; gap: 8px; padding: 0 14px 12px 18px">
+                  <button type="button" class="tbtn" onClick="{{e.approve}}" style="flex: 1; height: 44px; border-radius: 10px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 15px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer">{{t.approve}}</button>
+                  <button type="button" class="tbtn" onClick="{{e.reject}}" style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 15px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer">{{t.reject}}</button>
+                  <button type="button" aria-label="{{t.more}}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; cursor: pointer; font-size: 18px">⋯</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{e.decided}}" hint-placeholder-val="{{ false }}">
+                <div role="status" style="display: flex; align-items: center; gap: 8px; margin: 0 14px 12px 18px; padding: 10px 12px; border-radius: 10px; background: {{e.doneBg}}; color: {{e.doneFg}}; font-size: 14px; font-weight: 600">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"></path></svg>{{e.doneText}}
+                </div>
+              </sc-if>
+            </article>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="due">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px">
+          <h2 id="due" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">{{t.due}}</h2>
+          <a href="#" style="font-size: 14px; font-weight: 600; color: {{c.link}}; text-decoration: none; padding: 10px 0">{{t.myTasks}}</a>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0; background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px">
+          <sc-for list="{{tasks}}" as="k" hint-placeholder-count="4">
+            <li style="min-height: 56px; padding: 8px 14px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-top: {{k.border}}">
+              <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid {{c.line2}}; flex: 0 0 22px"></span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{k.title}}</span>
+                <span style="display: flex; gap: 6px; align-items: center; font-size: 12px; line-height: 16px; color: {{c.muted}}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{k.biz}}"></span>{{k.bizName}}</span>
+              </span>
+              <span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{k.dueBg}}; color: {{k.dueFg}}; white-space: nowrap">{{k.due}}</span>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+
+      <section aria-labelledby="money" style="background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px; padding: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <h2 id="money" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">{{t.money}}</h2>
+          <button type="button" aria-pressed="{{hidden}}" aria-label="{{t.hideMoney}}" onClick="{{toggleHide}}" style="width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: transparent; color: {{c.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="{{eyePath}}"></path></svg>
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px">
+          <div><div style="font-size: 12px; font-weight: 600; color: {{c.muted}}">{{t.in}}</div><div style="font-size: 26px; line-height: 34px; font-weight: 700; font-variant-numeric: tabular-nums; color: {{c.good}}">{{moneyIn}}</div></div>
+          <div><div style="font-size: 12px; font-weight: 600; color: {{c.muted}}">{{t.out}}</div><div style="font-size: 26px; line-height: 34px; font-weight: 700; font-variant-numeric: tabular-nums">{{moneyOut}}</div></div>
+        </div>
+        <div style="font-size: 12px; color: {{c.muted}}; margin-top: 2px">ETB · {{t.allBiz}}</div>
+        <div style="display: flex; gap: 6px; margin-top: 12px">
+          <sc-for list="{{channels}}" as="ch" hint-placeholder-count="4">
+            <div style="flex: 1; min-width: 0; padding: 8px; border-radius: 10px; background: {{c.chip}}"><div style="font-size: 12px; color: {{c.muted}}; white-space: nowrap">{{ch.name}}</div><div style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{{ch.v}}</div></div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="biz">
+        <h2 id="biz" style="margin: 0 0 10px; font-size: 17px; line-height: 24px; font-weight: 600">{{t.businesses}}</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{bizCards}}" as="b" hint-placeholder-count="3">
+            <a href="#" style="display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}; text-decoration: none; color: {{c.ink}}">
+              <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{b.tint}}; color: {{b.color}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: 0 0 40px">{{b.mono}}</span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-size: 15px; font-weight: 600">{{b.name}}</span>
+                <span style="display: block; font-size: 13px; line-height: 18px; color: {{c.muted}}">{{b.fact}}</span>
+              </span>
+              <sc-if value="{{b.hasFlag}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{b.flagBg}}; color: {{b.flagFg}}">{{b.flag}}</span></sc-if>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+    </main>
+  </sc-if>
+
+  <div style="position: sticky; bottom: 0; margin-top: auto">
+    <dc-import name="PhoneNav" active="today" lang="{{lang}}" dark="{{dark}}" inbox-count="{{waitingCount}}" hint-size="360px,76px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":1560},"state":{"editor":"enum","options":["ready","loading","empty","error","offline"],"default":"ready"},"lang":{"editor":"enum","options":["en","am"],"default":"en"},"dark":{"editor":"boolean","default":false},"canSeeMoney":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { decided: {}, hidden: false }; }
+  renderVals() {
+    const p = this.props;
+    const state = p.state ?? 'ready';
+    const lang = p.lang ?? 'en';
+    const am = lang === 'am';
+    const dark = p.dark ?? false;
+    const canSee = p.canSeeMoney ?? true;
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#232834', link: '#8DB4F0', primary: '#EEF0F4', onPrimary: '#0F1115', good: '#7BD69B' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', link: '#1B4D89', primary: '#14171C', onPrimary: '#FFFFFF', good: '#146C36' };
+    const B = dark
+      ? { ev: ['#7EA2FF', '#1B2440'], drinks: ['#F27BC0', '#3A1A2D'], sacco: ['#4FC3D1', '#123238'], general: ['#A7AFBD', '#232834'] }
+      : { ev: ['#2457D6', '#E8EEFD'], drinks: ['#B4237A', '#FBE8F2'], sacco: ['#0B7A8A', '#E2F3F5'], general: ['#5B6472', '#EDEFF2'] };
+    const S = dark
+      ? { urgent: ['#3A1C1A', '#FF8A80'], high: ['#3A2A12', '#FFB869'], done: ['#173323', '#7BD69B'], open: ['#232834', '#C9CFDA'] }
+      : { urgent: ['#FDECEC', '#B3261E'], high: ['#FEF1DD', '#8F4A06'], done: ['#E4F4EA', '#146C36'], open: ['#EDEFF2', '#3D4450'] };
+    const t = am ? {
+      title: 'ዛሬ', date: 'ሐሙስ · ታኅሣሥ 8, 2019 · Dec 17, 2026', waiting: 'እኔን የሚጠብቁ', seeAll: 'ሁሉንም እይ', approve: 'አጽድቅ', reject: 'ውድቅ', more: 'ተጨማሪ ድርጊቶች',
+      due: 'የደረሱ እና ያለፉ', myTasks: 'የእኔ ተግባራት', money: 'የዛሬ ገንዘብ', hideMoney: 'ገንዘብ ደብቅ', in: 'ገቢ', out: 'ወጪ', allBiz: 'ሁሉም ንግዶች', businesses: 'ንግዶች',
+      offTitle: 'ኢንተርኔት የለም።', offBody: 'በዚህ ስልክ ተቀምጧል፣ ኢንተርኔት ሲገኝ ይላካል። መጨረሻ የታደሰው 08:42።',
+      urgent: 'አስቸኳይ', high: 'ከፍተኛ', approved: 'ጸድቋል · ለመሠረት ተነግሯል', rejected: 'ውድቅ ተደርጓል · ለዳዊት ተነግሯል', overdue: 'ያለፈ', today: 'ዛሬ',
+      cash: 'ጥሬ ገንዘብ', bank: 'ባንክ', tele: 'ቴሌብር',
+    } : {
+      title: 'Today', date: 'Thu · ታኅሣሥ 8, 2019 · Dec 17, 2026', waiting: 'Waiting for me', seeAll: 'See all', approve: 'Approve', reject: 'Reject', more: 'More actions',
+      due: 'Due and overdue', myTasks: 'My tasks', money: 'Money today', hideMoney: 'Hide amounts', in: 'Money in', out: 'Money out', allBiz: 'all businesses', businesses: 'Businesses',
+      offTitle: 'You’re offline.', offBody: 'Saved on this phone, sent when you’re back online. Last updated 08:42.',
+      urgent: 'Urgent', high: 'High', approved: 'Approved · Meseret was told', rejected: 'Rejected · Dawit was told', overdue: 'Overdue', today: 'Today',
+      cash: 'Cash', bank: 'Bank', tele: 'telebirr',
+    };
+    const escData = [
+      { id: 'ES-031', biz: 'sacco', bizName: am ? 'ሀዋሳ ሳኮ' : 'Hawassa SACCO', pri: 'urgent',
+        title: am ? 'የ900,000 ብር ብድር ማጽደቅ' : 'Approve loan of 900,000 ETB', meta: am ? 'መሠረት · ከ2 ሰዓት በፊት · 3 ሰነዶች' : 'Meseret · 2 h ago · 3 documents', who: 'approved' },
+      { id: 'ES-029', biz: 'ev', bizName: am ? 'ሳንፖሎ ኢቪ' : 'Sanpolo EV', pri: 'high',
+        title: am ? 'ጄነሬተር ተበላሽቷል፤ ለጥገና 38,000 ብር' : 'Generator broke: 38,000 ETB repair', meta: am ? 'ዳዊት · ዛሬ 07:15 · ፎቶ' : 'Dawit · today 07:15 · photo', who: 'rejected' },
+      { id: 'ES-027', biz: 'drinks', bizName: am ? 'ለስላሳ መጠጦች' : 'Soft drinks', pri: '',
+        title: am ? 'ሰላም ሱቅ 186,400 ብር ዕዳ አለበት' : 'Selam Shop owes 186,400 ETB', meta: am ? 'ዮናስ · ትናንት · ከ45 ቀን በላይ' : 'Yonas · yesterday · over 45 days', who: 'approved' },
+    ];
+    const decided = this.state.decided;
+    const escs = escData.map((e) => {
+      const d = decided[e.id];
+      return {
+        code: e.id, biz: B[e.biz][0], bizName: e.bizName, title: e.title, meta: e.meta,
+        hasPri: !!e.pri, pri: e.pri ? t[e.pri] : '', priBg: e.pri ? S[e.pri][0] : 'transparent', priFg: e.pri ? S[e.pri][1] : c.ink,
+        open: !d, decided: !!d,
+        doneText: d === 'approved' ? t.approved : t.rejected,
+        doneBg: d === 'approved' ? S.done[0] : S.open[0], doneFg: d === 'approved' ? S.done[1] : S.open[1],
+        approve: () => this.setState({ decided: Object.assign({}, decided, { [e.id]: 'approved' }) }),
+        reject: () => this.setState({ decided: Object.assign({}, decided, { [e.id]: 'rejected' }) }),
+      };
+    });
+    const taskData = am ? [
+      ['የሞጆ ነጻ ማከማቻ ከማለቁ በፊት ቀረጥ ክፈል', 'ev', 'overdue', 'ታኅሣሥ 6'],
+      ['የሰላም ሱቅን ዕዳ ደውለህ ጠይቅ', 'drinks', 'overdue', 'ታኅሣሥ 7'],
+      ['የቦርድ ስብሰባ ቃለ ጉባኤ አዘጋጅ', 'sacco', 'today', 'ዛሬ'],
+      ['ለግንባታ ፈቃድ ማመልከቻ አስገባ', 'general', 'today', 'ዛሬ'],
+    ] : [
+      ['Pay customs duty before Modjo free storage ends', 'ev', 'overdue', 'Dec 15'],
+      ['Call Selam Shop about the overdue balance', 'drinks', 'overdue', 'Dec 16'],
+      ['Prepare board meeting minutes', 'sacco', 'today', 'Today'],
+      ['Submit the building permit application', 'general', 'today', 'Today'],
+    ];
+    const bizNames = am ? { ev: 'ሳንፖሎ ኢቪ', drinks: 'ለስላሳ መጠጦች', sacco: 'ሀዋሳ ሳኮ', general: 'አጠቃላይ' } : { ev: 'Sanpolo EV', drinks: 'Soft drinks', sacco: 'Hawassa SACCO', general: 'General' };
+    const tasks = taskData.map((k, i) => ({
+      title: k[0], biz: B[k[1]][0], bizName: bizNames[k[1]],
+      due: k[2] === 'overdue' ? t.overdue + ' · ' + k[3] : k[3],
+      dueBg: k[2] === 'overdue' ? S.urgent[0] : S.open[0], dueFg: k[2] === 'overdue' ? S.urgent[1] : S.open[1],
+      border: i === 0 ? '0' : '1px solid ' + c.line,
+    }));
+    const hide = !canSee || this.state.hidden;
+    const m = (v) => (hide ? '••••' : v);
+    const bizCards = [
+      { mono: 'EV', name: bizNames.ev, color: B.ev[0], tint: B.ev[1], fact: am ? 'SH-012 ጉምሩክ ላይ · 40 ባጃጆች' : 'SH-012 at customs · 40 bajajs', hasFlag: true, flag: am ? 'ማከማቻ ታኅሣሥ 10' : 'Storage ends Dec 19', flagBg: S.high[0], flagFg: S.high[1] },
+      { mono: 'SD', name: bizNames.drinks, color: B.drinks[0], tint: B.drinks[1], fact: am ? '3 ጉዞዎች ወጥተዋል · 46 ሳጥን ባዶ ጠርሙስ ጎድሏል' : '3 trips out · 46 empty crates short', hasFlag: false, flag: '', flagBg: '', flagFg: '' },
+      { mono: 'SA', name: bizNames.sacco, color: B.sacco[0], tint: B.sacco[1], fact: am ? 'የቦርድ ስብሰባ ታኅሣሥ 13 · 2 ብድሮች ይጠብቃሉ' : 'Board meeting Dec 22 · 2 loans waiting', hasFlag: false, flag: '', flagBg: '', flagFg: '' },
+    ];
+    const showState = state === 'loading' || state === 'empty' || state === 'error';
+    return {
+      c, t, lang, dark, state,
+      lh: am ? '1.6' : '1.5',
+      offline: state === 'offline',
+      showState, showContent: !showState,
+      escs, waitingCount: escs.filter((e) => e.open).length,
+      tasks,
+      hidden: hide ? 'true' : 'false',
+      toggleHide: () => this.setState({ hidden: !this.state.hidden }),
+      eyePath: hide ? 'M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20' : 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+      moneyIn: m('600,700'), moneyOut: m('142,300'),
+      channels: [{ name: t.cash, v: m('212,400') }, { name: t.bank, v: m('251,000') }, { name: t.tele, v: m('87,300') }, { name: 'CBE Birr', v: m('50,000') }],
+      bizCards,
+    };
+  }
+}
+</script>
+</body>
+</html>

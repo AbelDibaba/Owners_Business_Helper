@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.tk-check{transition:transform .14s ease, background .14s ease}.tk-check:active{transform:scale(.85)}
+@media (prefers-reduced-motion: reduce){.tk-check{transition:none}.tk-check:active{transform:none}}
+</style>
+</helmet>
+<div style="width: 360px; min-height: 1100px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+  <dc-import name="AppBar" title="Tasks" subtitle="{{subtitle}}" dark="{{dark}}" business="all" hint-size="360px,112px"></dc-import>
+  <div style="padding: 8px 16px 4px">
+    <div role="tablist" aria-label="Task views" style="position: relative; display: flex; padding: 4px; border-radius: 999px; background: {{c.track}}">
+      <span aria-hidden="true" style="position: absolute; top: 4px; left: 4px; width: calc((100% - 8px) / 4); height: 40px; border-radius: 999px; background: {{c.surface}}; box-shadow: 0 1px 2px rgba(0,0,0,.14); transform: translateX({{pillX}}); transition: {{pillTr}}"></span>
+      <sc-for list="{{views}}" as="v" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{v.sel}}" onClick="{{v.pick}}" style="position: relative; flex: 1; height: 40px; border: 0; background: transparent; color: {{c.ink}}; font: 600 14px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px">{{v.label}}<sc-if value="{{v.hasN}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; border-radius: 9px; background: #B3261E; color: #FFFFFF; font-size: 11px; line-height: 18px">{{v.n}}</span></sc-if></button>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="margin: 8px 16px 0; padding: 10px 12px; border-radius: 10px; background: {{c.chip}}; font-size: 13px; line-height: 18px"><b>Offline.</b> Ticks are saved on this phone and sent when you’re back online.</div>
+  </sc-if>
+
+  <sc-if value="{{showState}}" hint-placeholder-val="{{ false }}">
+    <dc-import name="StateBlock" kind="{{stateKind}}" dark="{{dark}}" heading="{{emptyHeading}}" body="{{emptyBody}}" action="{{emptyAction}}" height="{{ 840 }}" hint-size="360px,840px"></dc-import>
+  </sc-if>
+
+  <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+    <main style="flex: 1; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 18px">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <section>
+          <h2 style="margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: {{g.color}}">{{g.title}} · {{g.count}}</h2>
+          <ul style="list-style: none; margin: 0; padding: 0; background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px">
+            <sc-for list="{{g.items}}" as="k" hint-placeholder-count="2">
+              <li style="display: flex; align-items: center; gap: 4px; padding: 4px 12px 4px 4px; min-height: 64px; box-sizing: border-box; border-top: {{k.border}}; opacity: {{k.opacity}}">
+                <button type="button" class="tk-check" role="checkbox" aria-checked="{{k.checked}}" aria-label="Mark done: {{k.title}}" onClick="{{k.toggle}}" style="flex: 0 0 44px; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+                  <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 2px solid {{k.ring}}; background: {{k.fill}}; color: {{c.onPrimary}}; display: flex; align-items: center; justify-content: center"><sc-if value="{{k.done}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                </button>
+                <a href="#" style="flex: 1; min-width: 0; text-decoration: none; color: {{c.ink}}">
+                  <span style="display: block; font-size: 15px; line-height: 20px; text-decoration: {{k.strike}}">{{k.title}}</span>
+                  <span style="display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; line-height: 16px; color: {{c.muted}}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{k.biz}}"></span>{{k.bizName}} · {{k.who}}</span>
+                </a>
+                <span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{k.dueBg}}; color: {{k.dueFg}}; white-space: nowrap">{{k.due}}</span>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-for>
+    </main>
+  </sc-if>
+  <div style="position: sticky; bottom: 0; margin-top: auto">
+    <dc-import name="PhoneNav" active="more" dark="{{dark}}" hint-size="360px,76px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":1100},"state":{"editor":"enum","options":["ready","loading","empty","error","offline"],"default":"ready"},"dark":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 0, done: {}, rm: false }; }
+  componentDidMount() {
+    if (typeof window !== 'undefined' && window.matchMedia) this.setState({ rm: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+  }
+  renderVals() {
+    const p = this.props;
+    const state = p.state ?? 'ready';
+    const dark = p.dark ?? false;
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#232834', track: '#232834', primary: '#EEF0F4', onPrimary: '#0F1115', urgent: '#FF8A80', urgentBg: '#3A1C1A', openBg: '#232834', openFg: '#C9CFDA', good: '#7BD69B' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', track: '#E6EAF0', primary: '#14171C', onPrimary: '#FFFFFF', urgent: '#B3261E', urgentBg: '#FDECEC', openBg: '#EDEFF2', openFg: '#3D4450', good: '#146C36' };
+    const B = dark ? { ev: '#7EA2FF', drinks: '#F27BC0', sacco: '#4FC3D1', general: '#A7AFBD' } : { ev: '#2457D6', drinks: '#B4237A', sacco: '#0B7A8A', general: '#5B6472' };
+    const names = { ev: 'Sanpolo EV', drinks: 'Soft drinks', sacco: 'Hawassa SACCO', general: 'General' };
+    const data = [
+      { id: 1, g: 'over', t: 'Pay customs duty before Modjo free storage ends', b: 'ev', who: 'Me', due: 'Dec 15', mine: true },
+      { id: 2, g: 'over', t: 'Call Selam Shop about the overdue balance', b: 'drinks', who: 'Yonas', due: 'Dec 16', mine: false },
+      { id: 3, g: 'today', t: 'Prepare board meeting minutes', b: 'sacco', who: 'Me', due: 'Today', mine: true },
+      { id: 4, g: 'today', t: 'Submit the building permit application', b: 'general', who: 'Me', due: 'Today', mine: true },
+      { id: 5, g: 'week', t: 'Collect 46 empty crates from Bole route', b: 'drinks', who: 'Getachew', due: 'Sat · Dec 19', mine: false },
+      { id: 6, g: 'week', t: 'Check guarantors for loan ES-031', b: 'sacco', who: 'Meseret', due: 'Mon · Dec 21', mine: false },
+      { id: 7, g: 'week', t: 'Book the generator repair', b: 'ev', who: 'Dawit', due: 'Fri · Dec 18', mine: false },
+    ];
+    const { view, done } = this.state;
+    const show = (k) => view === 0 ? k.mine : view === 1 ? k.g === 'over' : view === 2 ? true : !!done[k.id];
+    const visible = data.filter((k) => (view === 3 ? true : !done[k.id] || true) && show(k));
+    const G = [['over', 'Overdue', c.urgent], ['today', 'Today · ታኅሣሥ 8', c.muted], ['week', 'This week', c.muted]];
+    const groups = G.map(([key, title, color]) => {
+      const items = visible.filter((k) => k.g === key).map((k, i) => {
+        const d = !!done[k.id];
+        const over = k.g === 'over';
+        return {
+          title: k.t, biz: B[k.b], bizName: names[k.b], who: k.who, due: over ? 'Overdue · ' + k.due : k.due,
+          dueBg: d ? 'transparent' : over ? c.urgentBg : c.openBg, dueFg: d ? c.muted : over ? c.urgent : c.openFg,
+          done: d, checked: d ? 'true' : 'false', strike: d ? 'line-through' : 'none', opacity: d ? 0.6 : 1,
+          ring: d ? c.good : c.line2, fill: d ? c.good : 'transparent',
+          border: i ? '1px solid ' + c.line : '0',
+          toggle: () => this.setState({ done: Object.assign({}, done, { [k.id]: !d }) }),
+        };
+      });
+      return { title, color, items, count: String(items.length), has: items.length > 0 };
+    }).filter((g) => g.has);
+    const overdueN = data.filter((k) => k.g === 'over' && !done[k.id]).length;
+    const showState = state === 'loading' || state === 'error' || state === 'empty' || groups.length === 0;
+    const empty = state === 'empty' || (groups.length === 0 && state !== 'loading' && state !== 'error');
+    return {
+      c, dark,
+      subtitle: overdueN + ' overdue · ' + data.filter((k) => k.mine && !done[k.id]).length + ' mine open',
+      views: ['Mine', 'Overdue', 'Open', 'Done'].map((label, i) => ({ label, sel: view === i ? 'true' : 'false', pick: () => this.setState({ view: i }), hasN: i === 1 && overdueN > 0, n: String(overdueN) })),
+      pillX: view * 100 + '%',
+      pillTr: this.state.rm ? 'none' : 'transform .22s cubic-bezier(.3,.7,.2,1)',
+      offline: state === 'offline',
+      showState, showList: !showState,
+      stateKind: empty ? 'empty' : state,
+      emptyHeading: empty ? 'No tasks here' : undefined,
+      emptyBody: empty ? 'Nothing is due. Add a task with the + button, or turn an escalation into one from the Inbox.' : undefined,
+      emptyAction: empty ? 'New task' : undefined,
+      groups,
+    };
+  }
+}
+</script>
+</body>
+</html>

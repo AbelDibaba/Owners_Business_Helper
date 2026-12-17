@@ -1,0 +1,271 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-17T09:00:00Z"
+  },
+  "title": "Owner Business Helper: UI redesign",
+  "launch": {
+    "view": "canvas",
+    "page": "overview"
+  },
+  "pages": [
+    {
+      "id": "overview",
+      "name": "Sitemap, style and components"
+    },
+    {
+      "id": "phone",
+      "name": "Phone screens (360 px)"
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop screens"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1072,
+      "title": "Sitemap and navigation",
+      "page": "overview"
+    },
+    "StyleGuide.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1720,
+      "title": "Style guide",
+      "page": "overview"
+    },
+    "Motion.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1400,
+      "title": "Micro-interactions (try them)",
+      "page": "overview",
+      "is_interactive": true
+    },
+    "Components.dc.html": {
+      "x": 0,
+      "y": 1960,
+      "w": 1440,
+      "h": 1560,
+      "title": "Components (shadcn/ui map)",
+      "page": "overview"
+    },
+    "Assumptions.dc.html": {
+      "x": 1520,
+      "y": 1960,
+      "w": 1440,
+      "h": 1240,
+      "title": "Assumptions and decisions",
+      "page": "overview"
+    },
+    "PhoneNav.dc.html": {
+      "x": 3040,
+      "y": 1960,
+      "w": 360,
+      "h": 76,
+      "title": "Component: bottom navigation",
+      "page": "overview"
+    },
+    "AppBar.dc.html": {
+      "x": 3480,
+      "y": 1960,
+      "w": 360,
+      "h": 112,
+      "title": "Component: app bar + switcher",
+      "page": "overview"
+    },
+    "StateBlock.dc.html": {
+      "x": 3040,
+      "y": 2160,
+      "w": 360,
+      "h": 420,
+      "title": "Component: loading / empty / error",
+      "page": "overview"
+    },
+    "Sidebar.dc.html": {
+      "x": 3480,
+      "y": 2160,
+      "w": 248,
+      "h": 900,
+      "title": "Component: laptop sidebar",
+      "page": "overview"
+    },
+    "Today.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 1560,
+      "title": "Today (owner home)",
+      "page": "phone",
+      "is_interactive": true
+    },
+    "TodayAm.dc.html": {
+      "x": 440,
+      "y": 0,
+      "w": 360,
+      "h": 1560,
+      "title": "Today in Amharic · dark · offline · money hidden",
+      "page": "phone"
+    },
+    "Inbox.dc.html": {
+      "x": 880,
+      "y": 0,
+      "w": 360,
+      "h": 1240,
+      "title": "Inbox (escalations)",
+      "page": "phone",
+      "is_interactive": true
+    },
+    "Add.dc.html": {
+      "x": 1320,
+      "y": 0,
+      "w": 360,
+      "h": 800,
+      "title": "Add sheet, quick log, money",
+      "page": "phone",
+      "is_interactive": true
+    },
+    "Shipment.dc.html": {
+      "x": 1760,
+      "y": 0,
+      "w": 360,
+      "h": 1700,
+      "title": "EV batch SH-012",
+      "page": "phone",
+      "is_interactive": true
+    },
+    "Conflict.dc.html": {
+      "x": 2200,
+      "y": 0,
+      "w": 1160,
+      "h": 1160,
+      "title": "Simultaneous entry states",
+      "page": "phone"
+    },
+    "Units.dc.html": {
+      "x": 3440,
+      "y": 0,
+      "w": 760,
+      "h": 1160,
+      "title": "Units (bajajs)",
+      "page": "phone",
+      "is_interactive": true
+    },
+    "Tasks.dc.html": {
+      "x": 4280,
+      "y": 0,
+      "w": 360,
+      "h": 1100,
+      "title": "Tasks",
+      "page": "phone",
+      "is_interactive": true
+    },
+    "TodayDesktop.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1120,
+      "title": "Today (laptop)",
+      "page": "laptop",
+      "expand": "fill"
+    },
+    "InboxDesktop.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Inbox (laptop)",
+      "page": "laptop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ShipmentsBoard.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "EV batches board (laptop)",
+      "page": "laptop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "UnitsDesktop.dc.html": {
+      "x": 0,
+      "y": 1240,
+      "w": 1440,
+      "h": 900,
+      "title": "Units (laptop)",
+      "page": "laptop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "TasksDesktop.dc.html": {
+      "x": 1520,
+      "y": 1240,
+      "w": 1440,
+      "h": 900,
+      "title": "Tasks (laptop)",
+      "page": "laptop",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "StyleGuide.dc.html",
+    "Motion.dc.html",
+    "Components.dc.html",
+    "Assumptions.dc.html",
+    "PhoneNav.dc.html",
+    "AppBar.dc.html",
+    "StateBlock.dc.html",
+    "Sidebar.dc.html",
+    "Today.dc.html",
+    "TodayAm.dc.html",
+    "Inbox.dc.html",
+    "Add.dc.html",
+    "Shipment.dc.html",
+    "Conflict.dc.html",
+    "Units.dc.html",
+    "Tasks.dc.html",
+    "TodayDesktop.dc.html",
+    "InboxDesktop.dc.html",
+    "ShipmentsBoard.dc.html",
+    "UnitsDesktop.dc.html",
+    "TasksDesktop.dc.html"
+  ],
+  "notes": {
+    "t_overview": {
+      "x": 0,
+      "y": -300,
+      "text": "Sitemap, style guide, motion and components",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "overview"
+    },
+    "t_phone": {
+      "x": 0,
+      "y": -300,
+      "text": "Phone screens · 360 px · use each board's Tweaks to switch state",
+      "kind": "title1",
+      "maxW": 4640,
+      "page": "phone"
+    },
+    "t_laptop": {
+      "x": 0,
+      "y": -300,
+      "text": "Laptop screens · sidebar + switcher",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "laptop"
+    }
+  },
+  "designSystems": []
+}

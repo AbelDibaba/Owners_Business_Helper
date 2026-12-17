@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simultaneous entry states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1160px; box-sizing: border-box; padding: 40px; background: #F6F7F9; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: #14171C">
+  <h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">When two people touch the same record</h1>
+  <p style="margin: 8px 0 28px; font-size: 16px; line-height: 24px; color: #3D4450; max-width: 980px">Hana (import, in the office) and Dawit (warehouse, often offline) both work on SH-012. Nothing is ever silently overwritten: we show who is there, merge what can be merged, ask only when the same field differs, and mark anything not yet confirmed.</p>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div><h2 style="margin: 0; font-size: 18px; line-height: 24px">1 · Live label</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #3D4450">Shown when someone else has the record open. The section they are editing is outlined in their colour. Nothing is locked: you can still read and add notes.</p></div>
+      <div style="width: 360px; align-self: center; border-radius: 16px; border: 1px solid #DDE1E7; background: #F6F7F9; padding: 14px 16px; box-sizing: border-box">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="font-size: 13px; font-weight: 700; color: #2457D6">SH-012</span><span style="flex: 1"></span>
+          <span role="status" style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 4px; border-radius: 14px; background: #F3E8FF; color: #6B21A8; font-size: 12px; font-weight: 600"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; background: #7E22CE; color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center">H</span>Hana is here</span>
+        </div>
+        <div style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #FFFFFF; border: 2px solid #7E22CE; position: relative">
+          <span style="position: absolute; top: -11px; right: 10px; padding: 0 6px; border-radius: 4px; background: #7E22CE; color: #FFFFFF; font-size: 11px; line-height: 20px; font-weight: 600">Hana · editing</span>
+          <div style="font-size: 15px; font-weight: 700">Customs</div>
+          <div style="font-size: 13px; color: #555E6C">Duty notice expected tomorrow…</div>
+        </div>
+        <button type="button" style="margin-top: 12px; width: 100%; height: 48px; border-radius: 10px; border: 1px solid #C5CAD3; background: #FFFFFF; color: #14171C; font: 600 15px Inter, sans-serif">Next stage (Hana is changing it)</button>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div><h2 style="margin: 0; font-size: 18px; line-height: 24px">2 · Conflict sheet: same stage twice</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #3D4450">Dawit records “Released”, but Hana recorded it a minute earlier (API: STAGE_ALREADY_RECORDED). He sees her entry side by side with his and confirms, corrects or cancels. Nothing is overwritten; a correction is a new entry.</p></div>
+      <div role="dialog" aria-label="This stage is already recorded" style="width: 360px; align-self: center; border-radius: 20px 20px 16px 16px; border: 1px solid #DDE1E7; background: #FFFFFF; padding: 10px 16px 16px; box-sizing: border-box; box-shadow: 0 -6px 24px rgba(20,23,28,.12)">
+        <span aria-hidden="true" style="display: block; margin: 0 auto 10px; width: 36px; height: 4px; border-radius: 2px; background: #C5CAD3"></span>
+        <h3 style="margin: 0; font-size: 18px; line-height: 24px">Hana already recorded “Released”</h3>
+        <p style="margin: 2px 0 12px; font-size: 13px; color: #555E6C">SH-012 · compare and choose</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 10px 12px; border-radius: 10px; border: 1px solid #C5CAD3"><div style="font-size: 12px; font-weight: 600; color: #555E6C">Hana · 10:02</div><div style="font-size: 15px; font-weight: 700">Released</div><div style="font-size: 12px; line-height: 16px; color: #555E6C">Date Dec 17<br>Gate pass 7781</div></div>
+          <div style="padding: 10px 12px; border-radius: 10px; border: 2px solid #14171C"><div style="font-size: 12px; font-weight: 600; color: #555E6C">You · 10:03</div><div style="font-size: 15px; font-weight: 700">Released</div><div style="font-size: 12px; line-height: 16px; color: #555E6C">Date Dec 17<br>Gate pass <b style="color: #8F4A06">7787</b></div></div>
+        </div>
+        <button type="button" style="margin-top: 12px; width: 100%; height: 48px; border-radius: 10px; border: 0; background: #14171C; color: #FFFFFF; font: 600 15px Inter, sans-serif">Hana’s is right · cancel mine</button>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+          <button type="button" style="height: 44px; border-radius: 10px; border: 1px solid #C5CAD3; background: #FFFFFF; color: #14171C; font: 600 14px Inter, sans-serif">Correct it to mine</button>
+          <button type="button" style="height: 44px; border-radius: 10px; border: 1px solid #C5CAD3; background: #FFFFFF; color: #14171C; font: 600 14px Inter, sans-serif">Ask Hana</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div><h2 style="margin: 0; font-size: 18px; line-height: 24px">3 · Version conflict</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #3D4450">The record moved on while your form was open, for example it was archived or the amount was corrected. The server refuses the stale save (409 VERSION_CONFLICT) and sends the current record; the app shows both versions. Your typing is never thrown away.</p></div>
+      <div style="width: 360px; align-self: center; border-radius: 16px; border: 1px solid #DDE1E7; background: #F6F7F9; padding: 14px 16px; box-sizing: border-box">
+        <div role="alert" style="padding: 12px; border-radius: 10px; background: #FEF1DD; color: #8F4A06; font-size: 14px; line-height: 20px"><b>This entry changed since you opened it.</b><br>Dawit corrected the amount to 36,500 ETB at 10:05. Your edits are still below.</div>
+        <div style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #FFFFFF; border: 1px solid #C5CAD3"><div style="font-size: 12px; color: #555E6C">Your amount</div><div style="font-size: 20px; font-weight: 700">38,000 ETB</div></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+          <button type="button" style="height: 48px; border-radius: 10px; border: 0; background: #14171C; color: #FFFFFF; font: 600 14px Inter, sans-serif">See latest, re-apply</button>
+          <button type="button" style="height: 48px; border-radius: 10px; border: 1px solid #C5CAD3; background: #FFFFFF; color: #14171C; font: 600 14px Inter, sans-serif">Discard mine</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div><h2 style="margin: 0; font-size: 18px; line-height: 24px">4 · Pending confirmation</h2><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #3D4450">Dashed outline = not yet confirmed. Two kinds: facts reported by outside parties (waiting for a staff confirm), and, from the offline release, entries saved on this phone (waiting for internet). Both say who, how, and when.</p></div>
+      <div style="width: 360px; align-self: center; border-radius: 16px; border: 1px solid #DDE1E7; background: #F6F7F9; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+        <div style="padding: 10px 12px; border-radius: 10px; background: #FFFFFF; border: 1.5px dashed #8C93A0"><div style="font-size: 15px; font-weight: 600">Arrived at Modjo dry port</div><div style="font-size: 12px; color: #555E6C">Kidus, clearing agent · by phone · 09:10 · needs a confirm</div></div>
+        <div style="padding: 10px 12px; border-radius: 10px; background: #FFFFFF; border: 1.5px dashed #8C93A0; display: flex; align-items: center; gap: 10px">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555E6C" stroke-width="1.75" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"></path></svg>
+          <span style="flex: 1"><b style="font-size: 15px">2 waiting to send</b><span style="display: block; font-size: 12px; color: #555E6C">Saved on this phone · sends when online</span></span>
+          <button type="button" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #C5CAD3; background: #FFFFFF; font: 600 13px Inter, sans-serif">View</button>
+        </div>
+        <div style="padding: 10px 12px; border-radius: 10px; background: #E4F4EA; color: #146C36; font-size: 13px; font-weight: 600">Sent and confirmed: dashes turn solid.</div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

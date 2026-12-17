@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Units</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 760px; display: flex; gap: 40px; align-items: flex-start; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+
+  <div style="width: 360px; min-height: 1160px; display: flex; flex-direction: column; background: {{c.ground}}">
+    <div style="height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px">
+      <sc-if value="{{searchClosed}}" hint-placeholder-val="{{ true }}">
+        <button type="button" aria-label="Back" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{c.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <span style="flex: 1; font-size: 20px; font-weight: 700">Units</span>
+      </sc-if>
+      <div style="margin-left: auto; display: flex; align-items: center; height: 44px; width: {{searchW}}; border-radius: 22px; border: 1px solid {{searchBorder}}; background: {{c.surface}}; overflow: hidden; transition: {{searchTr}}">
+        <button type="button" aria-label="Search units" aria-expanded="{{searchOpenA}}" onClick="{{openSearch}}" style="flex: 0 0 42px; height: 42px; border: 0; background: transparent; color: {{c.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
+        <sc-if value="{{searchOpen}}" hint-placeholder-val="{{ false }}">
+          <input aria-label="Chassis, motor or battery number" value="0217" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: {{c.ink}}; font: 16px Inter, sans-serif">
+          <button type="button" aria-label="Close search" onClick="{{closeSearch}}" style="flex: 0 0 40px; height: 40px; border: 0; background: transparent; color: {{c.ink}}; font-size: 20px; cursor: pointer">×</button>
+        </sc-if>
+      </div>
+    </div>
+    <div style="padding: 0 16px 8px; font-size: 13px; color: {{c.muted}}">Sanpolo EV · 132 bajajs · scan or type a chassis no.</div>
+
+    <div role="tablist" aria-label="Status" style="display: flex; gap: 8px; padding: 4px 16px 12px; overflow-x: auto">
+      <sc-for list="{{chips}}" as="f" hint-placeholder-count="5">
+        <button type="button" role="tab" aria-selected="{{f.sel}}" onClick="{{f.pick}}" style="flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.fg}}; font: 600 13px Inter, sans-serif; cursor: pointer; transition: background .18s ease">{{f.label}} <span style="opacity: .7">{{f.n}}</span></button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin: 0 16px 10px; padding: 10px 12px; border-radius: 10px; background: {{c.chip}}; font-size: 13px; line-height: 18px"><b>Offline.</b> Search works on the units saved on this phone.</div>
+    </sc-if>
+
+    <sc-if value="{{showState}}" hint-placeholder-val="{{ false }}">
+      <dc-import name="StateBlock" kind="{{stateKind}}" dark="{{dark}}" heading="{{emptyHeading}}" body="{{emptyBody}}" action="{{emptyAction}}" height="{{ 900 }}" hint-size="360px,900px"></dc-import>
+    </sc-if>
+
+    <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+      <ul style="list-style: none; margin: 0 16px; padding: 0; background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px">
+        <sc-for list="{{units}}" as="u" hint-placeholder-count="8">
+          <li style="border-top: {{u.border}}">
+            <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 64px; box-sizing: border-box; text-decoration: none; color: {{c.ink}}; background: {{u.bg}}">
+              <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 6px; background: {{u.colour}}; border: 1px solid {{c.line2}}; flex: 0 0 12px"></span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{u.code}}</span>
+                <span style="display: block; font-size: 12px; line-height: 16px; color: {{c.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.meta}}</span>
+              </span>
+              <span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{u.sBg}}; color: {{u.sFg}}; border: {{u.sBorder}}">{{u.status}}</span>
+            </a>
+          </li>
+        </sc-for>
+      </ul>
+    </sc-if>
+    <div style="position: sticky; bottom: 0; margin-top: auto">
+      <dc-import name="PhoneNav" active="businesses" dark="{{dark}}" hint-size="360px,76px"></dc-import>
+    </div>
+  </div>
+
+  <div style="width: 360px; min-height: 1160px; display: flex; flex-direction: column; background: {{c.ground}}">
+    <div style="height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 4px">
+      <button type="button" aria-label="Back to units" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{c.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <span style="flex: 1; font-size: 14px; color: {{c.muted}}">Sanpolo EV · Units</span>
+      <button type="button" aria-label="More actions" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{c.ink}}; font-size: 20px; cursor: pointer">⋯</button>
+    </div>
+    <header style="padding: 0 16px">
+      <div style="display: flex; gap: 8px; align-items: center"><span style="font-size: 13px; font-weight: 700; color: {{ev}}">S3-0217</span><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{c.doneBg}}; color: {{c.doneFg}}">Sold</span></div>
+      <h1 style="margin: 6px 0 0; font-size: 22px; line-height: 28px; font-weight: 700">S3 passenger · Blue</h1>
+      <p style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: {{c.muted}}">Sold to Mulu Transport · from batch SH-011</p>
+    </header>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 16px 0">
+      <button type="button" style="height: 48px; border-radius: 10px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 14px Inter, sans-serif; cursor: pointer">Plate received</button>
+      <button type="button" style="height: 48px; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.ink}}; font: 600 14px Inter, sans-serif; cursor: pointer">Log service</button>
+    </div>
+    <div role="tablist" aria-label="Record sections" style="display: flex; gap: 4px; margin: 14px 16px 0; border-bottom: 1px solid {{c.line}}">
+      <button type="button" role="tab" aria-selected="true" style="height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid {{c.ink}}; background: transparent; color: {{c.ink}}; font: 600 14px Inter, sans-serif">Details</button>
+      <button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: {{c.muted}}; font: 600 14px Inter, sans-serif">Stages</button>
+      <button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: {{c.muted}}; font: 600 14px Inter, sans-serif">Docs</button>
+      <button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: {{c.muted}}; font: 600 14px Inter, sans-serif">Notes</button>
+      <button type="button" role="tab" aria-selected="false" style="height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: {{c.muted}}; font: 600 14px Inter, sans-serif">Activity</button>
+    </div>
+    <dl style="margin: 16px; padding: 4px 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}">
+      <sc-for list="{{facts}}" as="d" hint-placeholder-count="9">
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: {{d.border}}; font-size: 14px; line-height: 20px"><dt style="color: {{c.muted}}">{{d.k}}</dt><dd style="margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums">{{d.v}}</dd></div>
+      </sc-for>
+    </dl>
+    <section style="margin: 0 16px 24px; padding: 12px 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}">
+      <h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 600">Where it is now</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 20px">Plate registration at Hawassa transport office<span style="display: block; font-size: 12px; color: {{c.muted}}">Since ታኅሣሥ 7 · Dec 16 · Selam (sales)</span></p>
+    </section>
+    <div style="position: sticky; bottom: 0; margin-top: auto">
+      <dc-import name="PhoneNav" active="businesses" dark="{{dark}}" hint-size="360px,76px"></dc-import>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":1160},"state":{"editor":"enum","options":["ready","loading","empty","error","offline"],"default":"ready"},"dark":{"editor":"boolean","default":false},"canSeeMoney":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { filter: 0, search: false, rm: false }; }
+  componentDidMount() {
+    if (typeof window !== 'undefined' && window.matchMedia) this.setState({ rm: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+  }
+  renderVals() {
+    const p = this.props;
+    const state = p.state ?? 'ready';
+    const dark = p.dark ?? false;
+    const see = p.canSeeMoney ?? true;
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#232834', primary: '#EEF0F4', onPrimary: '#0F1115', doneBg: '#173323', doneFg: '#7BD69B', openBg: '#232834', openFg: '#C9CFDA', highBg: '#3A2A12', highFg: '#FFB869', sel: '#1B2440' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', primary: '#14171C', onPrimary: '#FFFFFF', doneBg: '#E4F4EA', doneFg: '#146C36', openBg: '#EDEFF2', openFg: '#3D4450', highBg: '#FEF1DD', highFg: '#8F4A06', sel: '#E8EEFD' };
+    const ev = dark ? '#7EA2FF' : '#2457D6';
+    const all = [
+      ['S3-0217', 'Blue', 'Sold', 'Mulu Transport · plate pending'],
+      ['S3-0218', 'Blue', 'In stock', 'Modjo warehouse · bay 3'],
+      ['S3-0219', 'White', 'Reserved', 'Abebe K. · deposit 50,000 ETB'],
+      ['S3-0220', 'Red', 'In stock', 'Hawassa shop'],
+      ['S3-0221', 'White', 'Service', 'Battery check · warranty'],
+      ['C2-0034', 'Yellow', 'In stock', 'Cargo · Modjo warehouse'],
+      ['S3-0222', 'Blue', 'In transit', 'Batch SH-012 · at customs'],
+      ['S3-0223', 'Red', 'In transit', 'Batch SH-012 · at customs'],
+    ];
+    const colours = { Blue: '#2B5FD9', White: '#FFFFFF', Red: '#C62828', Yellow: '#F2C230' };
+    const filters = ['All', 'In stock', 'Reserved', 'Sold', 'Service'];
+    const counts = ['132', '48', '9', '61', '4'];
+    const f = this.state.filter;
+    const statusStyle = (s) => s === 'Sold' ? [c.doneBg, c.doneFg, '0'] : s === 'Reserved' ? [c.highBg, c.highFg, '0'] : s === 'In transit' ? ['transparent', c.muted, '1px dashed ' + c.line2] : s === 'Service' ? [c.openBg, c.openFg, '1px solid ' + c.line2] : [c.openBg, c.openFg, '0'];
+    const rows = all.filter((u) => f === 0 || u[2] === filters[f]);
+    const showState = state === 'loading' || state === 'error' || state === 'empty';
+    const empty = state === 'empty';
+    const so = this.state.search;
+    return {
+      c, dark, ev,
+      offline: state === 'offline',
+      showState, showList: !showState,
+      stateKind: empty ? 'empty' : state,
+      emptyHeading: empty ? 'No bajaj matches “0299”' : undefined,
+      emptyBody: empty ? 'Check the last digits on the chassis plate, or search the motor or battery number instead.' : undefined,
+      emptyAction: empty ? 'Add unit' : undefined,
+      searchOpen: so, searchClosed: !so, searchOpenA: so ? 'true' : 'false',
+      searchW: so ? '344px' : '44px',
+      searchBorder: so ? c.ink : 'transparent',
+      searchTr: this.state.rm ? 'none' : 'width .22s cubic-bezier(.3,.7,.2,1)',
+      openSearch: () => this.setState({ search: true }),
+      closeSearch: () => this.setState({ search: false }),
+      chips: filters.map((label, i) => ({ label, n: counts[i], sel: f === i ? 'true' : 'false', pick: () => this.setState({ filter: i }),
+        bg: f === i ? c.primary : c.surface, fg: f === i ? c.onPrimary : c.ink, border: f === i ? c.primary : c.line2 })),
+      units: rows.map((u, i) => {
+        const s = statusStyle(u[2]);
+        return { code: u[0], colour: colours[u[1]], meta: u[1] + ' · ' + u[3], status: u[2], sBg: s[0], sFg: s[1], sBorder: s[2],
+          border: i ? '1px solid ' + c.line : '0', bg: u[0] === 'S3-0217' ? c.sel : 'transparent' };
+      }),
+      facts: [
+        ['Chassis no.', 'LYDS3A2K7R0000217'], ['Motor no.', 'YD60V-240917-0217'], ['Battery', 'LFP 72V · BT-88214'], ['Colour', 'Blue'],
+        ['Buyer', 'Mulu Transport'], ['Sale price', see ? '385,000 ETB' : '••••'], ['Paid', see ? '385,000 ETB · bank' : '••••'], ['Sold on', 'ታኅሣሥ 7, 2019 · Dec 16'], ['Warranty to', 'ታኅሣሥ 6, 2020 · Dec 16, 2027'],
+      ].map((d, i) => ({ k: d[0], v: d[1], border: i ? '1px solid ' + c.line : '0' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

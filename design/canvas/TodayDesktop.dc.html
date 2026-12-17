@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today (laptop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; min-height: 1120px; display: flex; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+  <dc-import name="Sidebar" active="today" dark="{{dark}}" height="{{ 1120 }}" hint-size="248px,1120px"></dc-import>
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <header style="height: 72px; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid {{c.line}}">
+      <div style="flex: 1"><h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Good morning, Abel</h1><p style="margin: 0; font-size: 13px; color: {{c.muted}}">Thursday · ሐሙስ ታኅሣሥ 8, 2019 · Dec 17, 2026</p></div>
+      <label style="display: flex; align-items: center; gap: 8px; width: 320px; height: 40px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.surface}}; color: {{c.muted}}; font-size: 14px">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input aria-label="Search everything" placeholder="Search records, people, chassis no." style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: {{c.ink}}; font: 14px Inter, sans-serif"><span style="font-size: 12px; padding: 1px 6px; border-radius: 4px; border: 1px solid {{c.line2}}">/</span>
+      </label>
+    </header>
+    <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin: 16px 32px 0; padding: 10px 14px; border-radius: 10px; background: {{c.chip}}; font-size: 14px"><b>You’re offline.</b> Saved on this computer, sent when you’re back online. Last updated 08:42.</div>
+    </sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+      <div aria-busy="true" style="padding: 24px 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+        <sc-for list="{{skel}}" as="s" hint-placeholder-count="6"><div style="height: {{s}}; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}"></div></sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="margin: 24px 32px; padding: 16px; border-radius: 12px; background: {{c.urgentBg}}; color: {{c.urgent}}; display: flex; align-items: center; gap: 16px"><span style="flex: 1; font-size: 15px"><b>Couldn’t load Today.</b> The server didn’t answer. Nothing you saved is lost.</span><button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 14px Inter, sans-serif">Try again</button></div>
+    </sc-if>
+    <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+      <main style="padding: 24px 32px 40px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 24px">
+          <section style="background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px">
+            <div style="display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid {{c.line}}"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 600">Waiting for me · {{wCount}}</h2><a href="#" style="font-size: 14px; font-weight: 600; color: {{c.link}}; text-decoration: none">Open Inbox</a></div>
+            <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 32px 20px; text-align: center; color: {{c.muted}}; font-size: 15px"><b style="color: {{c.good}}">All clear.</b> Nothing is waiting for you.</p></sc-if>
+            <sc-for list="{{escs}}" as="e" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-top: {{e.border}}">
+                <span style="width: 4px; align-self: stretch; border-radius: 2px; background: {{e.biz}}"></span>
+                <div style="flex: 1; min-width: 0"><div style="font-size: 12px; font-weight: 600"><span style="color: {{e.biz}}">{{e.bizName}}</span> <span style="color: {{c.muted}}">· {{e.code}} · {{e.meta}}</span></div><div style="font-size: 15px; font-weight: 600; margin-top: 2px">{{e.title}}</div></div>
+                <sc-if value="{{e.hasPri}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{e.priBg}}; color: {{e.priFg}}">{{e.pri}}</span></sc-if>
+                <button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 13px Inter, sans-serif; cursor: pointer">Approve</button>
+                <button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer">Reject</button>
+              </div>
+            </sc-for>
+          </section>
+          <section style="background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px">
+            <div style="display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid {{c.line}}"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 600">Due and overdue</h2><a href="#" style="font-size: 14px; font-weight: 600; color: {{c.link}}; text-decoration: none">All tasks</a></div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+              <thead><tr style="text-align: left; color: {{c.muted}}; font-size: 12px"><th scope="col" style="width: 52%; padding: 10px 20px; font-weight: 600">Task</th><th scope="col" style="width: 20%; padding: 10px 8px; font-weight: 600">Business</th><th scope="col" style="width: 12%; padding: 10px 8px; font-weight: 600">Who</th><th scope="col" style="width: 16%; padding: 10px 20px 10px 8px; font-weight: 600">Due</th></tr></thead>
+              <tbody>
+                <sc-for list="{{tasks}}" as="k" hint-placeholder-count="4">
+                  <tr style="border-top: 1px solid {{c.line}}"><td style="padding: 12px 20px">{{k.t}}</td><td style="padding: 12px 8px"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{k.biz}}"></span>{{k.bizName}}</span></td><td style="padding: 12px 8px">{{k.who}}</td><td style="padding: 12px 20px 12px 8px"><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{k.dueBg}}; color: {{k.dueFg}}; white-space: nowrap">{{k.due}}</span></td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 24px">
+          <section style="background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px; padding: 16px 20px">
+            <h2 style="margin: 0; font-size: 17px; font-weight: 600">Money today</h2>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px">
+              <div><div style="font-size: 12px; font-weight: 600; color: {{c.muted}}">Money in</div><div style="font-size: 28px; line-height: 34px; font-weight: 700; color: {{c.good}}; font-variant-numeric: tabular-nums">{{mIn}}</div></div>
+              <div><div style="font-size: 12px; font-weight: 600; color: {{c.muted}}">Money out</div><div style="font-size: 28px; line-height: 34px; font-weight: 700; font-variant-numeric: tabular-nums">{{mOut}}</div></div>
+            </div>
+            <div style="font-size: 12px; color: {{c.muted}}">ETB · all businesses</div>
+            <sc-for list="{{byBiz}}" as="b" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: {{b.border}}; margin-top: {{b.mt}}; font-size: 14px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{b.color}}"></span><span style="flex: 1">{{b.name}}</span><span style="font-variant-numeric: tabular-nums; font-weight: 600">{{b.v}}</span></div>
+            </sc-for>
+          </section>
+          <sc-for list="{{bizCards}}" as="b" hint-placeholder-count="3">
+            <a href="#" style="display: block; padding: 16px 20px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.line}}; border-top: 4px solid {{b.color}}; text-decoration: none; color: {{c.ink}}">
+              <div style="display: flex; align-items: center; gap: 8px"><b style="flex: 1; font-size: 15px">{{b.name}}</b><sc-if value="{{b.hasFlag}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{c.highBg}}; color: {{c.highFg}}">{{b.flag}}</span></sc-if></div>
+              <div style="font-size: 14px; line-height: 20px; color: {{c.muted}}; margin-top: 4px">{{b.fact}}</div>
+            </a>
+          </sc-for>
+        </div>
+      </main>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120},"state":{"editor":"enum","options":["ready","loading","empty","error","offline"],"default":"ready"},"dark":{"editor":"boolean","default":false},"canSeeMoney":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const state = p.state ?? 'ready';
+    const dark = p.dark ?? false;
+    const see = p.canSeeMoney ?? true;
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#232834', link: '#8DB4F0', primary: '#EEF0F4', onPrimary: '#0F1115', good: '#7BD69B', urgent: '#FF8A80', urgentBg: '#3A1C1A', highBg: '#3A2A12', highFg: '#FFB869', openBg: '#232834', openFg: '#C9CFDA' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', link: '#1B4D89', primary: '#14171C', onPrimary: '#FFFFFF', good: '#146C36', urgent: '#B3261E', urgentBg: '#FDECEC', highBg: '#FEF1DD', highFg: '#8F4A06', openBg: '#EDEFF2', openFg: '#3D4450' };
+    const B = dark ? { ev: '#7EA2FF', drinks: '#F27BC0', sacco: '#4FC3D1', general: '#A7AFBD' } : { ev: '#2457D6', drinks: '#B4237A', sacco: '#0B7A8A', general: '#5B6472' };
+    const m = (v) => (see ? v : '••••');
+    const empty = state === 'empty';
+    const escs = empty ? [] : [
+      { code: 'ES-031', biz: B.sacco, bizName: 'Hawassa SACCO', meta: 'Meseret · 2 h ago', title: 'Approve loan of 900,000 ETB', pri: 'Urgent', priBg: c.urgentBg, priFg: c.urgent, hasPri: true },
+      { code: 'ES-029', biz: B.ev, bizName: 'Sanpolo EV', meta: 'Dawit · 07:15', title: 'Generator broke: 38,000 ETB repair', pri: 'High', priBg: c.highBg, priFg: c.highFg, hasPri: true },
+      { code: 'ES-027', biz: B.drinks, bizName: 'Soft drinks', meta: 'Yonas · yesterday', title: 'Selam Shop owes 186,400 ETB', pri: '', priBg: '', priFg: '', hasPri: false },
+    ].map((e, i) => Object.assign(e, { border: i ? '1px solid ' + c.line : '0' }));
+    const tasks = [
+      ['Pay customs duty before Modjo free storage ends', 'ev', 'Me', 'Overdue · Dec 15', true],
+      ['Call Selam Shop about the overdue balance', 'drinks', 'Yonas', 'Overdue · Dec 16', true],
+      ['Prepare board meeting minutes', 'sacco', 'Me', 'Today', false],
+      ['Submit the building permit application', 'general', 'Me', 'Today', false],
+    ].map((k) => ({ t: k[0], biz: B[k[1]], bizName: { ev: 'Sanpolo EV', drinks: 'Soft drinks', sacco: 'Hawassa SACCO', general: 'General' }[k[1]], who: k[2], due: k[3], dueBg: k[4] ? c.urgentBg : c.openBg, dueFg: k[4] ? c.urgent : c.openFg }));
+    return {
+      c, dark,
+      offline: state === 'offline', loading: state === 'loading', error: state === 'error',
+      ready: state === 'ready' || state === 'offline' || state === 'empty',
+      empty,
+      skel: ['260px', '260px', '260px', '180px', '180px', '180px'],
+      escs, wCount: String(escs.length), tasks,
+      mIn: m('600,700'), mOut: m('142,300'),
+      byBiz: [['Sanpolo EV', B.ev, m('+ 320,000')], ['Soft drinks', B.drinks, m('+ 184,500')], ['Hawassa SACCO', B.sacco, m('+ 96,200')]]
+        .map((b, i) => ({ name: b[0], color: b[1], v: b[2], border: '1px solid ' + c.line, mt: i ? '0' : '10px' })),
+      bizCards: [
+        { name: 'Sanpolo EV', color: B.ev, fact: 'SH-012 at customs · 40 bajajs · 48 units in stock', hasFlag: true, flag: 'Storage ends Dec 19' },
+        { name: 'Soft drinks', color: B.drinks, fact: '3 trips out today · 46 empty crates short', hasFlag: false, flag: '' },
+        { name: 'Hawassa SACCO', color: B.sacco, fact: 'Board meeting ታኅሣሥ 13 · Dec 22 · 2 loans waiting', hasFlag: false, flag: '' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<title>Today in Amharic</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 360px; font-family: 'Noto Sans Ethiopic', Inter, system-ui, sans-serif; color: #14171C">
+  <dc-import name="Today" lang="am" state="{{state}}" dark="{{dark}}" can-see-money="{{canSeeMoney}}" hint-size="360px,1560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":1560},"state":{"editor":"enum","options":["ready","loading","empty","error","offline"],"default":"offline"},"dark":{"editor":"boolean","default":true},"canSeeMoney":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    return { state: p.state ?? 'offline', dark: p.dark ?? true, canSeeMoney: p.canSeeMoney ?? false };
+  }
+}
+</script>
+</body>
+</html>

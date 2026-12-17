@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add sheet, quick log and money entry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Ethiopic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes addGrow{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes addSpin{to{transform:rotate(360deg)}}
+.add-sheet{transform-origin:50% 100%;animation:addGrow .22s cubic-bezier(.3,.7,.2,1)}
+.add-spin{animation:addSpin .8s linear infinite}
+@media (prefers-reduced-motion: reduce){.add-sheet,.add-spin{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 360px; height: 800px; overflow: hidden; background: {{c.ground}}; font-family: Inter, 'Noto Sans Ethiopic', system-ui, sans-serif; color: {{c.ink}}">
+  <div aria-hidden="true" style="padding: 20px 16px; opacity: .5">
+    <div style="height: 28px; width: 120px; border-radius: 6px; background: {{c.line}}"></div>
+    <div style="height: 140px; margin-top: 20px; border-radius: 12px; background: {{c.surface}}"></div>
+    <div style="height: 140px; margin-top: 12px; border-radius: 12px; background: {{c.surface}}"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(10,12,16,.48)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="add-h" class="add-sheet" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 760px; box-sizing: border-box; padding: 8px 16px 20px; border-radius: 20px 20px 0 0; background: {{c.surface}}; display: flex; flex-direction: column; gap: 14px">
+    <span aria-hidden="true" style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: {{c.line2}}"></span>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}">
+        <button type="button" aria-label="Back" onClick="{{back}}" style="width: 44px; height: 44px; margin-left: -12px; border: 0; background: transparent; color: {{c.ink}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg></button>
+      </sc-if>
+      <h2 id="add-h" style="margin: 0; flex: 1; font-size: 20px; line-height: 28px; font-weight: 700">{{heading}}</h2>
+      <button type="button" aria-haspopup="listbox" style="height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid {{c.line2}}; background: {{bizTint}}; color: {{c.ink}}; display: flex; align-items: center; gap: 6px; font: 600 13px Inter, sans-serif; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{bizColor}}"></span>Sanpolo EV<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg></button>
+    </div>
+
+    <sc-if value="{{isMenu}}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{menu}}" as="m" hint-placeholder-count="7">
+          <button type="button" onClick="{{m.go}}" style="height: 96px; border-radius: 14px; border: 1px solid {{c.line}}; background: {{c.ground}}; color: {{c.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: 600 13px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer; padding: 0 4px">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg>
+            <span style="line-height: 16px; text-align: center">{{m.label}}<span style="display: block; font-weight: 500; color: {{c.muted}}; font-size: 12px">{{m.am}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{c.muted}}">The sheet grows from the + button. It picks the business you were looking at; change it with the chip above.</p>
+    </sc-if>
+
+    <sc-if value="{{isLog}}" hint-placeholder-val="{{ false }}">
+      <label style="font-size: 13px; font-weight: 600; color: {{c.muted}}">What happened?
+        <textarea rows="4" style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 12px; border-radius: 10px; border: 1px solid {{c.line2}}; background: {{c.ground}}; color: {{c.ink}}; font: 16px/24px Inter, 'Noto Sans Ethiopic', sans-serif; resize: none">Kidus called: containers cleared inspection, duty notice expected tomorrow.</textarea>
+      </label>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <span style="height: 36px; padding: 0 12px; border-radius: 18px; background: {{c.chip}}; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600">Link: SH-012 ×</span>
+        <button type="button" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer">+ Photo</button>
+        <button type="button" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer">Source: by phone</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isMoney}}" hint-placeholder-val="{{ false }}">
+      <div role="radiogroup" aria-label="Direction" style="position: relative; display: flex; padding: 4px; border-radius: 999px; background: {{c.track}}">
+        <span aria-hidden="true" style="position: absolute; top: 4px; left: 4px; width: calc(50% - 4px); height: 40px; border-radius: 999px; background: {{c.surface}}; box-shadow: 0 1px 2px rgba(0,0,0,.14); transform: translateX({{dirX}}); transition: transform .22s cubic-bezier(.3,.7,.2,1)"></span>
+        <button type="button" role="radio" aria-checked="{{inSel}}" onClick="{{setIn}}" style="position: relative; flex: 1; height: 40px; border: 0; background: transparent; color: {{c.ink}}; font: 600 14px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer">Money in · ገቢ</button>
+        <button type="button" role="radio" aria-checked="{{outSel}}" onClick="{{setOut}}" style="position: relative; flex: 1; height: 40px; border: 0; background: transparent; color: {{c.ink}}; font: 600 14px Inter, 'Noto Sans Ethiopic', sans-serif; cursor: pointer">Money out · ወጪ</button>
+      </div>
+      <label style="font-size: 13px; font-weight: 600; color: {{c.muted}}">Amount
+        <span style="display: flex; align-items: center; gap: 8px; margin-top: 6px; height: 64px; padding: 0 12px; border-radius: 12px; border: 2px solid {{c.ink}}; background: {{c.ground}}">
+          <input inputmode="decimal" value="38,000" aria-label="Amount" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: {{c.ink}}; font: 700 30px Inter, sans-serif; font-variant-numeric: tabular-nums">
+          <span style="display: flex; gap: 4px"><sc-for list="{{curs}}" as="cu" hint-placeholder-count="3"><button type="button" aria-pressed="{{cu.sel}}" style="height: 32px; padding: 0 8px; border-radius: 8px; border: 0; background: {{cu.bg}}; color: {{cu.fg}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{cu.k}}</button></sc-for></span>
+        </span>
+      </label>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="padding: 10px 12px; border-radius: 10px; border: 1px solid {{c.line2}}"><div style="font-size: 12px; color: {{c.muted}}">Paid with</div><div style="font-size: 15px; font-weight: 600">Cash</div></div>
+        <div style="padding: 10px 12px; border-radius: 10px; border: 1px solid {{c.line2}}"><div style="font-size: 12px; color: {{c.muted}}">Category</div><div style="font-size: 15px; font-weight: 600">Repairs</div></div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <span style="height: 36px; padding: 0 12px; border-radius: 18px; background: {{c.chip}}; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600">For: ES-029 Generator ×</span>
+        <button type="button" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 13px Inter, sans-serif; cursor: pointer">+ Receipt photo</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDup}}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="padding: 14px; border-radius: 12px; background: {{c.warnBg}}; color: {{c.warnFg}}; display: flex; flex-direction: column; gap: 6px">
+        <b style="font-size: 16px; line-height: 22px">This looks like an entry that’s already there</b>
+        <span style="font-size: 14px; line-height: 20px">Same business, same amount, same day, both for ES-029 Generator.</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="padding: 12px; border-radius: 12px; border: 1px solid {{c.line2}}">
+          <div style="font-size: 12px; font-weight: 600; color: {{c.muted}}">Already saved</div>
+          <div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">38,000 ETB</div>
+          <div style="font-size: 13px; line-height: 18px; color: {{c.muted}}">Out · Cash · Repairs<br>Dawit · 10:41</div>
+        </div>
+        <div style="padding: 12px; border-radius: 12px; border: 2px solid {{c.ink}}">
+          <div style="font-size: 12px; font-weight: 600; color: {{c.muted}}">You’re adding</div>
+          <div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">38,000 ETB</div>
+          <div style="font-size: 13px; line-height: 18px; color: {{c.muted}}">Out · Cash · Repairs<br>You · now</div>
+        </div>
+      </div>
+      <button type="button" onClick="{{back}}" style="height: 48px; border-radius: 10px; border: 0; background: {{c.primary}}; color: {{c.onPrimary}}; font: 600 15px Inter, sans-serif; cursor: pointer">Don’t add mine · open Dawit’s</button>
+      <button type="button" onClick="{{save}}" style="height: 48px; border-radius: 10px; border: 1px solid {{c.line2}}; background: transparent; color: {{c.ink}}; font: 600 15px Inter, sans-serif; cursor: pointer">It’s a different payment · add it</button>
+    </sc-if>
+
+    <sc-if value="{{hasSave}}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{save}}" aria-live="polite" style="align-self: center; height: 52px; width: {{saveW}}; border-radius: 26px; border: 0; background: {{saveBg}}; color: {{saveFg}}; font: 600 16px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: width .2s ease, background .2s ease; white-space: nowrap; overflow: hidden">
+        <sc-if value="{{saving}}" hint-placeholder-val="{{ false }}"><span class="add-spin" style="width: 18px; height: 18px; border-radius: 9px; border: 2px solid rgba(255,255,255,.35); border-top-color: {{saveFg}}"></span></sc-if>{{saveLabel}}
+      </button>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":360,"height":800},"view":{"editor":"enum","options":["menu","log","money","duplicate"],"default":"menu"},"offline":{"editor":"boolean","default":false},"dark":{"editor":"boolean","default":false}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: null, dir: 'out', save: 'idle' }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const p = this.props;
+    const dark = p.dark ?? false;
+    const offline = p.offline ?? false;
+    const view = this.state.view ?? p.view ?? 'menu';
+    const c = dark
+      ? { ground: '#0F1115', surface: '#171A21', line: '#2A2F3A', line2: '#3A4150', ink: '#EEF0F4', muted: '#A7AFBD', chip: '#232834', track: '#232834', primary: '#EEF0F4', onPrimary: '#0F1115', warnBg: '#3A2A12', warnFg: '#FFB869' }
+      : { ground: '#F6F7F9', surface: '#FFFFFF', line: '#DDE1E7', line2: '#C5CAD3', ink: '#14171C', muted: '#555E6C', chip: '#EDEFF2', track: '#E6EAF0', primary: '#14171C', onPrimary: '#FFFFFF', warnBg: '#FEF1DD', warnFg: '#8F4A06' };
+    const go = (v) => () => this.setState({ view: v, save: 'idle' });
+    const menu = [
+      { label: 'Quick log', am: 'ፈጣን ማስታወሻ', v: 'log', d: 'M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z' },
+      { label: 'Money in / out', am: 'ገቢ / ወጪ', v: 'money', d: 'M2 6h20v12H2zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M6 12h.01M18 12h.01' },
+      { label: 'Task', am: 'ተግባር', v: 'menu', d: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
+      { label: 'Escalation', am: 'ጉዳይ አሳውቅ', v: 'menu', d: 'M12 19V5M5 12l7-7 7 7' },
+      { label: 'Stage update', am: 'ደረጃ ቀይር', v: 'menu', d: 'M5 12h14M13 6l6 6-6 6' },
+      { label: 'Unit / stock', am: 'ዕቃ / ክምችት', v: 'menu', d: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8' },
+      { label: 'Document photo', am: 'የሰነድ ፎቶ', v: 'menu', d: 'M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 0 0 6a3 3 0 1 0 0-6' },
+    ].map((m) => Object.assign({}, m, { go: go(m.v) }));
+    const s = this.state.save;
+    const headings = { menu: 'Add', log: 'Quick log', money: 'Money entry', duplicate: 'Possible duplicate' };
+    const doneLabel = offline ? 'Saved on this phone ✓' : 'Saved ✓';
+    return {
+      c,
+      heading: headings[view],
+      canBack: view !== 'menu',
+      back: go('menu'),
+      isMenu: view === 'menu', isLog: view === 'log', isMoney: view === 'money', isDup: view === 'duplicate',
+      bizColor: dark ? '#7EA2FF' : '#2457D6', bizTint: dark ? '#1B2440' : '#E8EEFD',
+      menu,
+      dirX: this.state.dir === 'in' ? '0%' : '100%',
+      inSel: this.state.dir === 'in' ? 'true' : 'false', outSel: this.state.dir === 'out' ? 'true' : 'false',
+      setIn: () => this.setState({ dir: 'in' }), setOut: () => this.setState({ dir: 'out' }),
+      curs: ['ETB', 'USD', 'CNY'].map((k, i) => ({ k, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? c.primary : c.chip, fg: i === 0 ? c.onPrimary : c.ink })),
+      hasSave: view === 'log' || view === 'money',
+      saving: s === 'saving',
+      saveLabel: s === 'idle' ? 'Save' : s === 'saving' ? 'Saving' : doneLabel,
+      saveW: s === 'saving' ? '140px' : '100%',
+      saveBg: s === 'done' ? (offline ? 'transparent' : (dark ? '#7BD69B' : '#146C36')) : c.primary,
+      saveFg: s === 'done' ? (offline ? c.ink : (dark ? '#0F1115' : '#FFFFFF')) : c.onPrimary,
+      save: () => {
+        if (s !== 'idle') return;
+        if (view === 'money') { this.setState({ view: 'duplicate' }); return; }
+        this.setState({ save: 'saving' });
+        clearTimeout(this.t); this.t = setTimeout(() => this.setState({ save: 'done', view: view === 'duplicate' ? 'money' : view }), 900);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
