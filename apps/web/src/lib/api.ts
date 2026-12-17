@@ -1,4 +1,7 @@
 import {
+  BUSINESS_COLORS,
+  BUSINESS_ICONS,
+  DEFAULT_HOLD_TO_CONFIRM_ABOVE,
   meResponseSchema,
   type Business,
   type BusinessModule,
@@ -119,12 +122,27 @@ type List<T> = { data: T[]; nextCursor: string | null };
 // ---------------------------------------------------------------- businesses (API_Documentation.md §4)
 
 export const listTemplates = () => get<List<Template>>('/templates').then((r) => r.data);
+
+/** Fills in the look and settings when an API that predates them (e.g. staging before its deploy)
+ *  leaves them out, using the same defaults as the database: slate, building, 500,000 ETB. */
+export function withBusinessDefaults(b: Business): Business {
+  const raw = b as Partial<Business>;
+  const hold = raw.settings?.holdToConfirmAbove;
+  return {
+    ...b,
+    color: raw.color && (BUSINESS_COLORS as readonly string[]).includes(raw.color) ? raw.color : 'slate',
+    icon: raw.icon && (BUSINESS_ICONS as readonly string[]).includes(raw.icon) ? raw.icon : 'building',
+    settings: { ...raw.settings, holdToConfirmAbove: typeof hold === 'number' ? hold : DEFAULT_HOLD_TO_CONFIRM_ABOVE },
+  };
+}
+
 export const listBusinesses = (includeArchived = false) =>
-  get<List<Business>>(`/businesses${includeArchived ? '?includeArchived=true' : ''}`).then((r) => r.data);
-export const createBusiness = (body: CreateBusinessRequest) => send<Business>('POST', '/businesses', body);
-export const getBusiness = (id: string) => get<Business>(`/businesses/${id}`);
-export const updateBusiness = (id: string, body: UpdateBusinessRequest) => send<Business>('PATCH', `/businesses/${id}`, body);
-export const archiveBusiness = (id: string) => send<Business>('DELETE', `/businesses/${id}`);
+  get<List<Business>>(`/businesses${includeArchived ? '?includeArchived=true' : ''}`).then((r) => r.data.map(withBusinessDefaults));
+export const createBusiness = (body: CreateBusinessRequest) => send<Business>('POST', '/businesses', body).then(withBusinessDefaults);
+export const getBusiness = (id: string) => get<Business>(`/businesses/${id}`).then(withBusinessDefaults);
+export const updateBusiness = (id: string, body: UpdateBusinessRequest) =>
+  send<Business>('PATCH', `/businesses/${id}`, body).then(withBusinessDefaults);
+export const archiveBusiness = (id: string) => send<Business>('DELETE', `/businesses/${id}`).then(withBusinessDefaults);
 
 export const getModules = (id: string) => get<List<BusinessModule>>(`/businesses/${id}/modules`).then((r) => r.data);
 export const setModules = (id: string, modules: BusinessModule[]) =>

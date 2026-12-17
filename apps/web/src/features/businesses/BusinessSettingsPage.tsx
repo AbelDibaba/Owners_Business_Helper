@@ -26,6 +26,7 @@ import {
   setModules,
   updateBusiness,
   updateChecklistItem,
+  withBusinessDefaults,
 } from '../../lib/api.ts';
 import { Badge, Button, Card, CheckRow, ErrorText, Field, SecondaryButton, SelectField } from '../../components/ui.tsx';
 import { ownsBusiness, statusTone } from './common.ts';
@@ -96,7 +97,7 @@ function DetailsSection({ business, canEdit }: { business: Business; canEdit: bo
     onError: (err) => {
       if (err instanceof ApiError && err.code === 'VERSION_CONFLICT') {
         // Someone saved first: show their version and let the owner redo the change.
-        queryClient.setQueryData(['business', business.id], err.details.current as Business);
+        queryClient.setQueryData(['business', business.id], withBusinessDefaults(err.details.current as Business));
         setError(t('conflict'));
       } else if (err instanceof ApiError && err.code === 'VALIDATION_ERROR') {
         setError(t('business.invalid'));
