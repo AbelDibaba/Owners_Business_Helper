@@ -299,7 +299,9 @@
     "completed": "አጠናቀቀው",
     "reopened": "እንደገና ከፈተው",
     "cancelled": "ሰረዘው",
-    "archived": "ማህደር አስገባው"
+    "archived": "ማህደር አስገባው",
+    "document_added": "ፋይል አያይዟል",
+    "document_removed": "ፋይል አስወግዷል"
   },
   "tasks": {
     "title": "ተግባራት",
@@ -470,5 +472,52 @@
     "hideNamed": "{{name}}ን ደብቅ",
     "showNamed": "{{name}}ን አሳይ",
     "exists": "ይህ ስም ያለው ምድብ አስቀድሞ አለ።"
+  },
+  "documents": {
+    "title": "ሰነዶች",
+    "files": "ፋይሎች",
+    "receipts": "የደረሰኝ ፎቶዎች",
+    "add": "ፎቶ ወይም PDF ያያይዙ",
+    "addReceipt": "የደረሰኝ ፎቶ ያያይዙ",
+    "wrongType": "ፎቶዎች (JPEG፣ PNG፣ WebP፣ HEIC) እና PDF ፋይሎች ብቻ ናቸው የሚያያዙት።",
+    "tooBig": "ይህ ፋይል ከ20 MB ይበልጣል።",
+    "cannotAdd": "የእርስዎ ሚና እዚህ ፋይል ማያያዝ አይፈቅድም።",
+    "moduleOff": "ይህ ክፍል ለዚህ ንግድ ጠፍቷል፤ ፋይል ማያያዝ አይቻልም።",
+    "uploadFailed": "ፋይሉን መላክ አልተቻለም። ግንኙነቱን አረጋግጠው እንደገና ይሞክሩ።",
+    "removeConfirm": "“{{name}}” ይወገድ?",
+    "remove": "አስወግድ",
+    "removeNamed": "{{name}} አስወግድ",
+    "open": "{{name}} ክፈት",
+    "sending": "ፋይል {{n}} ከ{{total}} እየተላከ ነው…",
+    "uploading": "እየተላከ ነው… {{percent}}%",
+    "expired": "ጊዜው አልፏል",
+    "expiresToday": "ዛሬ ያበቃል",
+    "daysLeft_one": "{{count}} ቀን ቀርቷል",
+    "daysLeft_other": "{{count}} ቀናት ቀርተዋል",
+    "expiringSoon": "በቅርቡ የሚያበቁ",
+    "nothingExpiring": "በሚቀጥሉት {{days}} ቀናት የሚያበቃ የለም።",
+    "docTitle": "ርዕስ",
+    "titlePlaceholder": "ለምሳሌ፦ የንግድ ፈቃድ 2026",
+    "docType": "ዓይነት",
+    "types": {
+      "receipt": "ደረሰኝ",
+      "license": "ፈቃድ",
+      "contract": "ውል",
+      "customs": "የጉምሩክ ሰነድ",
+      "minutes": "ቃለ ጉባኤ",
+      "photo": "ፎቶ",
+      "other": "ሌላ"
+    },
+    "issueDate": "የተሰጠበት ቀን (አማራጭ)",
+    "expiryDate": "የሚያበቃበት ቀን (አማራጭ)",
+    "businessFiles": "የንግዱ ፋይሎች",
+    "none": "እስካሁን ፋይል የለም።",
+    "addBusinessFile": "ፈቃድ፣ ውል ወይም ሌላ ፋይል ያያይዙ",
+    "chooseFile": "መጀመሪያ ፎቶ ወይም PDF ይምረጡ።",
+    "expiryBeforeIssue": "የሚያበቃበት ቀን ከተሰጠበት ቀን በፊት ነው።",
+    "save": "ፋይሉን አስቀምጥ",
+    "edit": "አስተካክል",
+    "issued": "የተሰጠው {{date}}",
+    "expires": "የሚያበቃው {{date}}"
   }
 }

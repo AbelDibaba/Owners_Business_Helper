@@ -23,6 +23,7 @@ cp .env.example .env              # local settings; never commit .env
 pnpm db:up                        # PostgreSQL 17 in Docker on port 54320
 pnpm db:migrate                   # apply migrations
 pnpm db:dev-users                 # local login users for the api, auth and worker roles
+pnpm storage:up                   # file storage (SeaweedFS, stands in for R2) on port 8333, with its bucket
 pnpm --filter @obh/api seed:dev   # sample owner, three businesses and a manager
 pnpm dev:api                      # http://localhost:3000/api/v1/health
 pnpm dev:web                      # http://localhost:5173
@@ -86,7 +87,14 @@ One-time setup:
    `STAGING_DATABASE_URL` = the `DATABASE_URL` line of `.env.staging`;
    `RENDER_STAGING_DEPLOY_HOOK_URL` = Render web service → Settings → Deploy Hook.
 5. **Cloudflare build variable:** Worker → Settings → Build → Variables: `VITE_API_URL` = `https://<api>.onrender.com`, then redeploy.
-6. **The owner's login:** `pnpm --filter @obh/api create-owner:staging --phone 09… --name "…" --account "…"`
+6. **File storage (documents and receipts):** Cloudflare → R2 → bucket `obh-documents-staging`:
+   - Settings → CORS policy: allow origin `https://<worker>.workers.dev`, methods `PUT`, `GET`, `HEAD`,
+     headers `*` (the browser uploads straight to the bucket with a signed link).
+   - R2 → Manage API tokens → Create token with "Object Read & Write" on that bucket only.
+   - Render web service → Environment: `S3_ENDPOINT` = `https://<account id>.r2.cloudflarestorage.com`,
+     `S3_REGION` = `auto`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` = the token's keys,
+     `S3_BUCKET` = `obh-documents-staging`. Without them the API runs, but uploads answer an error.
+7. **The owner's login:** `pnpm --filter @obh/api create-owner:staging --phone 09… --name "…" --account "…"`
    prints a temporary password; he picks his own at first sign-in, then adds his businesses.
 
 After that, every merge to `main` runs CI, migrates staging and deploys the API; Cloudflare deploys the web app.

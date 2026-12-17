@@ -39,6 +39,13 @@ import {
   type MoneyEntryListQuery,
   type UpdateListOptionRequest,
   type UpdateMoneyEntryRequest,
+  type CompleteUploadRequest,
+  type DocumentInfo,
+  type DocumentListQuery,
+  type DownloadUrlResponse,
+  type UpdateDocumentRequest,
+  type UploadUrlRequest,
+  type UploadUrlResponse,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -230,3 +237,47 @@ export const createListOption = (businessId: string, listKey: string, body: Crea
   send<ListOption>('POST', `/businesses/${businessId}/lists/${listKey}`, body);
 export const updateListOption = (businessId: string, listKey: string, id: string, body: UpdateListOptionRequest) =>
   send<ListOption>('PATCH', `/businesses/${businessId}/lists/${listKey}/${id}`, body);
+
+// ---------------------------------------------------------------- documents (API_Documentation.md §6 "Documents (file upload)")
+
+export const listDocuments = (businessId: string, q: DocumentListQuery = {}) =>
+  get<List<DocumentInfo>>(`/businesses/${businessId}/documents${qs({ ...q, limit: 200 } as Record<string, string | number | undefined>)}`)
+    .then((r) => r.data);
+export const updateDocument = (businessId: string, id: string, body: UpdateDocumentRequest) =>
+  send<DocumentInfo>('PATCH', `/businesses/${businessId}/documents/${id}`, body);
+export const archiveDocument = (businessId: string, id: string) =>
+  send<DocumentInfo>('DELETE', `/businesses/${businessId}/documents/${id}`);
+export const documentLink = (businessId: string, id: string, inline = true) =>
+  get<DownloadUrlResponse>(`/businesses/${businessId}/documents/${id}/download-url${inline ? '?inline=true' : ''}`);
+
+/**
+ * The three upload steps: ask for a link, send the file straight to storage, then complete.
+ * `onProgress` gets 0..1 while the file is sent.
+ */
+export async function uploadDocument(
+  businessId: string,
+  target: Pick<UploadUrlRequest, 'recordType' | 'recordId'>,
+  file: Blob,
+  fileName: string,
+  details: Omit<CompleteUploadRequest, 'uploadToken'> = {},
+  onProgress?: (part: number) => void,
+): Promise<DocumentInfo> {
+  const up = await send<UploadUrlResponse>('POST', `/businesses/${businessId}/documents/upload-url`, {
+    ...target, fileName, mimeType: file.type as UploadUrlRequest['mimeType'], sizeBytes: file.size,
+  } satisfies UploadUrlRequest);
+  // XMLHttpRequest rather than fetch: it reports upload progress on slow connections.
+  await new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', up.uploadUrl);
+    xhr.setRequestHeader('content-type', file.type);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300
+      ? resolve()
+      : reject(new ApiError(xhr.status, 'UPLOAD_FAILED', 'The file could not be uploaded.')));
+    xhr.onerror = () => reject(new ApiError(0, 'UPLOAD_FAILED', 'The file could not be uploaded. Check the connection.'));
+    xhr.send(file);
+  });
+  return send<DocumentInfo>('POST', `/businesses/${businessId}/documents/${up.documentId}/complete`, {
+    uploadToken: up.uploadToken, ...details,
+  } satisfies CompleteUploadRequest);
+}

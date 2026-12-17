@@ -104,6 +104,9 @@ where blank.id = '01930000-0000-7000-8000-000000000004'
 on conflict do nothing;
 
 -- migrate:down
+-- Entries keep their amounts but lose the category (the categories themselves go).
+update public.money_entry set category_id = null
+where category_id in (select id from public.list_option where list_key in ('money_category_in', 'money_category_out'));
 delete from public.list_option where list_key in ('money_category_in', 'money_category_out');
 update public.template set config = config - 'moneyCategories' where account_id is null;
 

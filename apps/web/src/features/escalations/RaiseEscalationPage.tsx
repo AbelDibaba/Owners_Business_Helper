@@ -6,6 +6,7 @@ import { ESCALATION_TYPES, PRIORITIES, type CreateEscalationRequest, type MeResp
 import { ApiError, getModules, raiseEscalation } from '../../lib/api.ts';
 import { useSelectedBusiness } from '../../lib/selected-business.ts';
 import { Button, ErrorText, Field, SelectField } from '../../components/ui.tsx';
+import { PendingFiles, sendFile, useUploadError } from '../documents/Attachments.tsx';
 
 // Raise an escalation (API POST /businesses/{id}/escalations; PRD ESC-1). Attachments come with
 // documents in Week 3.
@@ -31,6 +32,10 @@ export function RaiseEscalationPage() {
   const [amount, setAmount] = useState('');
   const [priority, setPriority] = useState<CreateEscalationRequest['priority']>('normal');
   const [error, setError] = useState('');
+  // Attachments (ESC-1, Day 12): picked here, sent once the escalation exists.
+  const [files, setFiles] = useState<File[]>([]);
+  const [sending, setSending] = useState('');
+  const uploadError = useUploadError();
 
   const raise = useMutation({
     mutationFn: () =>
@@ -38,9 +43,19 @@ export function RaiseEscalationPage() {
         type, title: title.trim(), priority, description: description.trim() || null,
         amount: amount.replace(/[,\s]/g, '') || null,
       }),
-    onSuccess: (e) => {
+    onSuccess: async (e) => {
       queryClient.invalidateQueries({ queryKey: ['escalations'] });
-      navigate(`/businesses/${e.businessId}/escalations/${e.id}`);
+      let failed = '';
+      for (const [i, file] of files.entries()) {
+        setSending(t('documents.sending', { n: i + 1, total: files.length }));
+        try {
+          await sendFile(e.businessId, 'escalation', e.id, file);
+        } catch (err) {
+          failed = `${file.name}: ${uploadError(err)}`;
+          break;
+        }
+      }
+      navigate(`/businesses/${e.businessId}/escalations/${e.id}`, { state: failed ? { uploadError: failed } : null });
     },
     onError: (err) => {
       if (err instanceof ApiError && err.status === 403) setError(t('escalations.cannotRaise'));
@@ -114,8 +129,11 @@ export function RaiseEscalationPage() {
         onChange={(e) => setPriority(e.target.value as CreateEscalationRequest['priority'])}
         options={PRIORITIES.map((p) => ({ value: p, label: t(`escalations.priorities.${p}`) }))}
       />
+      {businessId && <PendingFiles files={files} onChange={setFiles} label={t('documents.add')} />}
       <ErrorText>{error}</ErrorText>
-      <Button type="submit" disabled={raise.isPending || !businessId}>{raise.isPending ? t('saving') : t('escalations.send')}</Button>
+      <Button type="submit" disabled={raise.isPending || !!sending || !businessId}>
+        {sending || (raise.isPending ? t('saving') : t('escalations.send'))}
+      </Button>
     </form>
   );
 }

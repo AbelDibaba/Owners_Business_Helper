@@ -11,6 +11,7 @@ import { ownsBusiness, isOwner } from '../businesses/common.ts';
 import { DueDate, TaskStatusBadge, canEditTasks, spaceName, useAssignees } from './common.tsx';
 import { TaskFields, type TaskDraft } from './TaskFields.tsx';
 import { useConfirm } from '../../components/ConfirmDialog.tsx';
+import { Attachments } from '../documents/Attachments.tsx';
 
 // One task: status buttons for the assignee, edit for people with tasks.edit, and its history
 // (API GET/PATCH .../tasks/{id}, POST .../complete; PRD TSK-1, ACT-1). `businessId` may be "general".
@@ -173,6 +174,8 @@ export function TaskPage() {
         </div>
       )}
 
+      {/* Files live in a business; the owner's General space has none. */}
+      {space !== 'general' && <Attachments businessId={space} recordType="task" recordId={taskId} />}
       <History items={history.data} hideSummaryFor={['created']} />
     </section>
   );

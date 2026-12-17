@@ -9,9 +9,11 @@ import { Button, ErrorText, SelectField } from '../../components/ui.tsx';
 import { useConfirm } from '../../components/ConfirmDialog.tsx';
 import { addisToday, canRecordMoney, formatMoney, useChannelLabel } from './common.tsx';
 import { MoneyFields, cleanAmount, cleanRate, emptyMoneyDraft } from './MoneyFields.tsx';
+import { PendingFiles, sendFile, useUploadError } from '../documents/Attachments.tsx';
 
 // Record money in or out (API POST /businesses/{id}/money-entries; PRD MNY-1, CNF-6). People
 // without money visibility may record too (agreed on Day 11). A likely duplicate asks "save anyway?".
+// Receipt photos (Day 12) are picked here and sent once the entry is saved.
 export function NewMoneyPage() {
   const { t } = useTranslation();
   const me = useOutletContext<MeResponse>();
@@ -35,6 +37,9 @@ export function NewMoneyPage() {
   const [error, setError] = useState('');
   // One id per entry, so a retry after a lost answer never records it twice.
   const [entryId, setEntryId] = useState(() => crypto.randomUUID());
+  const [files, setFiles] = useState<File[]>([]);
+  const [sending, setSending] = useState('');
+  const uploadError = useUploadError();
 
   const describe = (e: MoneyEntry) =>
     [formatMoney(e.amount.amount, e.amount.currency), channelLabel(e.channel), e.enteredBy?.name].filter(Boolean).join(' · ');
@@ -54,8 +59,18 @@ export function NewMoneyPage() {
       referenceNo: draft.referenceNo.trim() || null,
       confirmDuplicate,
     }),
-    onSuccess: (entry) => {
+    onSuccess: async (entry) => {
       queryClient.invalidateQueries({ queryKey: ['money'] });
+      // The entry is saved; now its receipts. If one fails, open the entry so it can be added again there.
+      for (const [i, file] of files.entries()) {
+        setSending(t('documents.sending', { n: i + 1, total: files.length }));
+        try {
+          await sendFile(entry.businessId, 'money_entry', entry.id, file, { docType: 'receipt' });
+        } catch (err) {
+          navigate(`/businesses/${entry.businessId}/money/${entry.id}`, { state: { uploadError: `${file.name}: ${uploadError(err)}` } });
+          return;
+        }
+      }
       navigate(`/money?day=${entry.entryDate}`);
     },
     onError: async (err) => {
@@ -103,8 +118,11 @@ export function NewMoneyPage() {
           options={businesses} />
       )}
       {businessId && <MoneyFields businessId={businessId} draft={draft} onChange={(d) => { setDraft(d); setEntryId(crypto.randomUUID()); }} idPrefix="money" />}
+      {businessId && <PendingFiles files={files} onChange={setFiles} label={t('documents.addReceipt')} />}
       <ErrorText>{error}</ErrorText>
-      <Button type="submit" disabled={save.isPending || !businessId}>{save.isPending ? t('saving') : t('money.save')}</Button>
+      <Button type="submit" disabled={save.isPending || !!sending || !businessId}>
+        {sending || (save.isPending ? t('saving') : t('money.save'))}
+      </Button>
     </form>
   );
 }
