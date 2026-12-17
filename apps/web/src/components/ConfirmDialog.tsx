@@ -47,7 +47,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           <AlertDialogContent>
             <AlertDialogTitle>{options.title}</AlertDialogTitle>
             {options.description
-              ? <AlertDialogDescription>{options.description}</AlertDialogDescription>
+              ? <AlertDialogDescription className="whitespace-pre-line">{options.description}</AlertDialogDescription>
               : <AlertDialogDescription className="sr-only">{options.title}</AlertDialogDescription>}
             <AlertDialogFooter>
               <AlertDialogCancel>{options.cancelLabel ?? t('confirmDialog.goBack')}</AlertDialogCancel>

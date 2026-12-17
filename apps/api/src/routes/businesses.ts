@@ -225,6 +225,17 @@ export function businessRoutes(
            values ($1, $2, $3, $4, $4, clock_timestamp())`,
           [uuidv7(), id, title, userId]);
       }
+      // Money categories from the template (the Blank template's list when there is none), Day 11.
+      await db.query(
+        `insert into list_option (id, account_id, business_id, list_key, value, label_en, label_am, sort_order, created_by, updated_by)
+         select gen_random_uuid(), $2, $1, 'money_category_' || d.dir, c.item ->> 0, c.item ->> 1, c.item ->> 2, c.ord::int, $4, $4
+         from template blank
+         left join template t on t.id = $3
+         cross join (values ('in'), ('out')) d (dir)
+         cross join lateral jsonb_array_elements(
+           coalesce(t.config -> 'moneyCategories', blank.config -> 'moneyCategories') -> d.dir) with ordinality c (item, ord)
+         where blank.id = '01930000-0000-7000-8000-000000000004'`,
+        [id, accountId, template?.id ?? null, userId]);
       for (const loc of body.locations ?? []) {
         await db.query(
           `insert into location (id, business_id, name, type, town, address, created_by, updated_by)
