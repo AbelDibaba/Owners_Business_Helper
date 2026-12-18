@@ -139,7 +139,7 @@ test('an overdue task of mine shows on Today, under Mine and under Overdue', asy
   await expect(page.getByText(/Overdue since/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Today', exact: true }).click();
-  const card = page.getByRole('list', { name: 'My tasks' });
+  const card = page.getByRole('list', { name: 'Due and overdue' });
   await expect(card).toContainText(title);
   await expect(page.getByText(/\d+ overdue/)).toBeVisible();
 
@@ -156,6 +156,6 @@ test('an overdue task of mine shows on Today, under Mine and under Overdue', asy
   await page.getByRole('button', { name: 'Mark done' }).click();
   await expect(page.getByText('Done', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Today', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Due and overdue' })).toBeVisible();
   await expect(page.getByText(title)).toHaveCount(0);
 });

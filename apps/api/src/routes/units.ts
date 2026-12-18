@@ -19,6 +19,7 @@ import {
   moveUnitRequestSchema,
   receiveOrderRequestSchema,
   receiveOrderResponseSchema,
+  unitCountsQuerySchema,
   unitCountsSchema,
   unitListQuerySchema,
   unitSchema,
@@ -296,15 +297,18 @@ export function unitRoutes(
   v1.get('/businesses/:businessId/units/summary', {
     ...pre,
     schema: {
-      tags, summary: 'Number of units per status (used by the Today card)',
-      params: businessParams, response: { 200: json(unitCountsSchema), ...common },
+      tags, summary: 'Number of units per status (used by the Today card); `?locationId=` narrows it to one location',
+      params: businessParams, querystring: json(unitCountsQuerySchema, 'input'), response: { 200: json(unitCountsSchema), ...common },
     },
   }, async (req) => {
     const { businessId } = req.params as { businessId: string };
+    const q = parse(unitCountsQuerySchema, req.query);
     return run(req, async (db) => {
       await checkAccess(db, businessId, 'member');
       const { rows } = await db.query(
-        `select status, count(*)::int as n from unit where business_id = $1 and archived_at is null group by status`, [businessId]);
+        `select status, count(*)::int as n from unit
+         where business_id = $1 and archived_at is null and ($2::uuid is null or location_id = $2)
+         group by status`, [businessId, q.locationId ?? null]);
       const counts = Object.fromEntries(UNIT_STATUSES.map((s) => [s, 0])) as Record<UnitStatus, number>;
       for (const r of rows) counts[r.status as UnitStatus] = r.n;
       return { businessId, counts, total: rows.reduce((t, r) => t + r.n, 0) };

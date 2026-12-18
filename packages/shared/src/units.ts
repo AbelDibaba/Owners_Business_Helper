@@ -141,6 +141,11 @@ export const unitListQuerySchema = z.object({
 });
 export type UnitListQuery = z.input<typeof unitListQuerySchema>;
 
+export const unitCountsQuerySchema = z.object({
+  /** "Where I am" on Today: count only the units at this location. */
+  locationId: id.optional(),
+});
+
 export const unitCountsSchema = z.object({
   businessId: id,
   /** Units per status (archived ones left out). */

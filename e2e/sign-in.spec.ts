@@ -17,7 +17,7 @@ const businessCards = (page: Page) => page.getByRole('list', { name: 'Your busin
 test('the owner signs in, sees his businesses, switches business and language, and signs out', async ({ page }) => {
   await signIn(page, OWNER.phone, OWNER.password);
 
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(businessCards(page)).toHaveCount(3);
   await expect(businessCards(page).first()).toContainText('Role: Owner');
 
@@ -29,7 +29,7 @@ test('the owner signs in, sees his businesses, switches business and language, a
   await page.getByRole('link', { name: 'More' }).click();
   await page.getByRole('button', { name: 'አማርኛ' }).click();
   await page.getByRole('link', { name: 'ዛሬ' }).click();
-  await expect(page.getByRole('heading', { name: 'ዛሬ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ዛሬ', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'ተጨማሪ' }).click();
   await page.getByRole('button', { name: 'English' }).click();
 
@@ -62,11 +62,11 @@ test('a manager with a temporary password must choose a new one, then sees only 
   await page.getByLabel('New password again').fill('manager-own-pass');
   await page.getByRole('button', { name: 'Save password' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(businessCards(page)).toHaveCount(1);
   await expect(businessCards(page)).toContainText('Sanpolo EV');
   await expect(businessCards(page)).toContainText('Cannot see money');
-  // Staff land on their own tasks: no "Waiting for me" (they do not decide).
-  await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
+  // Staff land on what is due: no "Waiting for me" (they do not decide).
+  await expect(page.getByRole('heading', { name: 'Due and overdue' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Waiting for me/ })).toHaveCount(0);
 });
