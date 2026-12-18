@@ -16,6 +16,8 @@ const MODULE_OF: Record<DocumentRecordType, string> = {
   task: 'tasks',
   contact: 'contacts',
   quick_log: 'notes',
+  pipeline_record: 'pipelines',
+  purchase_order: 'pipelines',
 };
 
 /** May add a file to a record of this type (the server checks again, including that the record is visible). */

@@ -83,7 +83,10 @@ async function loadNote(db: Db, space: Space, id: string) {
 const fieldError = (path: string, message: string) =>
   new HttpError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', { fields: [{ path, message }] });
 
-const RECORD_TABLE: Record<NoteRecordType, string> = { money_entry: 'money_entry', task: 'task', escalation: 'escalation', contact: 'contact' };
+const RECORD_TABLE: Record<NoteRecordType, string> = {
+  money_entry: 'money_entry', task: 'task', escalation: 'escalation', contact: 'contact',
+  pipeline_record: 'pipeline_record', purchase_order: 'purchase_order',
+};
 
 /** The record must be in this space and visible to the user (its own rules decide); 404 otherwise. */
 async function checkRecord(db: Db, space: Space, recordType: NoteRecordType, recordId: string) {

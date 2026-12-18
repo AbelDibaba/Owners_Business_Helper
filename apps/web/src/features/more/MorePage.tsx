@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext } from 'react-router';
-import { BookUser, ChevronRight, FileText, Gavel, ListChecks, LogOut, NotebookPen, ShieldCheck, Wallet } from 'lucide-react';
+import { BookUser, ChevronRight, ClipboardList, FileText, Gavel, ListChecks, LogOut, NotebookPen, ShieldCheck, Ship, Wallet } from 'lucide-react';
 import { moneyBusinesses } from '../money/common.tsx';
 import type { MeResponse } from '@obh/shared';
 import { isOwner } from '../businesses/common.ts';
@@ -20,6 +20,8 @@ export function MorePage() {
       { to: '/decisions', label: t('notes.decisionsTitle'), Icon: Gavel },
       { to: '/contacts', label: t('contacts.title'), Icon: BookUser },
       { to: '/documents', label: t('documents.title'), Icon: FileText },
+      { to: '/shipments', label: t('shipments.title'), Icon: Ship },
+      { to: '/purchase-orders', label: t('orders.title'), Icon: ClipboardList },
     ] : []),
     ...(isOwner(me) ? [{ to: '/roles', label: t('roles.title'), Icon: ShieldCheck }] : []),
   ];

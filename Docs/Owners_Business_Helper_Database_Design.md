@@ -92,7 +92,7 @@ Operations tables are general too: an EV shipment is a `pipeline_record`, a baja
 
 | Table | Purpose | Key columns |
 | --- | --- | --- |
-| `purchase_order` | Orders to Chinese exporters, local assemblers or bottling plants | `id`, `business_id`, `code`, `supplier_contact_id`, `sourcing_type` (import, local\_purchase, other; from `list_option`), `pipeline_record_id` (null when no pipeline is used), `order_date`, `currency`, `total`, `payment_method` (LC, bank\_permit, prepaid, credit, other), `status`, `custom` |
+| `purchase_order` | Orders to Chinese exporters, local assemblers or bottling plants | `id`, `business_id`, `code`, `supplier_contact_id`, `sourcing_type` (import, local\_purchase, other; from `list_option`), `pipeline_record_id` (null when no pipeline is used), `order_date`, `currency`, `total`, `payment_method` (LC, bank\_permit, prepaid, credit, other), `status` (open, received, cancelled), `custom` |
 | `purchase_order_line` | Items ordered | `purchase_order_id`, `product_id`, `quantity`, `unit_price` |
 | `pipeline_def` | A staged flow the owner defines | `id`, `business_id`, `name` (EV shipment, dealer onboarding, new company setup), `record_label`, `code_prefix` (start of its records' codes, e.g. SH for SH-012) |
 | `pipeline_stage` | Its stages | `id`, `pipeline_def_id`, `name`, `sort_order`, `max_days` (alert limit), `required_doc_types` text\[\], `is_optional`, `is_final`, `applies_to_sourcing` text\[\] (null = all) |

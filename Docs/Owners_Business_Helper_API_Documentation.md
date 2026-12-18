@@ -307,7 +307,7 @@ The app then calls `.../confirm` on the existing entry, or `.../correct` with th
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET, POST | `/businesses/{businessId}/purchase-orders` | Orders to suppliers, local assemblers or plants (with lines). `sourcingType`: import, local_purchase, other; an import can start a shipment pipeline record with `createPipelineRecord: true`. Filters `status`, `supplierId`, `sourcingType` |
+| GET, POST | `/businesses/{businessId}/purchase-orders` | Orders to suppliers, local assemblers or plants (with lines: `productId`, `quantity`, `unitPrice`; `total` is worked out from the lines). `sourcingType`: import, local_purchase, other. `pipelineId` starts a pipeline record (shipment) for the order in that pipeline; the app suggests "Import from China" for imports and "Local assembler" for local purchases, and any order may have none. Filters `status`, `supplierId`, `sourcingType` |
 | GET, PATCH, DELETE | `/businesses/{businessId}/purchase-orders/{id}` | One order |
 | POST | `/businesses/{businessId}/purchase-orders/{id}/receive` | Receive goods: creates stock movements or units at a location |
 | GET, POST | `/businesses/{businessId}/products` | Products (bajaj models, spare parts, drink products) |
@@ -435,7 +435,7 @@ Each endpoint requires a module and an action. The API checks the user's role in
 
 Attachments: a user may attach a document to a record they can see if they have the documents create right or the create right of that record's module (for example `money.create` for a money entry). Documents on the business itself (licenses, contracts) need the documents create right. A document follows its record: on a money entry or a task it is visible only to users who can see that record. The uploader, or a user with the documents edit right, may change or archive it.
 
-Notes and decisions follow their record the same way: a note on a money entry, task, escalation or contact is visible only to users who can see that record, and notes on the business itself (or in the General space) to its members (the owner). Writing one needs the notes create right; its author, or a user with the notes edit right, may change or archive it. Quick logs are notes too but are listed separately (see §6 "Quick log"); the `/notes` list leaves them out.
+Notes and decisions follow their record the same way: a note on a money entry, task, escalation, contact, pipeline record (shipment) or purchase order is visible only to users who can see that record, and notes on the business itself (or in the General space) to its members (the owner). Writing one needs the notes create right; its author, or a user with the notes edit right, may change or archive it. Quick logs are notes too but are listed separately (see §6 "Quick log"); the `/notes` list leaves them out.
 
 Outside parties (e.g. the clearing agent) see only records listed in their access grants, and only the actions granted.
 

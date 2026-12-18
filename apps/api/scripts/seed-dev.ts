@@ -122,6 +122,17 @@ try {
        and s.account_id in (select id from account where name = $1)
      on conflict do nothing`,
     [DEV_ACCOUNT]);
+  // Starter sourcing types (Day 17) for each sample business, when missing.
+  await workerPool.query(
+    `insert into list_option (account_id, business_id, list_key, value, label_en, label_am, sort_order)
+     select b.account_id, b.id, 'sourcing_type', c.item ->> 0, c.item ->> 1, c.item ->> 2, c.ord::int
+     from business b
+     cross join template blank
+     cross join lateral jsonb_array_elements(blank.config -> 'sourcingTypes') with ordinality c (item, ord)
+     where blank.id = '01930000-0000-7000-8000-000000000004' and b.archived_at is null
+       and b.account_id in (select id from account where name = $1)
+     on conflict do nothing`,
+    [DEV_ACCOUNT]);
   // Ready-made pipelines (Day 16) for sample businesses whose template lists them, when they have none.
   await workerPool.query(
     `select private.add_ready_made_pipeline(b.id, k.key, a.owner_user_id)
@@ -143,6 +154,26 @@ try {
                         ('supplier', 'MOHA Hawassa plant', 'MOHA Soft Drinks', '+251462000103', 'Hawassa')) v (type, name, company, phone, town)
      where b.name = 'Soft Drinks Distribution' and b.account_id in (select id from account where name = $1)
        and not exists (select 1 from contact c where c.business_id = b.id)`,
+    [DEV_ACCOUNT]);
+  // Sample contacts and bajaj models for the EV business (Day 17), once.
+  await workerPool.query(
+    `insert into contact (account_id, business_id, type, name, company, phone, town)
+     select b.account_id, b.id, v.type, v.name, v.company, v.phone, v.town
+     from business b
+     cross join (values ('supplier', 'Sample China Exporter', 'Sample EV Export Co.', null, 'China'),
+                        ('assembler', 'Sample Local Assembler', 'Sample Assembly PLC', '+251116000201', 'Addis Ababa'),
+                        ('clearing_agent', 'Kidus Clearing', null, '+251916000202', 'Modjo')) v (type, name, company, phone, town)
+     where b.name = 'Sanpolo EV' and b.account_id in (select id from account where name = $1)
+       and not exists (select 1 from contact c where c.business_id = b.id)`,
+    [DEV_ACCOUNT]);
+  await workerPool.query(
+    `insert into product (business_id, name, sku, tracking, uom, default_price, created_by, updated_by)
+     select b.id, v.name, v.sku, 'unit', 'piece', v.price, a.owner_user_id, a.owner_user_id
+     from business b
+     join account a on a.id = b.account_id
+     cross join (values ('Passenger e-bajaj', 'EVP-3', 450000), ('Cargo e-bajaj', 'EVC-1', 520000)) v (name, sku, price)
+     where b.name = 'Sanpolo EV' and a.name = $1
+       and not exists (select 1 from product p where p.business_id = b.id)`,
     [DEV_ACCOUNT]);
   // Colours and icons for the sample businesses (only while still on the defaults).
   const looks: Record<string, [string, string]> = {

@@ -18,6 +18,8 @@ import { contactRoutes } from './routes/contacts.ts';
 import { quickLogRoutes } from './routes/quick-logs.ts';
 import { noteRoutes } from './routes/notes.ts';
 import { pipelineRoutes } from './routes/pipelines.ts';
+import { productRoutes } from './routes/products.ts';
+import { shipmentRoutes } from './routes/shipments.ts';
 import type { Storage } from './storage.ts';
 
 export const API_VERSION = '0.1.0';
@@ -165,6 +167,8 @@ export function buildApp(opts: {
       quickLogRoutes(v1, { apiPool, requireUser });
       noteRoutes(v1, { apiPool, requireUser });
       pipelineRoutes(v1, { apiPool, requireUser });
+      productRoutes(v1, { apiPool, requireUser });
+      shipmentRoutes(v1, { apiPool, requireUser });
       documentRoutes(v1, { apiPool, requireUser, storage: opts.storage ?? null, secret: opts.secret ?? '' });
       if (opts.workerPool) memberRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser });
     },

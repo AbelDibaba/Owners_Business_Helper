@@ -44,6 +44,8 @@ const MODULE_OF: Record<DocumentRecordType, string> = {
   task: 'tasks',
   contact: 'contacts',
   quick_log: 'notes',
+  pipeline_record: 'pipelines',
+  purchase_order: 'pipelines',
 };
 
 const DOC_SELECT = `
