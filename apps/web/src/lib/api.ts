@@ -14,6 +14,7 @@ import {
   type UpdateLocationRequest,
   type TodayResponse,
   type MoneyTodayResponse,
+  type BusinessCardsResponse,
   type CreateRoleRequest,
   type InviteMemberRequest,
   type InviteMemberResponse,
@@ -432,6 +433,8 @@ const dashQuery = (q: Record<string, string | null | undefined>) => {
 };
 export const getToday = (q: { businessId?: string | null; locationId?: string | null }) =>
   get<TodayResponse>(`/dashboard/today${dashQuery(q)}`);
+export const getBusinessCards = (q: { businessId?: string | null; locationId?: string | null }) =>
+  get<BusinessCardsResponse>(`/dashboard/businesses${dashQuery(q)}`);
 export const getMoneyToday = (q: { businessId?: string | null; locationId?: string | null; date?: string }) =>
   get<MoneyTodayResponse>(`/dashboard/money${dashQuery(q)}`);
 export const getUnit = (businessId: string, id: string) => get<Unit>(`/businesses/${businessId}/units/${id}`);

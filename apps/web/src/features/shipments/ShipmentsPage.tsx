@@ -1,3 +1,4 @@
+import { useBothDays } from '../../lib/dates.ts';
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +13,7 @@ import { ShipmentStatusBadge, canAddShipments, shipmentName, usePipelineBusiness
 // step 3, PIP-1). Filters by pipeline and status; the business is in the address (?business=…).
 export function ShipmentsPage() {
   const { t } = useTranslation();
+  const both = useBothDays();
   const me = useOutletContext<MeResponse>();
   const businesses = usePipelineBusinesses(me);
   const [selected] = useSelectedBusiness();
@@ -81,7 +83,7 @@ export function ShipmentsPage() {
                 </span>
                 <span className="text-sm text-muted-foreground">
                   {s.pipeline.name} · {s.currentStage
-                    ? t('shipments.atStage', { stage: s.currentStage.name, date: s.currentStageSince ? dayLabel(s.currentStageSince) : '' })
+                    ? t('shipments.atStage', { stage: s.currentStage.name, date: s.currentStageSince ? both(s.currentStageSince, { year: false }) : '' })
                     : t('shipments.noStageYet')}
                 </span>
               </Link>

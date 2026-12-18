@@ -1,3 +1,4 @@
+import { useBothDays } from '../../lib/dates.ts';
 import { useTranslation } from 'react-i18next';
 import { useQueries } from '@tanstack/react-query';
 import { GENERAL, type MeResponse, type Task, type TaskListQuery } from '@obh/shared';
@@ -16,8 +17,9 @@ export function TaskStatusBadge({ status }: { status: Task['status'] }) {
 /** "Due 17 Dec" (red when overdue), or nothing without a due date. */
 export function DueDate({ task }: { task: Pick<Task, 'dueDate' | 'overdue'> }) {
   const { t } = useTranslation();
+  const both = useBothDays();
   if (!task.dueDate) return null;
-  const date = new Date(`${task.dueDate}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const date = both(task.dueDate, { year: false });
   return (
     <span className={task.overdue ? 'font-medium text-urgent' : ''}>
       {task.overdue ? t('tasks.overdueOn', { date }) : t('tasks.dueOn', { date })}

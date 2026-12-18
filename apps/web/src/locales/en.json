@@ -68,7 +68,23 @@
     "balance": "Balance",
     "ownEntriesOnly": "Only what you recorded",
     "channelLine": "{{channel}}: in {{in}}, out {{out}}",
-    "noMoneyYet": "Nothing recorded yet today."
+    "noMoneyYet": "Nothing recorded yet today.",
+    "card": {
+      "openEscalations_one": "{{count}} open escalation",
+      "openEscalations_other": "{{count}} open escalations",
+      "overdueTasks_one": "{{count}} overdue task",
+      "overdueTasks_other": "{{count}} overdue tasks",
+      "documentsExpiring_one": "{{count}} document expiring",
+      "documentsExpiring_other": "{{count}} documents expiring",
+      "setup": "Setup: {{done}} of {{total}} done",
+      "figures": "{{name}} figures",
+      "thisWeek": "This week:",
+      "week": "in {{in}} · out {{out}} · balance {{balance}}",
+      "shipments_one": "{{count}} active shipment",
+      "shipments_other": "{{count}} active shipments",
+      "byStage": "Shipments by stage",
+      "tiedUp": "In open orders: {{amounts}}"
+    }
   },
   "loading": "Loading…",
   "loadFailed": "Could not load. Check your connection and try again.",

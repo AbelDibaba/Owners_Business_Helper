@@ -1,3 +1,4 @@
+import { useBothDays } from '../../lib/dates.ts';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext, useParams } from 'react-router';
@@ -66,6 +67,7 @@ function EntryFields({ value, onChange, contacts, idPrefix }: {
 // shipment now" while someone fills a form; a save elsewhere reloads the page.
 export function ShipmentPage() {
   const { t } = useTranslation();
+  const both = useBothDays();
   const { businessId = '', shipmentId = '' } = useParams();
   const me = useOutletContext<MeResponse>();
   const queryClient = useQueryClient();
@@ -269,7 +271,7 @@ export function ShipmentPage() {
                   </span>
                   {e && (
                     <span className="text-sm text-muted-foreground">
-                      {e.occurredOn && dayLabel(e.occurredOn)}
+                      {e.occurredOn && both(e.occurredOn)}
                       {' · '}{e.source.contact ? t('shipments.toldBy', { name: e.source.contact.name }) : e.enteredBy?.name}
                       {e.confirmedBy && <> · {t('shipments.confirmedBy', { name: e.confirmedBy.name ?? '' })}</>}
                       {e.note && <span className="block whitespace-pre-wrap text-foreground">{e.note}</span>}
@@ -328,7 +330,7 @@ export function ShipmentPage() {
               {earlier.map((e) => (
                 <li key={e.id} className="text-muted-foreground">
                   <span className="text-foreground">{e.stageName}</span>
-                  {e.occurredOn && <> · {dayLabel(e.occurredOn)}</>} · {who(e)} · {t(`shipments.entryStatus.${e.status}`)}
+                  {e.occurredOn && <> · {both(e.occurredOn)}</>} · {who(e)} · {t(`shipments.entryStatus.${e.status}`)}
                 </li>
               ))}
             </ul>

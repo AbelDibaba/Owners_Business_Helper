@@ -7,7 +7,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import pg from 'pg';
-import { moneyTodayResponseSchema, todayResponseSchema, type DueItem, type TodayResponse } from '@obh/shared';
+import {
+  businessCardsResponseSchema, etDate, moneyTodayResponseSchema, todayResponseSchema, type BusinessCardsResponse, type DueItem, type TodayResponse,
+} from '@obh/shared';
 import { buildApp } from '../src/app.ts';
 import { createAuth } from '../src/auth.ts';
 import { createUserWithProfile } from '../src/users.ts';
@@ -98,7 +100,14 @@ afterAll(async () => {
   await ownerDb.query(`delete from task where account_id = $1`, [accountId]);
   await ownerDb.query(`delete from escalation where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from stage_event where pipeline_record_id in (select id from pipeline_record where business_id = any($1))`, [biz]);
+  await ownerDb.query(`update purchase_order set pipeline_record_id = null where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from pipeline_record where business_id = any($1)`, [biz]);
+  await ownerDb.query(`delete from purchase_order_line where purchase_order_id in (select id from purchase_order where business_id = any($1))`, [biz]);
+  await ownerDb.query(`delete from purchase_order where business_id = any($1)`, [biz]);
+  await ownerDb.query(`delete from unit_movement where unit_id in (select id from unit where business_id = any($1))`, [biz]);
+  await ownerDb.query(`delete from unit where business_id = any($1)`, [biz]);
+  await ownerDb.query(`delete from product where business_id = any($1)`, [biz]);
+  await ownerDb.query(`delete from contact where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from pipeline_stage where pipeline_def_id in (select id from pipeline_def where business_id = any($1))`, [biz]);
   await ownerDb.query(`delete from pipeline_def where business_id = any($1)`, [biz]);
   await ownerDb.query(`delete from list_option where account_id = $1`, [accountId]);
@@ -125,6 +134,7 @@ describe('waiting for me', () => {
 
     const owner = await todayOf('owner');
     expect(owner.date).toBe(today);
+    expect(owner.etDate).toBe(etDate(today));
     expect(owner.waitingForMe.map((w) => w.title)).toEqual(['Pay the clearing agent', 'Broken fridge']);
     expect(owner.waitingForMe[0]).toMatchObject({
       type: 'escalation', businessName: 'Dash EV', priority: 'urgent', amount: { amount: '5000.00', currency: 'ETB' },
@@ -267,5 +277,67 @@ describe('where I am', () => {
 
   it('needs a signed-in user', async () => {
     expect((await request(app.server).get('/api/v1/dashboard/today')).status).toBe(401);
+  });
+});
+
+describe('business cards', () => {
+  const cardsOf = async (who: Who, query = '') => {
+    const res = await api(who).get(`/dashboard/businesses${query}`);
+    expect(res.status).toBe(200);
+    return businessCardsResponseSchema.parse(res.body) as BusinessCardsResponse;
+  };
+
+  it('one card per business with the common figures, and the EV figures where pipelines and units are on', async () => {
+    // An import order in USD that starts a shipment: its total is money tied up in an open shipment.
+    const pipelines = (await api('owner').get(ev('/pipelines'))).body.data as { id: string; codePrefix: string }[];
+    const supplier = (await api('owner').post(ev('/contacts'), { type: 'supplier', name: 'Dash Exporter' })).body.id;
+    const model = (await api('owner').post(ev('/products'), { name: 'Passenger e-bajaj', defaultPrice: '1000' })).body.id;
+    const order = await api('owner').post(ev('/purchase-orders'), {
+      supplierId: supplier, sourcingType: 'import', currency: 'USD', pipelineId: pipelines.find((p) => p.codePrefix === 'SH')!.id,
+      lines: [{ productId: model, quantity: '2', unitPrice: '1000' }],
+    });
+    expect(order.status).toBe(201);
+    await api('owner').post(ev('/units'), { productId: model, locationId: warehouse });
+
+    const cards = await cardsOf('owner');
+    expect(cards).toMatchObject({ date: today, etDate: etDate(today) });
+    expect(cards.businesses.map((b) => b.businessName)).toEqual(['Dash EV', 'Dash Drinks']);
+    const [evCard, drinks] = cards.businesses;
+    expect(evCard).toMatchObject({ openEscalations: 1, overdueTasks: 1, documentsExpiring: 0 });
+    expect(drinks).toMatchObject({ openEscalations: 1, overdueTasks: 0, documentsExpiring: 2, shipments: null, units: null });
+    expect(evCard!.checklist.done).toBeLessThanOrEqual(evCard!.checklist.total);
+
+    // Money this week (Monday to today, in ETB): yesterday's 999 counts only when it was this week.
+    const week = evCard!.moneyThisWeek!;
+    const withYesterday = week.from <= (await dayOffset(-1));
+    expect(week).toMatchObject({ ownEntriesOnly: false, out: '200.00', in: withYesterday ? '3799.00' : '2800.00' });
+
+    expect(evCard!.shipments).toEqual({
+      active: 4,
+      byStage: [
+        { pipelineName: 'Import from China', stage: null, count: 1 },
+        { pipelineName: 'Import from China', stage: 'At Modjo', count: 3 },
+      ],
+      tiedUp: [{ amount: '2000.00', currency: 'USD' }],
+    });
+    expect(evCard!.units).toMatchObject({ in_stock: 1, sold: 0 });
+  });
+
+  it('people who can\'t see money get their own week and no order totals', async () => {
+    const [evCard] = (await cardsOf('clerk')).businesses;
+    expect(evCard!.moneyThisWeek).toMatchObject({ ownEntriesOnly: true, in: '300.00' });
+    expect(evCard!.shipments!.tiedUp).toBeNull();
+    expect(evCard!.overdueTasks).toBe(1); // their own task
+    expect((await cardsOf('manager')).businesses[0]!.overdueTasks).toBe(0);
+  });
+
+  it('a location narrows the cards to its business, and money and units to the location', async () => {
+    const atDepot = await cardsOf('owner', `?locationId=${depot}`);
+    expect(atDepot.businesses.map((b) => b.businessName)).toEqual(['Dash Drinks']);
+    expect(atDepot.businesses[0]!.moneyThisWeek).toMatchObject({ in: '50.00' });
+    const elsewhere = await cardsOf('owner', `?businessId=${evId}`);
+    expect(elsewhere.businesses).toHaveLength(1);
+    const otherLoc = (await api('owner').post(ev('/locations'), { name: 'Hawassa showroom', type: 'showroom' })).body.id;
+    expect((await cardsOf('owner', `?locationId=${otherLoc}`)).businesses[0]!.units).toMatchObject({ in_stock: 0 });
   });
 });

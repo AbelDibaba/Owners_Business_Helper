@@ -68,7 +68,23 @@
     "balance": "ቀሪ",
     "ownEntriesOnly": "እርስዎ የመዘገቡት ብቻ",
     "channelLine": "{{channel}}፦ ገቢ {{in}}፣ ወጪ {{out}}",
-    "noMoneyYet": "ዛሬ እስካሁን ምንም አልተመዘገበም።"
+    "noMoneyYet": "ዛሬ እስካሁን ምንም አልተመዘገበም።",
+    "card": {
+      "openEscalations_one": "{{count}} ክፍት ጉዳይ",
+      "openEscalations_other": "{{count}} ክፍት ጉዳዮች",
+      "overdueTasks_one": "{{count}} ያለፈ ተግባር",
+      "overdueTasks_other": "{{count}} ያለፉ ተግባራት",
+      "documentsExpiring_one": "{{count}} ጊዜው የሚያበቃ ሰነድ",
+      "documentsExpiring_other": "{{count}} ጊዜያቸው የሚያበቃ ሰነዶች",
+      "setup": "ማቋቋሚያ፦ ከ{{total}} {{done}} ተጠናቋል",
+      "figures": "የ{{name}} አሃዞች",
+      "thisWeek": "በዚህ ሳምንት፦",
+      "week": "ገቢ {{in}} · ወጪ {{out}} · ቀሪ {{balance}}",
+      "shipments_one": "{{count}} ንቁ ጭነት",
+      "shipments_other": "{{count}} ንቁ ጭነቶች",
+      "byStage": "ጭነቶች በደረጃ",
+      "tiedUp": "በክፍት ትዕዛዞች ውስጥ፦ {{amounts}}"
+    }
   },
   "loading": "በመጫን ላይ…",
   "loadFailed": "መጫን አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
