@@ -54,6 +54,7 @@ export function NewMoneyPage() {
       channel: draft.channel || null,
       categoryId: draft.categoryId || null,
       locationId: draft.locationId || null,
+      contactId: draft.contactId || null,
       entryDate: draft.entryDate,
       description: draft.description.trim() || null,
       referenceNo: draft.referenceNo.trim() || null,
@@ -114,7 +115,7 @@ export function NewMoneyPage() {
       {!modulesLoading && businesses.length === 0 && <ErrorText>{t('money.noBusiness')}</ErrorText>}
       {businesses.length > 1 && (
         <SelectField id="money-business" label={t('layout.business')} value={businessId}
-          onChange={(e) => { setChosen(e.target.value); setDraft({ ...draft, categoryId: '', locationId: '' }); setEntryId(crypto.randomUUID()); }}
+          onChange={(e) => { setChosen(e.target.value); setDraft({ ...draft, categoryId: '', locationId: '', contactId: '' }); setEntryId(crypto.randomUUID()); }}
           options={businesses} />
       )}
       {businessId && <MoneyFields businessId={businessId} draft={draft} onChange={(d) => { setDraft(d); setEntryId(crypto.randomUUID()); }} idPrefix="money" />}

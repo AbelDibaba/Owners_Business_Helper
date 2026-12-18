@@ -14,6 +14,7 @@ const MODULE_OF: Record<DocumentRecordType, string> = {
   money_entry: 'money',
   escalation: 'escalations',
   task: 'tasks',
+  contact: 'contacts',
 };
 
 /** May add a file to a record of this type (the server checks again, including that the record is visible). */

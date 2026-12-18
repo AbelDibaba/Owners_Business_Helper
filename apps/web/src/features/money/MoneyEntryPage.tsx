@@ -9,6 +9,7 @@ import { useConfirm } from '../../components/ConfirmDialog.tsx';
 import { Amount, canEditMoney, formatMoney, useCategoryLabel, useChannelLabel } from './common.tsx';
 import { MoneyFields, cleanAmount, cleanRate, draftFromEntry, type MoneyDraft } from './MoneyFields.tsx';
 import { Attachments } from '../documents/Attachments.tsx';
+import { useContacts } from '../contacts/common.tsx';
 
 // One money entry (API GET/PATCH/DELETE /businesses/{id}/money-entries/{id}; PRD MNY-1). Correcting
 // and archiving need money visibility and money.edit (API_Documentation.md §13).
@@ -28,6 +29,7 @@ export function MoneyEntryPage() {
   const location = useLocation();
   const [error, setError] = useState<string>((location.state as { uploadError?: string } | null)?.uploadError ?? '');
   const canEdit = canEditMoney(me, businessId);
+  const contacts = useContacts(businessId);
 
   const saved = (e: MoneyEntry) => {
     queryClient.setQueryData(key, e);
@@ -43,6 +45,7 @@ export function MoneyEntryPage() {
       channel: d.channel || null,
       categoryId: d.categoryId || null,
       locationId: d.locationId || null,
+      contactId: d.contactId || null,
       entryDate: d.entryDate,
       description: d.description.trim() || null,
       referenceNo: d.referenceNo.trim() || null,
@@ -89,6 +92,7 @@ export function MoneyEntryPage() {
     [t('money.channel'), channelLabel(e.channel)],
     [t('money.category'), categoryLabel(e.category)],
     [t('money.location'), e.location?.name],
+    [t(e.direction === 'in' ? 'money.receivedFrom' : 'money.paidTo'), contacts.data?.find((c) => c.id === e.contactId)?.name],
     [t('money.rateShort'), e.fxRate ? `${Number(e.fxRate)} ETB / ${e.amount.currency} → ${formatMoney(e.amountEtb)}` : null],
     [t('money.reference'), e.referenceNo],
     [t('money.recordedBy'), e.enteredBy?.name],

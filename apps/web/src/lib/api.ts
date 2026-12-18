@@ -46,6 +46,11 @@ import {
   type UpdateDocumentRequest,
   type UploadUrlRequest,
   type UploadUrlResponse,
+  type Contact,
+  type ContactListQuery,
+  type ContactSummary,
+  type CreateContactRequest,
+  type UpdateContactRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -281,3 +286,24 @@ export async function uploadDocument(
     uploadToken: up.uploadToken, ...details,
   } satisfies CompleteUploadRequest);
 }
+
+// ---------------------------------------------------------------- contacts (API_Documentation.md §6 "Contacts")
+// `space` is a business id, or "general" for the owner's General space.
+
+/** Every contact for the query (all pages). */
+export async function listContacts(space: string, q: ContactListQuery = {}) {
+  const all: Contact[] = [];
+  let cursor: string | undefined;
+  do {
+    const res = await get<List<Contact>>(`/businesses/${space}/contacts${qs({ ...q, limit: 200, cursor } as Record<string, string | number | undefined>)}`);
+    all.push(...res.data);
+    cursor = res.nextCursor ?? undefined;
+  } while (cursor);
+  return all;
+}
+export const getContact = (space: string, id: string) => get<Contact>(`/businesses/${space}/contacts/${id}`);
+export const getContactSummary = (space: string, id: string) => get<ContactSummary>(`/businesses/${space}/contacts/${id}/summary`);
+export const createContact = (space: string, body: CreateContactRequest) => send<Contact>('POST', `/businesses/${space}/contacts`, body);
+export const updateContact = (space: string, id: string, body: UpdateContactRequest) =>
+  send<Contact>('PATCH', `/businesses/${space}/contacts/${id}`, body);
+export const archiveContact = (space: string, id: string) => send<Contact>('DELETE', `/businesses/${space}/contacts/${id}`);

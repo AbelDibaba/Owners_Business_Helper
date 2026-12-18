@@ -128,6 +128,7 @@ export function registerOpenApi(app: FastifyInstance, serverUrl: string) {
         { name: 'Escalations', description: 'Items needing the owner: raise, inbox, decisions' },
         { name: 'Tasks', description: 'Work to do: create, assign, due dates, complete (business or General)' },
         { name: 'Money', description: 'Money in and out per business; duplicate check' },
+        { name: 'Contacts', description: 'Suppliers, agents, transporters, dealers, shops; phone duplicate check; money with a contact' },
         { name: 'Documents', description: 'Photos and PDFs on any record: signed upload and download links, expiry dates' },
         { name: 'Activity', description: 'Who did what, and when' },
         { name: 'System', description: 'Health and monitoring' },

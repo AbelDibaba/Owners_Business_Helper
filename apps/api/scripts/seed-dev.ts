@@ -110,6 +110,29 @@ try {
        and b.account_id in (select id from account where name = $1)
        and not exists (select 1 from list_option l where l.business_id = b.id and l.list_key like 'money_category_%')`,
     [DEV_ACCOUNT]);
+  // Starter contact types (Day 13) for each sample business and the General space, when missing.
+  await workerPool.query(
+    `insert into list_option (account_id, business_id, list_key, value, label_en, label_am, sort_order)
+     select s.account_id, s.business_id, 'contact_type', c.item ->> 0, c.item ->> 1, c.item ->> 2, c.ord::int
+     from (select b.account_id, b.id as business_id from business b where b.archived_at is null
+           union all select a.id, null from account a) s
+     cross join template blank
+     cross join lateral jsonb_array_elements(blank.config -> 'contactTypes') with ordinality c (item, ord)
+     where blank.id = '01930000-0000-7000-8000-000000000004'
+       and s.account_id in (select id from account where name = $1)
+     on conflict do nothing`,
+    [DEV_ACCOUNT]);
+  // Sample contacts for the soft-drink business, once.
+  await workerPool.query(
+    `insert into contact (account_id, business_id, type, name, company, phone, town)
+     select b.account_id, b.id, v.type, v.name, v.company, v.phone, v.town
+     from business b
+     cross join (values ('transporter', 'Tesfaye Truck', 'Tesfaye Transport', '+251916000101', 'Hawassa'),
+                        ('shop', 'Meseret Shop', null, '+251916000102', 'Shashemene'),
+                        ('supplier', 'MOHA Hawassa plant', 'MOHA Soft Drinks', '+251462000103', 'Hawassa')) v (type, name, company, phone, town)
+     where b.name = 'Soft Drinks Distribution' and b.account_id in (select id from account where name = $1)
+       and not exists (select 1 from contact c where c.business_id = b.id)`,
+    [DEV_ACCOUNT]);
   // Colours and icons for the sample businesses (only while still on the defaults).
   const looks: Record<string, [string, string]> = {
     'Sanpolo EV': ['blue', 'bajaj'], 'Soft Drinks Distribution': ['magenta', 'bottle'], 'Hawassa SACCO': ['teal', 'bank'],
