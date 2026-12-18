@@ -6,6 +6,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
+  CONTACT_TYPE_LIST,
+  GENERAL,
   LIST_KEY,
   createListOptionRequestSchema,
   createMoneyEntryRequestSchema,
@@ -25,14 +27,15 @@ import { uuidv7 } from '@obh/shared/server';
 import { recordActivity } from '../activity.ts';
 import { withUser } from '../db.ts';
 import { HttpError, forbidden, notFound, parse } from '../http.ts';
+import { seedContactTypes } from '../starter-lists.ts';
 import { errorReply } from '../openapi.ts';
 import {
-  UUID, businessParams, checkAccess, childParams, common, conflict, iso, json, page, pick, requireModule, updateVersioned, type Db,
+  UUID, businessParams, checkAccess, childParams, common, conflict, iso, json, ownedAccountId, page, pick, requireModule, updateVersioned, type Db,
 } from './common.ts';
 
 const TODAY = `(now() at time zone 'Africa/Addis_Ababa')::date`;
 
-const ENTRY_SELECT = `
+export const ENTRY_SELECT = `
   select m.id, m.business_id, m.location_id, l.name as location_name, m.entry_date::text as entry_date, m.direction,
          m.amount::text as amount, m.currency, m.fx_rate::text as fx_rate, coalesce(m.amount_etb, m.amount)::text as amount_etb,
          m.channel, m.account_label, m.category_id, c.value as category_value, c.label_en as category_en,
@@ -44,7 +47,7 @@ const ENTRY_SELECT = `
   left join list_option c on c.id = m.category_id
   left join profile p on p.id = m.entered_by`;
 
-const toEntry = (r: any): MoneyEntry => ({
+export const toEntry = (r: any): MoneyEntry => ({
   id: r.id,
   businessId: r.business_id,
   location: r.location_id ? { id: r.location_id, name: r.location_name } : null,
@@ -139,10 +142,11 @@ export function moneyRoutes(
   const pre = { preHandler: requireUser };
   const tags = ['Money'];
   const entryParams = childParams('entryId');
-  const listParams = { type: 'object', properties: { businessId: { type: 'string', format: 'uuid' }, listKey: { type: 'string' } } };
+  const spaceParam = { type: 'string', description: 'A business id, or `general` for the owner\'s General space' };
+  const listParams = { type: 'object', properties: { businessId: spaceParam, listKey: { type: 'string' } } };
   const optionParams = {
     type: 'object',
-    properties: { businessId: { type: 'string', format: 'uuid' }, listKey: { type: 'string' }, optionId: { type: 'string', format: 'uuid' } },
+    properties: { businessId: spaceParam, listKey: { type: 'string' }, optionId: { type: 'string', format: 'uuid' } },
   };
   const rule422 = { 422: errorReply('Not allowed now (BUSINESS_RULE: module_off when Money is switched off)') };
   const duplicate = {
@@ -323,10 +327,26 @@ export function moneyRoutes(
 
   const badKey = (key: string) => { if (!LIST_KEY.test(key)) throw notFound('List'); };
 
+  /**
+   * Where a list lives: a business, or the owner's General space (`general`, Day 13: its contact
+   * types). General lists are the owner's; the starter contact types are added on first use.
+   */
+  async function listSpace(db: Db, param: string, userId: string, need: 'member' | 'owner') {
+    if (param === GENERAL) {
+      const accountId = await ownedAccountId(db, userId).catch(() => { throw notFound('Business'); });
+      return { accountId, businessId: null as string | null };
+    }
+    await checkAccess(db, param, need);
+    const { rows } = await db.query(`select account_id from business where id = $1`, [param]);
+    return { accountId: rows[0].account_id as string, businessId: param as string | null };
+  }
+  const SPACE = `account_id = $1 and business_id is not distinct from $2::uuid`;
+
   v1.get('/businesses/:businessId/lists/:listKey', {
     ...pre,
     schema: {
-      tags: ['Businesses'], summary: 'Options of a configurable list, e.g. money_category_in, money_category_out',
+      tags: ['Businesses'], summary: 'Options of a configurable list, e.g. money_category_in, money_category_out, contact_type',
+      description: '`businessId` may be `general` (the owner\'s General space).',
       params: listParams, querystring: json(listOptionsQuerySchema, 'input'), response: { 200: json(listOf(listOptionSchema)), ...common },
     },
   }, async (req) => {
@@ -334,11 +354,16 @@ export function moneyRoutes(
     const q = parse(listOptionsQuerySchema, req.query);
     badKey(listKey);
     return run(req, async (db) => {
-      await checkAccess(db, businessId, 'member');
-      const { rows } = await db.query(
+      const space = await listSpace(db, businessId, req.userId!, 'member');
+      const read = () => db.query(
         `select id, list_key, value, label_en, label_am, sort_order, is_active, version from list_option
-         where business_id = $1 and list_key = $2 and archived_at is null and ($3 or is_active)
-         order by sort_order, label_en`, [businessId, listKey, q.includeInactive ?? false]);
+         where ${SPACE} and list_key = $3 and archived_at is null and ($4 or is_active)
+         order by sort_order, label_en`, [space.accountId, space.businessId, listKey, q.includeInactive ?? false]);
+      let { rows } = await read();
+      if (rows.length === 0 && !space.businessId && listKey === CONTACT_TYPE_LIST) {
+        await seedContactTypes(db, space.accountId, null, req.userId!);
+        ({ rows } = await read());
+      }
       return { data: rows.map(toOption), nextCursor: null };
     });
   });
@@ -355,15 +380,14 @@ export function moneyRoutes(
     const { businessId, listKey } = req.params as { businessId: string; listKey: string };
     badKey(listKey);
     const option = await run(req, async (db) => {
-      await checkAccess(db, businessId, 'owner');
+      const space = await listSpace(db, businessId, req.userId!, 'owner');
       const value = body.value ?? (toValue(body.labelEn) || `option_${uuidv7().slice(-8)}`);
       const { rows } = await db.query(
         `insert into list_option (id, account_id, business_id, list_key, value, label_en, label_am, sort_order, created_by, updated_by)
-         select $1, b.account_id, b.id, $3, $4, $5, $6,
-                coalesce($7, (select coalesce(max(sort_order), 0) + 1 from list_option where business_id = b.id and list_key = $3)), $8, $8
-         from business b where b.id = $2
+         values ($3, $1, $2, $4, $5, $6, $7,
+                 coalesce($8, (select coalesce(max(sort_order), 0) + 1 from list_option where ${SPACE} and list_key = $4)), $9, $9)
          returning id, list_key, value, label_en, label_am, sort_order, is_active, version`,
-        [uuidv7(), businessId, listKey, value, body.labelEn, body.labelAm ?? null, body.sortOrder ?? null, req.userId!]);
+        [space.accountId, space.businessId, uuidv7(), listKey, value, body.labelEn, body.labelAm ?? null, body.sortOrder ?? null, req.userId!]);
       return toOption(rows[0]);
     });
     return reply.code(201).send(option);
@@ -381,11 +405,11 @@ export function moneyRoutes(
     badKey(listKey);
     if (!UUID.test(optionId)) throw notFound('Option');
     return run(req, async (db) => {
-      await checkAccess(db, businessId, 'owner');
+      const space = await listSpace(db, businessId, req.userId!, 'owner');
       const load = async () => {
         const { rows } = await db.query(
           `select id, list_key, value, label_en, label_am, sort_order, is_active, version from list_option
-           where id = $1 and business_id = $2 and list_key = $3 and archived_at is null`, [optionId, businessId, listKey]);
+           where id = $3 and ${SPACE} and list_key = $4 and archived_at is null`, [space.accountId, space.businessId, optionId, listKey]);
         return rows[0] ? toOption(rows[0]) : null;
       };
       if (!(await load())) throw notFound('Option');

@@ -59,7 +59,8 @@ export function MoneyCategoriesSection({ businessId }: { businessId: string }) {
   );
 }
 
-function CategoryRow({ businessId, option, onSaved }: { businessId: string; option: ListOption; onSaved: () => void }) {
+/** One option of a list: rename, hide or show (also used for contact types). */
+export function CategoryRow({ businessId, option, onSaved }: { businessId: string; option: ListOption; onSaved: () => void }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [labelEn, setLabelEn] = useState(option.labelEn ?? '');

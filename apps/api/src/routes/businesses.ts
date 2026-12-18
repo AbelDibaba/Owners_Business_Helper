@@ -34,6 +34,7 @@ import { HttpError, forbidden, notFound, parse } from '../http.ts';
 import {
   UUID, checkAccess, childParams, common, conflict, businessParams, iso, json, pick, updateVersioned, ymd, type Db,
 } from './common.ts';
+import { seedContactTypes } from '../starter-lists.ts';
 
 const tags = ['Businesses'];
 
@@ -236,6 +237,8 @@ export function businessRoutes(
            coalesce(t.config -> 'moneyCategories', blank.config -> 'moneyCategories') -> d.dir) with ordinality c (item, ord)
          where blank.id = '01930000-0000-7000-8000-000000000004'`,
         [id, accountId, template?.id ?? null, userId]);
+      // The starter contact types (Day 13).
+      await seedContactTypes(db, accountId, id, userId);
       for (const loc of body.locations ?? []) {
         await db.query(
           `insert into location (id, business_id, name, type, town, address, created_by, updated_by)

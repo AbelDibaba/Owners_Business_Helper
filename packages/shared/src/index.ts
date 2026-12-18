@@ -4,6 +4,7 @@ export * from './escalations.ts';
 export * from './tasks.ts';
 export * from './money.ts';
 export * from './documents.ts';
+export * from './contacts.ts';
 export { errorResponseSchema, type ErrorResponse } from './error.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export { toJsonSchema, validate, type FieldProblem } from './json-schema.ts';

@@ -11,3 +11,5 @@ update public.task set archived_at = now() where title like 'E2E %' and archived
 update public.money_entry set archived_at = now() where description like 'E2E %' and archived_at is null;
 -- Archives documents left behind by a browser test (titles start with "E2E ").
 update public.document set archived_at = now() where title like 'E2E %' and archived_at is null;
+-- Archives contacts left behind by a browser test (names start with "E2E ").
+update public.contact set archived_at = now() where name like 'E2E %' and archived_at is null;

@@ -7,6 +7,7 @@ import { Segmented } from '../../components/ui/segmented.tsx';
 import { Label, Textarea } from '../../components/ui/input.tsx';
 import { cn } from '../../lib/utils.ts';
 import { CURRENCIES, formatMoney, useCategoryLabel, useMoneyCategories } from './common.tsx';
+import { useContacts } from '../contacts/common.tsx';
 
 // The fields of a money entry, for recording and correcting (PRD MNY-1; design "Money": in/out,
 // ETB · USD · CNY, channel, category). Only direction and amount are required (PRD principle 9).
@@ -19,13 +20,15 @@ export type MoneyDraft = {
   channel: MoneyChannel | '';
   categoryId: string;
   locationId: string;
+  /** Who paid or was paid (Day 13). */
+  contactId: string;
   entryDate: string;
   description: string;
   referenceNo: string;
 };
 
 export const emptyMoneyDraft = (entryDate: string): MoneyDraft => ({
-  direction: 'in', amount: '', currency: 'ETB', fxRate: '', channel: 'cash', categoryId: '', locationId: '', entryDate,
+  direction: 'in', amount: '', currency: 'ETB', fxRate: '', channel: 'cash', categoryId: '', locationId: '', contactId: '', entryDate,
   description: '', referenceNo: '',
 });
 
@@ -37,6 +40,7 @@ export const draftFromEntry = (e: MoneyEntry): MoneyDraft => ({
   channel: e.channel ?? '',
   categoryId: e.category?.id ?? '',
   locationId: e.location?.id ?? '',
+  contactId: e.contactId ?? '',
   entryDate: e.entryDate,
   description: e.description ?? '',
   referenceNo: e.referenceNo ?? '',
@@ -84,6 +88,7 @@ export function MoneyFields({ businessId, draft, onChange, idPrefix }: {
   const categoryLabel = useCategoryLabel();
   const categories = useMoneyCategories(businessId, draft.direction);
   const locations = useQuery({ queryKey: ['locations', businessId], queryFn: () => listLocations(businessId), enabled: !!businessId });
+  const contacts = useContacts(businessId);
   const set = <K extends keyof MoneyDraft>(k: K, v: MoneyDraft[K]) => onChange({ ...draft, [k]: v });
   const amount = cleanAmount(draft.amount);
   const rate = cleanRate(draft.fxRate);
@@ -142,6 +147,17 @@ export function MoneyFields({ businessId, draft, onChange, idPrefix }: {
         onChange={(e) => set('categoryId', e.target.value)}
         options={[{ value: '', label: '—' }, ...(categories.data ?? []).map((c) => ({ value: c.id, label: categoryLabel(c) }))]}
       />
+      {(contacts.data?.length ?? 0) > 0 && (
+        <SelectField
+          id={`${idPrefix}-contact`}
+          label={t(draft.direction === 'in' ? 'money.receivedFrom' : 'money.paidTo')}
+          value={draft.contactId}
+          onChange={(e) => set('contactId', e.target.value)}
+          options={[{ value: '', label: '—' }, ...(contacts.data ?? [])
+            .filter((c) => !c.archivedAt || c.id === draft.contactId)
+            .map((c) => ({ value: c.id, label: c.company ? `${c.name} (${c.company})` : c.name }))]}
+        />
+      )}
       {(locations.data?.length ?? 0) > 0 && (
         <SelectField
           id={`${idPrefix}-location`}

@@ -48,7 +48,7 @@ All errors use one shape:
 | 404 | `NOT_FOUND` | Record does not exist or the user cannot see it |
 | 409 | `VERSION_CONFLICT` | `version` sent is out of date; `details.current` holds the record as it is now |
 | 409 | `STAGE_ALREADY_RECORDED` | The stage was already recorded; `details.existing` holds that entry |
-| 409 | `DUPLICATE_SUSPECTED` | A similar money entry exists; `details.matches` lists them. Resend with `confirmDuplicate: true` to save anyway |
+| 409 | `DUPLICATE_SUSPECTED` | A similar money entry or contact exists; `details.matches` lists them. Resend with `confirmDuplicate: true` to save anyway |
 | 409 | `ALREADY_EXISTS` | A unique value is taken (e.g. chassis number) |
 | 422 | `BUSINESS_RULE` | A rule is broken (e.g. credit limit exceeded, stock would go negative); `details.rule` names it |
 | 429 | `RATE_LIMITED` | Too many requests |
@@ -162,7 +162,7 @@ All paths below are under `/businesses/{businessId}`. Each resource supports `GE
 
 | Resource | Path | Extra endpoints and filters |
 | --- | --- | --- |
-| Contacts | `/contacts` | Filters `type`, `q`. `GET /contacts/{id}/summary` shows balances, open records and agreements for that contact |
+| Contacts | `/contacts` | Filters `type`, `q`. `GET /contacts/{id}/summary` shows balances, open records and agreements for that contact. A contact whose phone matches another contact's phone in the same business (or General space) answers `409 DUPLICATE_SUSPECTED`; resend with `confirmDuplicate: true` |
 | Escalations | `/escalations` | Filters `status`, `type`, `priority`. `POST /escalations/{id}/decision` (see below) |
 | Tasks | `/tasks` | Filters `assignee=me`, `status`, `due=today|overdue|week`. `POST /tasks/{id}/complete` |
 | Report forms | `/report-forms` | Owner defines fields and frequency |
