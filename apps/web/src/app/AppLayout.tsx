@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookUser, ClipboardList, FileText, Inbox, LayoutGrid, Gavel, ListChecks, LogOut, Menu, NotebookPen, Plus, ShieldCheck, Ship, Sun, Wallet, type LucideIcon } from 'lucide-react';
 import type { MeResponse } from '@obh/shared';
 import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
+import { closeLive } from '../lib/live.ts';
 import { setLanguage } from '../lib/i18n.ts';
 import { useSelectedBusiness } from '../lib/selected-business.ts';
 import { useBusinessLooks } from '../lib/businesses.ts';
@@ -25,6 +26,7 @@ export function useSignOut() {
   const queryClient = useQueryClient();
   return async () => {
     await signOut();
+    closeLive();
     queryClient.clear();
     navigate('/sign-in', { replace: true });
   };

@@ -162,6 +162,10 @@ export const stageEventSchema = z.object({
   enteredBy: person.nullable(),
   /** Where the news came from: the person themself, or an outside party by phone. */
   source: z.object({ type: z.enum(STAGE_SOURCE_TYPES).nullable(), contact: ref.nullable() }),
+  /** Who confirmed it (someone other than its author, Day 18). */
+  confirmedBy: person.nullable(),
+  /** The entry this one corrects, if any. */
+  correctsEventId: id.nullable(),
   createdAt: z.string(),
 });
 export type StageEvent = z.infer<typeof stageEventSchema>;
@@ -242,3 +246,24 @@ export const shipmentListQuerySchema = z.object({
   cursor,
 });
 export type ShipmentListQuery = z.input<typeof shipmentListQuerySchema>;
+
+// ---------------------------------------------------------------- Day 18: conflicts and pipeline changes
+// Agreed on Day 18: anyone who may record stages confirms someone else's entry and corrects or
+// cancels their own; the owner corrects or cancels any entry (CNF-4). A correction is a new entry and
+// the old one becomes `corrected`; a cancelled entry stays in history. A record keeps its code when
+// it moves to another pipeline; its earlier entries stay in its history.
+
+/** "Correct it with mine": a new entry for the same stage replaces this one. */
+export const correctStageRequestSchema = z.object({
+  id: id.optional(),
+  occurredOn: z.iso.date().nullable().optional(),
+  note: z.string().trim().max(2000).nullable().optional(),
+  source: z.object({ type: z.literal('outside_by_phone'), contactId: id }).nullable().optional(),
+});
+export type CorrectStageRequest = z.infer<typeof correctStageRequestSchema>;
+
+export const changePipelineRequestSchema = z.object({
+  version: z.number().int(),
+  pipelineId: id,
+});
+export type ChangePipelineRequest = z.infer<typeof changePipelineRequestSchema>;
