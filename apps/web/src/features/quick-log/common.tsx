@@ -42,6 +42,7 @@ export function recordPath(to: { recordType: string; recordId: string; businessI
   const space = to.businessId ?? GENERAL;
   if (to.recordType === 'money_entry') return `/businesses/${space}/money/${to.recordId}`;
   if (to.recordType === 'escalation') return `/businesses/${space}/escalations/${to.recordId}`;
+  if (to.recordType === 'unit') return `/businesses/${space}/units/${to.recordId}`;
   return `/businesses/${space}/tasks/${to.recordId}`;
 }
 

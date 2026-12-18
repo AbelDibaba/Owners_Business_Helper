@@ -34,6 +34,9 @@ import { ShipmentPage } from '../features/shipments/ShipmentPage.tsx';
 import { PurchaseOrdersPage } from '../features/shipments/PurchaseOrdersPage.tsx';
 import { NewPurchaseOrderPage } from '../features/shipments/NewPurchaseOrderPage.tsx';
 import { PurchaseOrderPage } from '../features/shipments/PurchaseOrderPage.tsx';
+import { UnitsPage } from '../features/units/UnitsPage.tsx';
+import { BulkUnitsPage, NewUnitPage } from '../features/units/NewUnitsPage.tsx';
+import { UnitPage } from '../features/units/UnitPage.tsx';
 import { MorePage } from '../features/more/MorePage.tsx';
 
 const queryClient = new QueryClient();
@@ -78,6 +81,10 @@ export function App() {
             <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
             <Route path="purchase-orders/new" element={<NewPurchaseOrderPage />} />
             <Route path="businesses/:businessId/purchase-orders/:orderId" element={<PurchaseOrderPage />} />
+            <Route path="units" element={<UnitsPage />} />
+            <Route path="units/new" element={<NewUnitPage />} />
+            <Route path="units/bulk" element={<BulkUnitsPage />} />
+            <Route path="businesses/:businessId/units/:unitId" element={<UnitPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

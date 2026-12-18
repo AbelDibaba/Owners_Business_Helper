@@ -10,7 +10,7 @@ const id = z.uuid();
 const person = z.object({ id, name: z.string().nullable() });
 
 /** Records a note can be written on today (none = the business itself). */
-export const NOTE_RECORD_TYPES = ['money_entry', 'task', 'escalation', 'contact', 'pipeline_record', 'purchase_order'] as const;
+export const NOTE_RECORD_TYPES = ['money_entry', 'task', 'escalation', 'contact', 'pipeline_record', 'purchase_order', 'unit'] as const;
 export const noteRecordTypeSchema = z.enum(NOTE_RECORD_TYPES);
 export type NoteRecordType = z.infer<typeof noteRecordTypeSchema>;
 

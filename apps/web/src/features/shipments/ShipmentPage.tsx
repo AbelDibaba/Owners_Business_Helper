@@ -434,9 +434,10 @@ export function ShipmentPage() {
         </div>
       )}
 
+      <Link to={`/units?business=${businessId}&status=all&shipment=${shipmentId}`} className="text-link underline">{t('units.ofShipment')}</Link>
       <Attachments businessId={businessId} recordType="pipeline_record" recordId={shipmentId} />
       <NotesSection space={businessId} recordType="pipeline_record" recordId={shipmentId} />
-      <History items={history.data} hideSummaryFor={['created']} />
+      <History items={history.data} hideSummaryFor={['created', 'units_received']} />
     </section>
   );
 }

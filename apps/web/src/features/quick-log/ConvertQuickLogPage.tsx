@@ -7,7 +7,7 @@ import {
   type QuickLogTarget,
 } from '@obh/shared';
 import { ApiError, convertQuickLog, getQuickLog } from '../../lib/api.ts';
-import { Button, Card, ErrorText, SelectField } from '../../components/ui.tsx';
+import { Button, Card, ErrorText, Field, SelectField } from '../../components/ui.tsx';
 import { useConfirm } from '../../components/ConfirmDialog.tsx';
 import { TaskFields, emptyDraft, type TaskDraft } from '../tasks/TaskFields.tsx';
 import { useAssignees } from '../tasks/common.tsx';
@@ -16,13 +16,15 @@ import { addisToday, formatMoney, useChannelLabel } from '../money/common.tsx';
 import { EscalationFields, emptyEscalationDraft, escalationBody, type EscalationDraft } from '../escalations/EscalationFields.tsx';
 import { isOwner } from '../businesses/common.ts';
 import { firstLine, quickLogPath, recordPath, useTargetLabel } from './common.tsx';
+import { useModels } from '../shipments/common.tsx';
+import { useLocations } from '../units/common.tsx';
 
-const MODULE: Record<QuickLogTarget, string> = { task: 'tasks', money_entry: 'money', escalation: 'escalations' };
+const MODULE: Record<QuickLogTarget, string> = { task: 'tasks', money_entry: 'money', escalation: 'escalations', unit: 'units' };
 
-// Turn a quick log into a task, money entry or escalation (API POST
+// Turn a quick log into a task, money entry, escalation or unit (API POST
 // /businesses/{id}/quick-logs/{id}/convert; PRD principle 9). Agreed on Day 14: the record's usual
 // form opens filled from the quick log; saving creates it, moves the photos and links the two in
-// one step. A General quick log picks a business for a money entry or escalation.
+// one step. A General quick log picks a business for a money entry, escalation or unit (units since Day 19).
 export function ConvertQuickLogPage() {
   const { t } = useTranslation();
   const { space = '', quickLogId = '', target = '' } = useParams();
@@ -70,6 +72,9 @@ function ConvertForm({ log, space, target }: { log: QuickLog; space: string; tar
     ...emptyEscalationDraft(), title, description: log.text === title ? '' : log.text,
     amount: log.amount?.amount.replace(/\.00$/, '') ?? '',
   }));
+  const [unit, setUnit] = useState({ productId: '', locationId: '', serialNo: '', motorNo: '', batteryNo: '' });
+  const models = useModels(target === 'unit' && where !== GENERAL ? where : '');
+  const locations = useLocations(target === 'unit' && where !== GENERAL ? where : '');
   const [error, setError] = useState('');
   // One id for the new record, so a retry after a lost answer never makes two.
   const [recordId, setRecordId] = useState(() => crypto.randomUUID());
@@ -84,6 +89,12 @@ function ConvertForm({ log, space, target }: { log: QuickLog; space: string; tar
       } };
     }
     if (target === 'escalation') return { recordType: 'escalation', businessId, data: { ...escalationBody(esc), id: recordId } };
+    if (target === 'unit') {
+      return { recordType: 'unit', businessId, data: {
+        id: recordId, productId: unit.productId || null, locationId: unit.locationId || null,
+        serialNo: unit.serialNo.trim() || null, motorNo: unit.motorNo.trim() || null, batteryNo: unit.batteryNo.trim() || null,
+      } };
+    }
     return { recordType: 'money_entry', businessId, data: {
       id: recordId, direction: money.direction, amount: cleanAmount(money.amount)!, currency: money.currency,
       fxRate: money.currency === 'ETB' ? null : cleanRate(money.fxRate), channel: money.channel || null,
@@ -99,7 +110,7 @@ function ConvertForm({ log, space, target }: { log: QuickLog; space: string; tar
     mutationFn: (confirmDuplicate: boolean) => convertQuickLog(space, log.id, body(confirmDuplicate)),
     onSuccess: (res) => {
       queryClient.setQueryData(['quick-log', space, log.id], res.quickLog);
-      for (const k of ['quick-logs', 'tasks', 'money', 'escalations', 'documents']) queryClient.invalidateQueries({ queryKey: [k] });
+      for (const k of ['quick-logs', 'tasks', 'money', 'escalations', 'documents', 'units', 'unit-counts']) queryClient.invalidateQueries({ queryKey: [k] });
       navigate(recordPath(res.record));
     },
     onError: async (err) => {
@@ -115,6 +126,7 @@ function ConvertForm({ log, space, target }: { log: QuickLog; space: string; tar
       if (err instanceof ApiError && err.status === 403) setError(t('quickLog.cannotConvert'));
       else if (err instanceof ApiError && err.details.rule === 'module_off') setError(t('quickLog.targetModuleOff'));
       else if (err instanceof ApiError && err.details.rule === 'quick_log_converted') setError(t('quickLog.alreadyConverted'));
+      else if (err instanceof ApiError && err.code === 'DUPLICATE') setError(t('units.chassisUsed'));
       else if (err instanceof ApiError && err.code === 'VALIDATION_ERROR') setError(t('business.invalid'));
       else setError(t('saveFailed'));
     },
@@ -160,12 +172,26 @@ function ConvertForm({ log, space, target }: { log: QuickLog; space: string; tar
             setChosen(e.target.value);
             setMoney({ ...money, categoryId: '', locationId: '', contactId: '' });
             setTask({ ...task, assigneeUserId: '' });
+            setUnit({ ...unit, productId: '', locationId: '' });
             setRecordId(crypto.randomUUID());
           }} />
       )}
       {where && target === 'task' && <TaskFields draft={task} onChange={changed(setTask)} assignees={assignees} idPrefix="convert" />}
       {where && target === 'money_entry' && <MoneyFields businessId={where} draft={money} onChange={changed(setMoney)} idPrefix="convert" />}
       {where && target === 'escalation' && <EscalationFields draft={esc} onChange={changed(setEsc)} idPrefix="convert" />}
+      {where && target === 'unit' && (
+        <Card className="flex flex-col gap-3">
+          <SelectField id="convert-model" label={t('units.model')} value={unit.productId} onChange={(e) => changed(setUnit)({ ...unit, productId: e.target.value })}
+            options={[{ value: '', label: t('units.noModel') }, ...(models.data ?? []).filter((m) => m.tracking === 'unit').map((m) => ({ value: m.id, label: m.name }))]} />
+          <SelectField id="convert-location" label={t('units.location')} value={unit.locationId} onChange={(e) => changed(setUnit)({ ...unit, locationId: e.target.value })}
+            options={[{ value: '', label: t('units.noLocation') }, ...(locations.data ?? []).map((l) => ({ value: l.id, label: l.name }))]} />
+          <Field id="convert-chassis" label={t('units.chassis')} value={unit.serialNo} maxLength={60} onChange={(e) => changed(setUnit)({ ...unit, serialNo: e.target.value })} />
+          <div className="grid grid-cols-2 gap-2">
+            <Field id="convert-motor" label={t('units.motor')} value={unit.motorNo} maxLength={60} onChange={(e) => changed(setUnit)({ ...unit, motorNo: e.target.value })} />
+            <Field id="convert-battery" label={t('units.battery')} value={unit.batteryNo} maxLength={60} onChange={(e) => changed(setUnit)({ ...unit, batteryNo: e.target.value })} />
+          </div>
+        </Card>
+      )}
       {log.fileCount > 0 && <p className="text-sm text-muted-foreground">{t('quickLog.photosMove', { count: log.fileCount })}</p>}
       <ErrorText>{error}</ErrorText>
       <Button type="submit" disabled={save.isPending || !where}>{save.isPending ? t('saving') : t('quickLog.convert')}</Button>

@@ -309,13 +309,14 @@ The app then calls `.../confirm` on the existing entry, or `.../correct` with th
 | --- | --- | --- |
 | GET, POST | `/businesses/{businessId}/purchase-orders` | Orders to suppliers, local assemblers or plants (with lines: `productId`, `quantity`, `unitPrice`; `total` is worked out from the lines). `sourcingType`: import, local_purchase, other. `pipelineId` starts a pipeline record (shipment) for the order in that pipeline; the app suggests "Import from China" for imports and "Local assembler" for local purchases, and any order may have none. Filters `status`, `supplierId`, `sourcingType` |
 | GET, PATCH, DELETE | `/businesses/{businessId}/purchase-orders/{id}` | One order |
-| POST | `/businesses/{businessId}/purchase-orders/{id}/receive` | Receive goods: creates stock movements or units at a location |
+| POST | `/businesses/{businessId}/purchase-orders/{id}/receive` | Receive goods, all at once or in parts: `{ locationId?, receivedOn?, lines: [{ productId, quantity, units?: [{ serialNo?, motorNo?, batteryNo? }] }] }`. Each bajaj becomes one unit, `in_stock` at the location, linked to the order and its shipment; numbers can be filled in later. The order becomes `received` when every line has arrived, and its shipment is marked done. More than ordered → 422 `over_received`. (Stock movements for quantity products come with the stock module.) |
 | GET, POST | `/businesses/{businessId}/products` | Products (bajaj models, spare parts, drink products) |
 | PATCH, DELETE | `/businesses/{businessId}/products/{id}` | Edit or archive |
 | GET, POST | `/businesses/{businessId}/units` | Tracked units; filters `status`, `locationId`, `holderContactId`, `recordId`, `q` (chassis, motor, battery numbers) |
 | POST | `/businesses/{businessId}/units/bulk` | Add many units at once (e.g. from a shipment's packing list) |
+| GET | `/businesses/{businessId}/units/summary` | Number of units per status (used by the Today card) |
 | GET, PATCH | `/businesses/{businessId}/units/{id}` | One unit with movement history, cost, sale and service cases |
-| POST | `/businesses/{businessId}/units/{id}/move` | Move a unit: `{ toLocationId | toContactId, newStatus, movedOn }` (e.g. issue to a dealer) |
+| POST | `/businesses/{businessId}/units/{id}/move` | Move a unit: `{ version, toLocationId?, toContactId?, newStatus, movedOn?, price?, currency?, note? }` (e.g. issue to a dealer, or mark sold with the buyer as `toContactId` and an optional sale price). Every move is kept in the unit's history |
 | GET, POST | `/businesses/{businessId}/stock-movements` | Quantity movements: `receipt`, `dispatch`, `return`, `damage`, `expiry`, `adjustment`, `transfer` |
 | GET | `/businesses/{businessId}/stock-balances` | Current quantity per product and location; `?belowReorder=true` |
 

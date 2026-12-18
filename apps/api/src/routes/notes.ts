@@ -85,7 +85,7 @@ const fieldError = (path: string, message: string) =>
 
 const RECORD_TABLE: Record<NoteRecordType, string> = {
   money_entry: 'money_entry', task: 'task', escalation: 'escalation', contact: 'contact',
-  pipeline_record: 'pipeline_record', purchase_order: 'purchase_order',
+  pipeline_record: 'pipeline_record', purchase_order: 'purchase_order', unit: 'unit',
 };
 
 /** The record must be in this space and visible to the user (its own rules decide); 404 otherwise. */
