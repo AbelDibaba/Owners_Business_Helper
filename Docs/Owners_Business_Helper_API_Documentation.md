@@ -190,7 +190,7 @@ All paths below are under `/businesses/{businessId}`. Each resource supports `GE
 
 ### Quick log
 
-`POST /businesses/{businessId}/quick-logs` with `{ text, amount?, documentIds?, contactId? }` saves anything that does not fit a form yet (`businessId` may be `general`). `POST /businesses/{businessId}/quick-logs/{id}/convert` with `{ recordType, data }` turns it into a proper record (task, money entry, unit, escalation, ...) and links the two. `GET /quick-logs?unconverted=true` lists what is still waiting.
+`POST /businesses/{businessId}/quick-logs` with `{ id?, text, amount?, currency?, contactId? }` saves anything that does not fit a form yet (`businessId` may be `general`); photos are then attached with the normal upload flow using `recordType: "quick_log"` (business quick logs only). `PATCH /businesses/{businessId}/quick-logs/{id}` edits or archives one until it is converted (its author or `notes.edit`). `POST /businesses/{businessId}/quick-logs/{id}/convert` with `{ recordType, businessId?, data }` turns it into a proper record (task, money entry, unit, escalation, ...): `data` is the body the record's own create endpoint takes, `businessId` picks the business when converting a General quick log into anything but a task, its files move to the new record, and the two are linked. `GET /quick-logs?unconverted=true` lists what is still waiting; amounts are shown only to people who can see money, and to the author.
 
 All create endpoints accept incomplete records: only the minimum fields are required, and the response includes `missing` (fields worth completing) as a hint.
 

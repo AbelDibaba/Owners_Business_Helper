@@ -15,6 +15,7 @@ import { taskRoutes } from './routes/tasks.ts';
 import { moneyRoutes } from './routes/money.ts';
 import { documentRoutes } from './routes/documents.ts';
 import { contactRoutes } from './routes/contacts.ts';
+import { quickLogRoutes } from './routes/quick-logs.ts';
 import type { Storage } from './storage.ts';
 
 export const API_VERSION = '0.1.0';
@@ -159,6 +160,7 @@ export function buildApp(opts: {
       taskRoutes(v1, { apiPool, requireUser });
       moneyRoutes(v1, { apiPool, requireUser });
       contactRoutes(v1, { apiPool, requireUser });
+      quickLogRoutes(v1, { apiPool, requireUser });
       documentRoutes(v1, { apiPool, requireUser, storage: opts.storage ?? null, secret: opts.secret ?? '' });
       if (opts.workerPool) memberRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser });
     },

@@ -15,6 +15,7 @@ import {
   listOf,
   updateEscalationRequestSchema,
   type Activity,
+  type CreateEscalationRequest,
   type CreatedTask,
   type Escalation,
 } from '@obh/shared';
@@ -70,6 +71,38 @@ const fieldError = (path: string, message: string) =>
   new HttpError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', { fields: [{ path, message }] });
 const label = (e: { code: string | null; title: string }) => (e.code ? `${e.code}: ${e.title}` : e.title);
 
+/**
+ * Raises an escalation (escalations.create) with a readable code; the owner is notified. A repeated
+ * `id` returns the saved escalation (status 200). Also used to convert a quick log (Day 14).
+ */
+export async function raiseEscalationIn(db: Db, businessId: string, body: CreateEscalationRequest, me: string) {
+  await checkAccess(db, businessId, 'member');
+  if (body.id) {
+    const existing = await loadEscalation(db, businessId, body.id);
+    if (existing) return { status: 200, escalation: existing };
+  }
+  if (!(await can(db, businessId, 'create'))) throw forbidden('Your role cannot raise escalations in this business.');
+  await requireModule(db, businessId, 'escalations');
+  const id = body.id ?? uuidv7();
+  await db.query(
+    `insert into escalation (id, business_id, code, type, title, description, amount, currency, priority, status,
+                             raised_by, created_by, updated_by)
+     values ($1, $2, private.next_code($2, 'ES'), $3, $4, $5, $6, $7, $8, 'open', $9, $9, $9)`,
+    [id, businessId, body.type, body.title, body.description ?? null, body.amount ?? null,
+     body.amount ? (body.currency ?? 'ETB') : null, body.priority ?? 'normal', me]);
+  const escalation = (await loadEscalation(db, businessId, id))!;
+  const activityId = await recordActivity(db, {
+    businessId, recordType: 'escalation', recordId: id, actorId: me, action: 'raised', summary: escalation.title,
+  });
+  const owner = await db.query(
+    `select a.owner_user_id from business b join account a on a.id = b.account_id where b.id = $1`, [businessId]);
+  await notify(db, {
+    userId: owner.rows[0]?.owner_user_id, actorId: me, businessId, activityId,
+    title: `New escalation ${label(escalation)}`, body: escalation.priority === 'urgent' ? 'Urgent' : null,
+  });
+  return { status: 201, escalation };
+}
+
 export function escalationRoutes(
   v1: FastifyInstance,
   opts: { apiPool: pg.Pool; requireUser: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown> },
@@ -118,33 +151,7 @@ export function escalationRoutes(
     const body = parse(createEscalationRequestSchema, req.body);
     const { businessId } = req.params as { businessId: string };
     const me = req.userId!;
-    const result = await run(req, async (db) => {
-      await checkAccess(db, businessId, 'member');
-      if (body.id) {
-        const existing = await loadEscalation(db, businessId, body.id);
-        if (existing) return { status: 200, escalation: existing };
-      }
-      if (!(await can(db, businessId, 'create'))) throw forbidden('Your role cannot raise escalations in this business.');
-      await requireModule(db, businessId, 'escalations');
-      const id = body.id ?? uuidv7();
-      await db.query(
-        `insert into escalation (id, business_id, code, type, title, description, amount, currency, priority, status,
-                                 raised_by, created_by, updated_by)
-         values ($1, $2, private.next_code($2, 'ES'), $3, $4, $5, $6, $7, $8, 'open', $9, $9, $9)`,
-        [id, businessId, body.type, body.title, body.description ?? null, body.amount ?? null,
-         body.amount ? (body.currency ?? 'ETB') : null, body.priority ?? 'normal', me]);
-      const escalation = (await loadEscalation(db, businessId, id))!;
-      const activityId = await recordActivity(db, {
-        businessId, recordType: 'escalation', recordId: id, actorId: me, action: 'raised', summary: escalation.title,
-      });
-      const owner = await db.query(
-        `select a.owner_user_id from business b join account a on a.id = b.account_id where b.id = $1`, [businessId]);
-      await notify(db, {
-        userId: owner.rows[0]?.owner_user_id, actorId: me, businessId, activityId,
-        title: `New escalation ${label(escalation)}`, body: escalation.priority === 'urgent' ? 'Urgent' : null,
-      });
-      return { status: 201, escalation };
-    });
+    const result = await run(req, (db) => raiseEscalationIn(db, businessId, body, me));
     return reply.code(result.status).send(result.escalation);
   });
 

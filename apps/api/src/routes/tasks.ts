@@ -13,6 +13,7 @@ import {
   taskListQuerySchema,
   taskSchema,
   updateTaskRequestSchema,
+  type CreateTaskRequest,
   type Task,
   type TaskStatus,
 } from '@obh/shared';
@@ -104,6 +105,47 @@ const fieldError = (path: string, message: string) =>
   new HttpError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', { fields: [{ path, message }] });
 const STATUS_ACTION: Record<TaskStatus, string> = { open: 'reopened', in_progress: 'started', done: 'completed', cancelled: 'cancelled' };
 
+async function checkAssignee(db: Db, space: Space, accountId: string, userId: string, path: string) {
+  const ok = await isAssignable(db, userId, space.businessId ? { businessId: space.businessId } : { accountId });
+  if (!ok) throw fieldError(path, space.businessId ? 'The assignee is not a member of this business' : 'The assignee is not in your businesses');
+}
+
+/**
+ * Creates a task in a business or the General space (tasks.create; General: the owner). A repeated
+ * `id` returns the task already saved (status 200). Also used to convert a quick log (Day 14).
+ */
+export async function createTaskIn(db: Db, spaceParam: string, body: CreateTaskRequest, me: string) {
+  const space = await openSpace(db, spaceParam, me);
+  if (body.id) {
+    const existing = await loadTask(db, space, body.id);
+    if (existing) return { status: 200, task: existing };
+  }
+  if (space.businessId) {
+    const { rows } = await db.query(`select private.can($1, 'tasks', 'create') as ok`, [space.businessId]);
+    if (!rows[0].ok) throw forbidden('Your role cannot create tasks in this business.');
+    await requireModule(db, space.businessId, 'tasks');
+  } else if (!space.isOwner) {
+    throw forbidden('Only the owner has a General space.');
+  }
+  const accountId = space.businessId
+    ? (await db.query(`select account_id from business where id = $1`, [space.businessId])).rows[0].account_id as string
+    : space.ownAccountId!;
+  if (body.assigneeUserId) await checkAssignee(db, space, accountId, body.assigneeUserId, 'assigneeUserId');
+  const id = body.id ?? uuidv7();
+  await db.query(
+    `insert into task (id, account_id, business_id, title, description, assignee_user_id, due_date, priority, status,
+                       created_by, updated_by)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, 'open', $9, $9)`,
+    [id, accountId, space.businessId, body.title, body.description ?? null, body.assigneeUserId ?? null,
+     body.dueDate ?? null, body.priority ?? 'normal', me]);
+  const task = (await loadTask(db, space, id))!;
+  const activityId = await recordActivity(db, {
+    businessId: space.businessId, accountId, recordType: 'task', recordId: id, actorId: me, action: 'created', summary: task.title,
+  });
+  await notify(db, { userId: task.assignee?.id, actorId: me, businessId: space.businessId, activityId, title: `New task: ${task.title}` });
+  return { status: 201, task };
+}
+
 export function taskRoutes(
   v1: FastifyInstance,
   opts: { apiPool: pg.Pool; requireUser: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown> },
@@ -138,10 +180,6 @@ export function taskRoutes(
     return rows[0].ok as boolean;
   }
 
-  async function checkAssignee(db: Db, space: Space, accountId: string, userId: string, path: string) {
-    const ok = await isAssignable(db, userId, space.businessId ? { businessId: space.businessId } : { accountId });
-    if (!ok) throw fieldError(path, space.businessId ? 'The assignee is not a member of this business' : 'The assignee is not in your businesses');
-  }
 
   v1.get('/businesses/:businessId/tasks', {
     ...pre,
@@ -186,37 +224,7 @@ export function taskRoutes(
     const body = parse(createTaskRequestSchema, req.body);
     const { businessId } = req.params as { businessId: string };
     const me = req.userId!;
-    const result = await run(req, async (db) => {
-      const space = await openSpace(db, businessId, me);
-      if (body.id) {
-        const existing = await loadTask(db, space, body.id);
-        if (existing) return { status: 200, task: existing };
-      }
-      if (space.businessId) {
-        const { rows } = await db.query(`select private.can($1, 'tasks', 'create') as ok`, [space.businessId]);
-        if (!rows[0].ok) throw forbidden('Your role cannot create tasks in this business.');
-        await requireModule(db, space.businessId, 'tasks');
-      } else if (!space.isOwner) {
-        throw forbidden('Only the owner has a General space.');
-      }
-      const accountId = space.businessId
-        ? (await db.query(`select account_id from business where id = $1`, [space.businessId])).rows[0].account_id as string
-        : space.ownAccountId!;
-      if (body.assigneeUserId) await checkAssignee(db, space, accountId, body.assigneeUserId, 'assigneeUserId');
-      const id = body.id ?? uuidv7();
-      await db.query(
-        `insert into task (id, account_id, business_id, title, description, assignee_user_id, due_date, priority, status,
-                           created_by, updated_by)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, 'open', $9, $9)`,
-        [id, accountId, space.businessId, body.title, body.description ?? null, body.assigneeUserId ?? null,
-         body.dueDate ?? null, body.priority ?? 'normal', me]);
-      const task = (await loadTask(db, space, id))!;
-      const activityId = await recordActivity(db, {
-        businessId: space.businessId, accountId, recordType: 'task', recordId: id, actorId: me, action: 'created', summary: task.title,
-      });
-      await notify(db, { userId: task.assignee?.id, actorId: me, businessId: space.businessId, activityId, title: `New task: ${task.title}` });
-      return { status: 201, task };
-    });
+    const result = await run(req, (db) => createTaskIn(db, businessId, body, me));
     return reply.code(result.status).send(result.task);
   });
 

@@ -19,6 +19,7 @@ import {
   moneyEntrySchema,
   updateListOptionRequestSchema,
   updateMoneyEntryRequestSchema,
+  type CreateMoneyEntryRequest,
   type ListOption,
   type MoneyDirection,
   type MoneyEntry,
@@ -129,6 +130,57 @@ async function canEdit(db: Db, businessId: string) {
   return rows[0].ok as boolean;
 }
 
+/**
+ * Records a money entry (money.create; money visibility is not needed). A likely duplicate answers
+ * 409 DUPLICATE_SUSPECTED unless confirmed; a repeated `id` returns the saved entry (status 200).
+ * Also used to convert a quick log (Day 14).
+ */
+export async function createMoneyEntryIn(db: Db, businessId: string, body: CreateMoneyEntryRequest, me: string) {
+  await checkAccess(db, businessId, 'member');
+  if (body.id) {
+    const existing = await loadEntry(db, businessId, body.id);
+    if (existing) return { status: 200, entry: existing };
+  }
+  const { rows: [who] } = await db.query(
+    `select private.can($1, 'money', 'create') as ok, private.is_business_owner($1) as owner,
+            ${TODAY}::text as today`, [businessId]);
+  if (!who.ok) throw forbidden('Your role cannot record money in this business.');
+  await requireModule(db, businessId, 'money');
+  if (body.categoryId) await checkCategory(db, businessId, body.categoryId, body.direction);
+  if (body.locationId) await checkLocation(db, businessId, body.locationId);
+  if (body.contactId) await checkContact(db, businessId, body.contactId);
+  const currency = body.currency ?? 'ETB';
+  const [fxRate, amountEtb] = await convert(db, body.amount, currency, body.fxRate);
+  const entryDate = body.entryDate ?? (who.today as string);
+
+  if (!body.confirmDuplicate) {
+    const dup = await db.query(
+      `select private.money_duplicates($1, $2, $3, $4, $5, $6, $7, null) as id`,
+      [businessId, entryDate, body.direction, body.amount, currency, body.related?.recordType ?? null, body.related?.recordId ?? null]);
+    if (dup.rowCount) {
+      const ids = dup.rows.map((r) => r.id as string);
+      const seen = await db.query(`${ENTRY_SELECT} where m.id = any($1) order by m.created_at`, [ids]);
+      throw new HttpError(409, 'DUPLICATE_SUSPECTED', 'A similar entry was already recorded for this day.', {
+        matches: seen.rows.map(toEntry), hiddenMatches: ids.length - seen.rows.length,
+      });
+    }
+  }
+
+  const id = body.id ?? uuidv7();
+  await db.query(
+    `insert into money_entry (id, business_id, location_id, entry_date, direction, amount, currency, fx_rate, amount_etb,
+                              channel, account_label, category_id, contact_id, related_record_type, related_record_id,
+                              reference_no, description, entered_by, source_type, created_by, updated_by)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $18, $18)`,
+    [id, businessId, body.locationId ?? null, entryDate, body.direction, body.amount, currency, fxRate, amountEtb,
+     body.channel ?? null, body.accountLabel ?? null, body.categoryId ?? null, body.contactId ?? null,
+     body.related?.recordType ?? null, body.related?.recordId ?? null, body.referenceNo ?? null,
+     body.description ?? null, me, who.owner ? 'owner' : 'staff']);
+  // No amount in the summary: activity can reach people without money visibility.
+  await recordActivity(db, { businessId, recordType: 'money_entry', recordId: id, actorId: me, action: 'created' });
+  return { status: 201, entry: (await loadEntry(db, businessId, id))! };
+}
+
 /** Turns an English label into a list value, e.g. "Loading and unloading" → "loading_and_unloading". */
 const toValue = (label: string) =>
   label.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
@@ -196,51 +248,7 @@ export function moneyRoutes(
     const body = parse(createMoneyEntryRequestSchema, req.body);
     const { businessId } = req.params as { businessId: string };
     const me = req.userId!;
-    const result = await run(req, async (db) => {
-      await checkAccess(db, businessId, 'member');
-      if (body.id) {
-        const existing = await loadEntry(db, businessId, body.id);
-        if (existing) return { status: 200, entry: existing };
-      }
-      const { rows: [who] } = await db.query(
-        `select private.can($1, 'money', 'create') as ok, private.is_business_owner($1) as owner,
-                ${TODAY}::text as today`, [businessId]);
-      if (!who.ok) throw forbidden('Your role cannot record money in this business.');
-      await requireModule(db, businessId, 'money');
-      if (body.categoryId) await checkCategory(db, businessId, body.categoryId, body.direction);
-      if (body.locationId) await checkLocation(db, businessId, body.locationId);
-      if (body.contactId) await checkContact(db, businessId, body.contactId);
-      const currency = body.currency ?? 'ETB';
-      const [fxRate, amountEtb] = await convert(db, body.amount, currency, body.fxRate);
-      const entryDate = body.entryDate ?? (who.today as string);
-
-      if (!body.confirmDuplicate) {
-        const dup = await db.query(
-          `select private.money_duplicates($1, $2, $3, $4, $5, $6, $7, null) as id`,
-          [businessId, entryDate, body.direction, body.amount, currency, body.related?.recordType ?? null, body.related?.recordId ?? null]);
-        if (dup.rowCount) {
-          const ids = dup.rows.map((r) => r.id as string);
-          const seen = await db.query(`${ENTRY_SELECT} where m.id = any($1) order by m.created_at`, [ids]);
-          throw new HttpError(409, 'DUPLICATE_SUSPECTED', 'A similar entry was already recorded for this day.', {
-            matches: seen.rows.map(toEntry), hiddenMatches: ids.length - seen.rows.length,
-          });
-        }
-      }
-
-      const id = body.id ?? uuidv7();
-      await db.query(
-        `insert into money_entry (id, business_id, location_id, entry_date, direction, amount, currency, fx_rate, amount_etb,
-                                  channel, account_label, category_id, contact_id, related_record_type, related_record_id,
-                                  reference_no, description, entered_by, source_type, created_by, updated_by)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $18, $18)`,
-        [id, businessId, body.locationId ?? null, entryDate, body.direction, body.amount, currency, fxRate, amountEtb,
-         body.channel ?? null, body.accountLabel ?? null, body.categoryId ?? null, body.contactId ?? null,
-         body.related?.recordType ?? null, body.related?.recordId ?? null, body.referenceNo ?? null,
-         body.description ?? null, me, who.owner ? 'owner' : 'staff']);
-      // No amount in the summary: activity can reach people without money visibility.
-      await recordActivity(db, { businessId, recordType: 'money_entry', recordId: id, actorId: me, action: 'created' });
-      return { status: 201, entry: (await loadEntry(db, businessId, id))! };
-    });
+    const result = await run(req, (db) => createMoneyEntryIn(db, businessId, body, me));
     return reply.code(result.status).send(result.entry);
   });
 

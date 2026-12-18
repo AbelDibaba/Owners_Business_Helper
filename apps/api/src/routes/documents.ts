@@ -43,6 +43,7 @@ const MODULE_OF: Record<DocumentRecordType, string> = {
   escalation: 'escalations',
   task: 'tasks',
   contact: 'contacts',
+  quick_log: 'notes',
 };
 
 const DOC_SELECT = `
