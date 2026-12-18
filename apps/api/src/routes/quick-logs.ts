@@ -32,6 +32,7 @@ import { UUID, checkAccess, common, conflict, iso, json, page, requireModule, up
 import { raiseEscalationIn } from './escalations.ts';
 import { createMoneyEntryIn } from './money.ts';
 import { createTaskIn } from './tasks.ts';
+import { createUnitIn } from './units.ts';
 
 // Read through note_v, which leaves the amount out for people who may not see it.
 const QUICK_LOG_SELECT = `
@@ -41,7 +42,8 @@ const QUICK_LOG_SELECT = `
               when n.business_id is not null then n.business_id
               else coalesce((select t.business_id from task t where t.id = n.converted_record_id),
                             (select m.business_id from money_entry m where m.id = n.converted_record_id),
-                            (select e.business_id from escalation e where e.id = n.converted_record_id)) end as converted_business_id,
+                            (select e.business_id from escalation e where e.id = n.converted_record_id),
+                            (select u.business_id from unit u where u.id = n.converted_record_id)) end as converted_business_id,
          (select count(*)::int from document d
            where d.record_type = 'quick_log' and d.record_id = n.id and d.archived_at is null) as file_count,
          (n.business_id is null or n.author_id = private.current_user_id()
@@ -257,11 +259,11 @@ export function quickLogRoutes(
   v1.post('/businesses/:businessId/quick-logs/:quickLogId/convert', {
     ...pre,
     schema: {
-      tags, summary: 'Turn a quick log into a task, money entry or escalation',
+      tags, summary: 'Turn a quick log into a task, money entry, escalation or unit',
       description: '`data` is the body the record\'s own create endpoint takes, with that endpoint\'s rights and checks ' +
         '(a money entry may answer 409 DUPLICATE_SUSPECTED; resend with `data.confirmDuplicate`). A General quick log ' +
-        'needs `businessId` for a money entry or escalation. Its files move to the new record and the two are linked. ' +
-        'Sending the same `data.id` again returns the earlier result. Units come with Week 4.',
+        'needs `businessId` for a money entry, escalation or unit. Its files move to the new record and the two are linked. ' +
+        'Sending the same `data.id` again returns the earlier result.',
       params: logParams, body: json(convertQuickLogRequestSchema),
       response: {
         200: json(convertQuickLogResponseSchema), 201: json(convertQuickLogResponseSchema), ...common,
@@ -308,9 +310,12 @@ export function quickLogRoutes(
       } else if (body.recordType === 'money_entry') {
         const { entry } = await createMoneyEntryIn(db, target!, { ...body.data, id: recordId }, me);
         recordBusinessId = entry.businessId;
-      } else {
+      } else if (body.recordType === 'escalation') {
         const { escalation } = await raiseEscalationIn(db, target!, { ...body.data, id: recordId }, me);
         recordBusinessId = escalation.businessId;
+      } else {
+        const { unit } = await createUnitIn(db, target!, { ...body.data, id: recordId }, me);
+        recordBusinessId = unit.businessId;
       }
 
       const { rowCount } = await db.query(

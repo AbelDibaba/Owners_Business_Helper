@@ -79,6 +79,8 @@ export const purchaseOrderLineSchema = z.object({
   unitPrice: z.string(),
   /** quantity × unit price. */
   lineTotal: z.string(),
+  /** Units received into stock so far for this model (Day 19). */
+  received: z.number().int(),
 });
 export type PurchaseOrderLine = z.infer<typeof purchaseOrderLineSchema>;
 
@@ -137,7 +139,7 @@ export const updatePurchaseOrderRequestSchema = z.object({
   paymentMethod: z.enum(PAYMENT_METHODS).nullable().optional(),
   /** Replaces all lines (old ones are archived). */
   lines: z.array(lineInput).max(100).optional(),
-  /** `open` or `cancelled` here; `received` comes from receiving the goods (Day 19). */
+  /** `open` or `cancelled` here; `received` comes from receiving the goods (`/receive`). */
   status: z.enum(['open', 'cancelled']).optional(),
 });
 export type UpdatePurchaseOrderRequest = z.infer<typeof updatePurchaseOrderRequestSchema>;

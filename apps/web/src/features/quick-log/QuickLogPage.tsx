@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUpFromLine, Banknote, ListChecks } from 'lucide-react';
+import { ArrowUpFromLine, Banknote, Bike, ListChecks } from 'lucide-react';
 import { GENERAL, QUICK_LOG_TARGETS, type MeResponse, type QuickLog } from '@obh/shared';
 import { ApiError, getQuickLog, updateQuickLog } from '../../lib/api.ts';
 import { Button, Card, ErrorText, SecondaryButton } from '../../components/ui.tsx';
@@ -13,7 +13,7 @@ import { spaceName } from '../tasks/common.tsx';
 import { QuickLogFields, draftFromQuickLog, quickAmount, type QuickLogDraft } from './QuickLogFields.tsx';
 import { recordPath, useTargetLabel, when } from './common.tsx';
 
-const TARGET_ICON = { task: ListChecks, money_entry: Banknote, escalation: ArrowUpFromLine };
+const TARGET_ICON = { task: ListChecks, money_entry: Banknote, escalation: ArrowUpFromLine, unit: Bike };
 
 // One quick log: its text, amount, who and photos; "Turn into" a task, money entry or escalation;
 // edit or archive (its author or notes.edit) until it is converted (API GET/PATCH
@@ -128,7 +128,7 @@ export function QuickLogPage() {
           {l.canChange && (
             <div>
               <h2 className="mb-2 text-lg font-semibold">{t('quickLog.turnInto')}</h2>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {QUICK_LOG_TARGETS.map((target) => {
                   const Icon = TARGET_ICON[target];
                   return (

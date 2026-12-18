@@ -13,10 +13,11 @@ import { formatMoney } from '../money/common.tsx';
 import { dayLabel } from '../notes/common.tsx';
 import { useTypeLabel } from '../contacts/common.tsx';
 import { OrderStatusBadge, canEditShipments, useSourcingTypes } from './common.tsx';
+import { ReceiveSection } from '../units/ReceiveSection.tsx';
 
 // One purchase order: supplier, sourcing, lines and total, the shipment it started, files, notes and
-// history (API GET/PATCH /businesses/{id}/purchase-orders/{orderId}; PRD EV step 1). Receiving the
-// goods comes on Day 19.
+// history (API GET/PATCH /businesses/{id}/purchase-orders/{orderId}; PRD EV step 1). Day 19: receiving
+// the goods into stock, in parts or all at once, and how many of each line have arrived.
 export function PurchaseOrderPage() {
   const { t } = useTranslation();
   const { businessId = '', orderId = '' } = useParams();
@@ -75,6 +76,7 @@ export function PurchaseOrderPage() {
                 <span>
                   <span className="font-medium">{l.product.name}</span>
                   <span className="block text-sm text-muted-foreground">{l.quantity} × {formatMoney(l.unitPrice, o.currency)}</span>
+                  {l.received > 0 && <span className="block text-sm text-done">{t('receive.receivedOf', { count: l.received, total: l.quantity })}</span>}
                 </span>
                 <span>{formatMoney(l.lineTotal, o.currency)}</span>
               </li>
@@ -94,6 +96,11 @@ export function PurchaseOrderPage() {
           </Link>
         ) : <p className="text-muted-foreground">{t('orders.noShipment')}</p>}
       </Card>
+
+      <ReceiveSection order={o} me={me} />
+      {o.lines.some((l) => l.received > 0) && (
+        <Link to={`/units?business=${businessId}&status=all&order=${o.id}`} className="text-link underline">{t('receive.seeUnits')}</Link>
+      )}
 
       <ErrorText>{error}</ErrorText>
       {editor && o.status !== 'received' && (
@@ -118,7 +125,7 @@ export function PurchaseOrderPage() {
 
       <Attachments businessId={businessId} recordType="purchase_order" recordId={orderId} />
       <NotesSection space={businessId} recordType="purchase_order" recordId={orderId} />
-      <History items={history.data} hideSummaryFor={['created']} />
+      <History items={history.data} hideSummaryFor={['created', 'received', 'partly_received']} />
     </section>
   );
 }

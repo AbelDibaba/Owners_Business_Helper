@@ -9,6 +9,7 @@ export * from './quick-logs.ts';
 export * from './notes.ts';
 export * from './pipelines.ts';
 export * from './shipments.ts';
+export * from './units.ts';
 export { errorResponseSchema, type ErrorResponse } from './error.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export { toJsonSchema, validate, type FieldProblem } from './json-schema.ts';

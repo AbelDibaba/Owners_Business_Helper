@@ -46,6 +46,7 @@ const MODULE_OF: Record<DocumentRecordType, string> = {
   quick_log: 'notes',
   pipeline_record: 'pipelines',
   purchase_order: 'pipelines',
+  unit: 'units',
 };
 
 const DOC_SELECT = `

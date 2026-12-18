@@ -52,7 +52,7 @@ const fieldError = (path: string, message: string) =>
   new HttpError(400, 'VALIDATION_ERROR', 'Some fields are not valid.', { fields: [{ path, message }] });
 const ruleError = (rule: string, message: string) => new HttpError(422, 'BUSINESS_RULE', message, { rule });
 
-async function checkContact(db: Db, businessId: string, contactId: string, path: string) {
+export async function checkContact(db: Db, businessId: string, contactId: string, path: string) {
   const { rowCount } = await db.query(
     `select 1 from contact where id = $1 and (business_id = $2 or business_id is null) and archived_at is null`, [contactId, businessId]);
   if (!rowCount) throw fieldError(path, 'Contact not found');
@@ -170,7 +170,10 @@ async function refreshCurrentStage(db: Db, recordId: string, me: string) {
          current_stage_since = case when f.stage_id is distinct from r.current_stage_id or r.current_stage_since is null
                                     then coalesce(f.occurred_on::timestamp at time zone 'Africa/Addis_Ababa', now())
                                     else r.current_stage_since end,
-         status = case when r.status = 'cancelled' then 'cancelled' when coalesce(f.is_final, false) then 'done' else 'active' end,
+         status = case when r.status = 'cancelled' then 'cancelled' when coalesce(f.is_final, false) then 'done'
+                       -- received into stock (Day 19): stays done
+                       when exists (select 1 from purchase_order o where o.id = r.purchase_order_id and o.status = 'received') then 'done'
+                       else 'active' end,
          updated_by = $2
      from (select (select e.stage_id from stage_event e join pipeline_stage s on s.id = e.stage_id
                    -- only stages of the pipeline it is in now (entries from before a pipeline change stay in history)
@@ -201,14 +204,16 @@ const ORDER_SELECT = `
 async function loadLines(db: Db, orderIds: string[]) {
   const { rows } = await db.query(
     `select l.id, l.purchase_order_id, l.product_id, pr.name as product_name, trim_scale(l.quantity)::text as quantity,
-            l.unit_price::text as unit_price, round(l.quantity * l.unit_price, 2)::text as line_total
+            l.unit_price::text as unit_price, round(l.quantity * l.unit_price, 2)::text as line_total,
+            (select count(*)::int from unit u where u.purchase_order_id = l.purchase_order_id and u.product_id = l.product_id
+               and u.archived_at is null) as received
      from purchase_order_line l left join product pr on pr.id = l.product_id
      where l.purchase_order_id = any($1) and l.archived_at is null
      order by l.sort_order, l.created_at`, [orderIds]);
   const by = new Map<string, PurchaseOrder['lines']>();
   for (const r of rows) {
     by.set(r.purchase_order_id, [...(by.get(r.purchase_order_id) ?? []), {
-      id: r.id, product: { id: r.product_id, name: r.product_name }, quantity: r.quantity, unitPrice: r.unit_price, lineTotal: r.line_total,
+      id: r.id, product: { id: r.product_id, name: r.product_name }, quantity: r.quantity, unitPrice: r.unit_price, lineTotal: r.line_total, received: r.received,
     }]);
   }
   return by;
@@ -236,7 +241,7 @@ const toOrder = (r: any, lines: PurchaseOrder['lines']): PurchaseOrder => ({
   archivedAt: iso(r.archived_at),
 });
 
-async function loadOrder(db: Db, businessId: string, id: string) {
+export async function loadOrder(db: Db, businessId: string, id: string) {
   if (!UUID.test(id)) return null;
   const { rows } = await db.query(`${ORDER_SELECT} where o.id = $1 and o.business_id = $2`, [id, businessId]);
   if (!rows[0]) return null;

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { amountString, createEscalationRequestSchema, currencySchema, moneySchema } from './escalations.ts';
 import { createMoneyEntryRequestSchema } from './money.ts';
 import { createTaskRequestSchema } from './tasks.ts';
+import { createUnitRequestSchema } from './units.ts';
 
 // Quick log (PRD principle 9; API_Documentation.md §6 "Quick log"; Database_Design.md `note`,
 // "Quick log"). Agreed on Day 14: writing needs notes.create (General: the owner); the amount is
@@ -12,8 +13,8 @@ import { createTaskRequestSchema } from './tasks.ts';
 const id = z.uuid();
 const person = z.object({ id, name: z.string().nullable() });
 
-/** What a quick log can be turned into today (units come with Week 4). */
-export const QUICK_LOG_TARGETS = ['task', 'money_entry', 'escalation'] as const;
+/** What a quick log can be turned into (units since Day 19). */
+export const QUICK_LOG_TARGETS = ['task', 'money_entry', 'escalation', 'unit'] as const;
 export const quickLogTargetSchema = z.enum(QUICK_LOG_TARGETS);
 export type QuickLogTarget = z.infer<typeof quickLogTargetSchema>;
 
@@ -72,12 +73,13 @@ export type QuickLogListQuery = z.input<typeof quickLogListQuerySchema>;
 
 /**
  * Turn a quick log into a record. `data` is the body the record's own create endpoint takes.
- * `businessId` picks the business when a General quick log becomes a money entry or escalation.
+ * `businessId` picks the business when a General quick log becomes a money entry, escalation or unit.
  */
 export const convertQuickLogRequestSchema = z.discriminatedUnion('recordType', [
   z.object({ recordType: z.literal('task'), businessId: id.optional(), data: createTaskRequestSchema }),
   z.object({ recordType: z.literal('money_entry'), businessId: id.optional(), data: createMoneyEntryRequestSchema }),
   z.object({ recordType: z.literal('escalation'), businessId: id.optional(), data: createEscalationRequestSchema }),
+  z.object({ recordType: z.literal('unit'), businessId: id.optional(), data: createUnitRequestSchema }),
 ]);
 export type ConvertQuickLogRequest = z.infer<typeof convertQuickLogRequestSchema>;
 

@@ -8,6 +8,9 @@ import { useBusinessLooks } from '../../lib/businesses.ts';
 import { DueDate, spaceName, taskSpaces, useTaskList } from '../tasks/common.tsx';
 import { PriorityBadge, formatMoney, useWaitingForMe } from '../escalations/common.tsx';
 import { useQuickLogs } from '../quick-log/common.tsx';
+import { useQueries } from '@tanstack/react-query';
+import { getUnitCounts } from '../../lib/api.ts';
+import { useUnitBusinesses } from '../units/common.tsx';
 
 // Today: for people who decide (the owner), "Waiting for me" comes first; everyone else lands on
 // their own tasks (decided Dec 17, 2026). Then the businesses this user can see. Money for today
@@ -29,6 +32,7 @@ export function TodayPage() {
       {decides && <WaitingCard me={me} selected={selected} />}
       <MyTasksCard me={me} selected={selected} />
       <QuickLogsWaiting selected={selected} />
+      <UnitsCard me={me} selected={selected} />
       {me.memberships.length === 0 && <Card>{t('today.noBusinesses')}</Card>}
       <ul className="grid gap-3 sm:grid-cols-2" aria-label={t('today.yourBusinesses')}>
         {shown.map((m) => {
@@ -154,5 +158,40 @@ function QuickLogsWaiting({ selected }: { selected: string | null }) {
       <span>{t('quickLog.waitingCount', { count })}</span>
       <span aria-hidden className="text-link">→</span>
     </Link>
+  );
+}
+
+/**
+ * Bajajs per business: in stock, at dealers and sold (agreed on Day 19, ahead of the full Today screen
+ * in Week 5; API GET /businesses/{id}/units/summary). Only businesses with the Units module on.
+ */
+function UnitsCard({ me, selected }: { me: MeResponse; selected: string | null }) {
+  const { t } = useTranslation();
+  const businesses = useUnitBusinesses(me).options.filter((b) => !selected || b.value === selected);
+  const counts = useQueries({
+    queries: businesses.map((b) => ({ queryKey: ['unit-counts', b.value], queryFn: () => getUnitCounts(b.value) })),
+  });
+  const shown = businesses.map((b, i) => ({ ...b, counts: counts[i]?.data })).filter((b) => b.counts && b.counts.total > 0);
+  if (shown.length === 0) return null;
+  const figures = ['in_stock', 'at_dealer', 'sold'] as const;
+  return (
+    <Card>
+      <h2 className="mb-2 text-lg font-semibold">{t('today.units')}</h2>
+      <ul className="flex flex-col gap-3" aria-label={t('today.units')}>
+        {shown.map((b) => (
+          <li key={b.value}>
+            {shown.length > 1 && <p className="text-sm font-medium">{b.label}</p>}
+            <div className="grid grid-cols-3 gap-2">
+              {figures.map((s) => (
+                <Link key={s} to={`/units?business=${b.value}&status=${s}`} className="rounded-lg border px-3 py-2 hover:bg-accent">
+                  <span className="block text-xl font-bold tabular-nums">{b.counts!.counts[s]}</span>
+                  <span className="text-sm text-muted-foreground">{t(`units.status.${s}`)}</span>
+                </Link>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

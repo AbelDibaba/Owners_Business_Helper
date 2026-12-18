@@ -81,6 +81,17 @@ import {
   type UpdatePurchaseOrderRequest,
   type UpdateShipmentRequest,
   type UpdatePipelineRequest,
+  type BulkUnitsRequest,
+  type BulkUnitsResponse,
+  type CreateUnitRequest,
+  type MoveUnitRequest,
+  type ReceiveOrderRequest,
+  type ReceiveOrderResponse,
+  type Unit,
+  type UnitCounts,
+  type UnitListQuery,
+  type UnitSummary,
+  type UpdateUnitRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -402,3 +413,17 @@ export const cancelStage = (businessId: string, id: string, eventId: string) =>
   send<Shipment>('POST', `/businesses/${businessId}/records/${id}/stage-events/${eventId}/cancel`, {});
 export const changePipeline = (businessId: string, id: string, body: ChangePipelineRequest) =>
   send<Shipment>('POST', `/businesses/${businessId}/records/${id}/change-pipeline`, body);
+
+// Units (bajajs) and receiving an order into stock (API_Documentation.md §8; Day 19)
+export const listUnits = (businessId: string, q: UnitListQuery = {}) =>
+  get<List<UnitSummary>>(`/businesses/${businessId}/units${qs({ ...q, limit: Number(q.limit ?? 200) } as Record<string, string | number | undefined>)}`);
+export const getUnitCounts = (businessId: string) => get<UnitCounts>(`/businesses/${businessId}/units/summary`);
+export const getUnit = (businessId: string, id: string) => get<Unit>(`/businesses/${businessId}/units/${id}`);
+export const createUnit = (businessId: string, body: CreateUnitRequest) => send<Unit>('POST', `/businesses/${businessId}/units`, body);
+export const createUnits = (businessId: string, body: BulkUnitsRequest) => send<BulkUnitsResponse>('POST', `/businesses/${businessId}/units/bulk`, body);
+export const updateUnit = (businessId: string, id: string, body: UpdateUnitRequest) =>
+  send<Unit>('PATCH', `/businesses/${businessId}/units/${id}`, body);
+export const moveUnit = (businessId: string, id: string, body: MoveUnitRequest) =>
+  send<Unit>('POST', `/businesses/${businessId}/units/${id}/move`, body);
+export const receiveOrder = (businessId: string, orderId: string, body: ReceiveOrderRequest) =>
+  send<ReceiveOrderResponse>('POST', `/businesses/${businessId}/purchase-orders/${orderId}/receive`, body);

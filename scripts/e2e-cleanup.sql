@@ -27,3 +27,9 @@ update public.pipeline_record set archived_at = now() where archived_at is null
 update public.purchase_order set archived_at = now() where archived_at is null
   and supplier_contact_id in (select id from public.contact where name like 'E2E %');
 update public.product set archived_at = now() where name like 'E2E %' and archived_at is null;
+-- Archives units left behind by a browser test (chassis numbers start with "E2E", or received on an
+-- order to an "E2E " supplier) and "E2E " locations (Day 19).
+update public.unit set archived_at = now() where archived_at is null
+  and (serial_no like 'E2E%' or purchase_order_id in (select o.id from public.purchase_order o
+                                                      join public.contact c on c.id = o.supplier_contact_id where c.name like 'E2E %'));
+update public.location set archived_at = now() where name like 'E2E %' and archived_at is null;

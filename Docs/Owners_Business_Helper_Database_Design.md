@@ -106,8 +106,8 @@ Operations tables are general too: an EV shipment is a `pipeline_record`, a baja
 | Table | Purpose | Key columns |
 | --- | --- | --- |
 | `product` | Anything bought or sold: bajaj models, spare parts, drink products | `id`, `business_id`, `name`, `sku`, `tracking` (unit, quantity), `uom` (piece, case, crate), `size`, `is_returnable`, `deposit_amount`, `reorder_level`, `default_price`, `custom` |
-| `unit` | One tracked item, e.g. one bajaj | `id`, `business_id`, `product_id`, `serial_no` (chassis; unique per business), `identifiers` JSONB (motor no., battery no.), `location_id`, `holder_contact_id` (dealer holding it), `status` (ordered, in\_transit, in\_stock, at\_dealer, sold, returned, written\_off), `pipeline_record_id`, `landed_cost_etb`, `sale_id`, `warranty_until`, `custom` |
-| `unit_movement` | History of a unit's location and status | `id`, `unit_id`, `from_location_id`, `to_location_id`, `to_contact_id`, `new_status`, `moved_on`, `entered_by` |
+| `unit` | One tracked item, e.g. one bajaj | `id`, `business_id`, `product_id`, `serial_no` (chassis; unique per business), `identifiers` JSONB (motor no., battery no.), `location_id`, `holder_contact_id` (dealer holding it), `status` (ordered, in\_transit, in\_stock, at\_dealer, sold, returned, written\_off), `pipeline_record_id`, `purchase_order_id`, `landed_cost_etb`, `sale_id`, `warranty_until`, `custom` |
+| `unit_movement` | History of a unit's location and status | `id`, `unit_id`, `from_location_id`, `to_location_id`, `to_contact_id` (dealer, or buyer when sold), `new_status`, `moved_on`, `price` and `currency` (sale price when sold; shown only to people who can see money), `note`, `entered_by` |
 | `stock_movement` | Quantity changes for non-unit products | `id`, `business_id`, `location_id`, `product_id`, `movement_type` (receipt, dispatch, return, damage, expiry, adjustment, transfer), `quantity` (signed), `unit_cost`, `trip_id`, `purchase_order_id`, `sale_id`, `moved_on`, `entered_by` |
 | `stock_balance` | Current quantity per product and location (materialized view, refreshed on each movement) | `business_id`, `location_id`, `product_id`, `quantity` |
 

@@ -20,6 +20,7 @@ export function noteRecordPath(n: Pick<Note, 'businessId' | 'recordType' | 'reco
   if (n.recordType === 'contact') return `/contacts/${space}/${n.recordId}`;
   if (n.recordType === 'pipeline_record') return `/businesses/${space}/shipments/${n.recordId}`;
   if (n.recordType === 'purchase_order') return `/businesses/${space}/purchase-orders/${n.recordId}`;
+  if (n.recordType === 'unit') return `/businesses/${space}/units/${n.recordId}`;
   return `/businesses/${space}/tasks/${n.recordId}`;
 }
 
