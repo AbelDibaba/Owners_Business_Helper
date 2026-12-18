@@ -6,7 +6,7 @@ import { z } from 'zod';
 // document follows its record (money entry, task); the record's create right is enough to attach.
 
 /** Records a file can be attached to today (more come with their modules). */
-export const DOCUMENT_RECORD_TYPES = ['business', 'money_entry', 'escalation', 'task', 'contact'] as const;
+export const DOCUMENT_RECORD_TYPES = ['business', 'money_entry', 'escalation', 'task', 'contact', 'quick_log'] as const;
 export const documentRecordTypeSchema = z.enum(DOCUMENT_RECORD_TYPES);
 export type DocumentRecordType = z.infer<typeof documentRecordTypeSchema>;
 

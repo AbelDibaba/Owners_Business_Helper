@@ -2,10 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useOutletContext } from 'react-router';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
-import { ESCALATION_TYPES, PRIORITIES, type CreateEscalationRequest, type MeResponse } from '@obh/shared';
+import type { MeResponse } from '@obh/shared';
 import { ApiError, getModules, raiseEscalation } from '../../lib/api.ts';
 import { useSelectedBusiness } from '../../lib/selected-business.ts';
-import { Button, ErrorText, Field, SelectField } from '../../components/ui.tsx';
+import { Button, ErrorText, SelectField } from '../../components/ui.tsx';
+import { EscalationFields, emptyEscalationDraft, escalationBody } from './EscalationFields.tsx';
 import { PendingFiles, sendFile, useUploadError } from '../documents/Attachments.tsx';
 
 // Raise an escalation (API POST /businesses/{id}/escalations; PRD ESC-1). Attachments come with
@@ -26,11 +27,7 @@ export function RaiseEscalationPage() {
   const [chosen, setBusinessId] = useState<string | null>(null);
   const businessId =
     chosen ?? (allowed.some((m) => m.businessId === selected) ? selected! : allowed[0]?.businessId ?? '');
-  const [type, setType] = useState<CreateEscalationRequest['type']>('approval');
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
-  const [priority, setPriority] = useState<CreateEscalationRequest['priority']>('normal');
+  const [draft, setDraft] = useState(emptyEscalationDraft);
   const [error, setError] = useState('');
   // Attachments (ESC-1, Day 12): picked here, sent once the escalation exists.
   const [files, setFiles] = useState<File[]>([]);
@@ -39,10 +36,7 @@ export function RaiseEscalationPage() {
 
   const raise = useMutation({
     mutationFn: () =>
-      raiseEscalation(businessId, {
-        type, title: title.trim(), priority, description: description.trim() || null,
-        amount: amount.replace(/[,\s]/g, '') || null,
-      }),
+      raiseEscalation(businessId, escalationBody(draft)),
     onSuccess: async (e) => {
       queryClient.invalidateQueries({ queryKey: ['escalations'] });
       let failed = '';
@@ -70,7 +64,7 @@ export function RaiseEscalationPage() {
   function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    if (!title.trim()) return setError(t('escalations.titleRequired'));
+    if (!draft.title.trim()) return setError(t('escalations.titleRequired'));
     raise.mutate();
   }
 
@@ -91,44 +85,7 @@ export function RaiseEscalationPage() {
           options={allowed.map((m) => ({ value: m.businessId, label: m.businessName }))}
         />
       )}
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-foreground">{t('escalations.type')}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {ESCALATION_TYPES.map((x) => (
-            <label key={x} className={`flex cursor-pointer items-center gap-2 rounded-xl border bg-card p-3 ${type === x ? 'border-primary ring-1 ring-ring' : 'border-border'}`}>
-              <input type="radio" name="type" className="h-5 w-5 accent-primary" checked={type === x} onChange={() => setType(x)} />
-              {t(`escalations.types.${x}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <Field id="esc-title" label={t('escalations.titleLabel')} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
-      <label htmlFor="esc-description" className="block">
-        <span className="mb-1 block text-sm font-medium text-foreground">{t('escalations.description')}</span>
-        <textarea
-          id="esc-description"
-          rows={4}
-          className="w-full rounded-lg border border-input px-3 py-3 text-base focus:border-ring focus:outline-none"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={4000}
-        />
-      </label>
-      <Field
-        id="esc-amount"
-        label={t('escalations.amount')}
-        hint={t('escalations.amountHint')}
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-        inputMode="decimal"
-      />
-      <SelectField
-        id="esc-priority"
-        label={t('escalations.priority')}
-        value={priority}
-        onChange={(e) => setPriority(e.target.value as CreateEscalationRequest['priority'])}
-        options={PRIORITIES.map((p) => ({ value: p, label: t(`escalations.priorities.${p}`) }))}
-      />
+      <EscalationFields draft={draft} onChange={setDraft} idPrefix="esc" />
       {businessId && <PendingFiles files={files} onChange={setFiles} label={t('documents.add')} />}
       <ErrorText>{error}</ErrorText>
       <Button type="submit" disabled={raise.isPending || !!sending || !businessId}>

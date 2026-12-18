@@ -51,6 +51,12 @@ import {
   type ContactSummary,
   type CreateContactRequest,
   type UpdateContactRequest,
+  type ConvertQuickLogRequest,
+  type ConvertQuickLogResponse,
+  type CreateQuickLogRequest,
+  type QuickLog,
+  type QuickLogListQuery,
+  type UpdateQuickLogRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -307,3 +313,15 @@ export const createContact = (space: string, body: CreateContactRequest) => send
 export const updateContact = (space: string, id: string, body: UpdateContactRequest) =>
   send<Contact>('PATCH', `/businesses/${space}/contacts/${id}`, body);
 export const archiveContact = (space: string, id: string) => send<Contact>('DELETE', `/businesses/${space}/contacts/${id}`);
+
+// ---------------------------------------------------------------- quick log (API_Documentation.md §6 "Quick log")
+// `space` is a business id, or "general" for the owner's General space.
+
+export const listQuickLogs = (q: QuickLogListQuery = {}) =>
+  get<List<QuickLog>>(`/quick-logs${qs({ ...q, limit: Number(q.limit ?? 100) } as Record<string, string | number | undefined>)}`);
+export const getQuickLog = (space: string, id: string) => get<QuickLog>(`/businesses/${space}/quick-logs/${id}`);
+export const createQuickLog = (space: string, body: CreateQuickLogRequest) => send<QuickLog>('POST', `/businesses/${space}/quick-logs`, body);
+export const updateQuickLog = (space: string, id: string, body: UpdateQuickLogRequest) =>
+  send<QuickLog>('PATCH', `/businesses/${space}/quick-logs/${id}`, body);
+export const convertQuickLog = (space: string, id: string, body: ConvertQuickLogRequest) =>
+  send<ConvertQuickLogResponse>('POST', `/businesses/${space}/quick-logs/${id}/convert`, body);

@@ -7,6 +7,7 @@ import { BusinessIconTile, bizStyle } from '../../components/BusinessMark.tsx';
 import { useBusinessLooks } from '../../lib/businesses.ts';
 import { DueDate, spaceName, taskSpaces, useTaskList } from '../tasks/common.tsx';
 import { PriorityBadge, formatMoney, useWaitingForMe } from '../escalations/common.tsx';
+import { useQuickLogs } from '../quick-log/common.tsx';
 
 // Today: for people who decide (the owner), "Waiting for me" comes first; everyone else lands on
 // their own tasks (decided Dec 17, 2026). Then the businesses this user can see. Money for today
@@ -27,6 +28,7 @@ export function TodayPage() {
       </div>
       {decides && <WaitingCard me={me} selected={selected} />}
       <MyTasksCard me={me} selected={selected} />
+      <QuickLogsWaiting selected={selected} />
       {me.memberships.length === 0 && <Card>{t('today.noBusinesses')}</Card>}
       <ul className="grid gap-3 sm:grid-cols-2" aria-label={t('today.yourBusinesses')}>
         {shown.map((m) => {
@@ -138,5 +140,19 @@ function MyTasksCard({ me, selected }: { me: MeResponse; selected: string | null
         </>
       )}
     </Card>
+  );
+}
+
+/** "3 quick logs waiting" (agreed on Day 14): a nudge to turn them into proper records. */
+function QuickLogsWaiting({ selected }: { selected: string | null }) {
+  const { t } = useTranslation();
+  const logs = useQuickLogs(true);
+  const count = (logs.data?.data ?? []).filter((l) => !selected || !l.businessId || l.businessId === selected).length;
+  if (count === 0) return null;
+  return (
+    <Link to="/quick-log" className="flex items-center justify-between rounded-xl border bg-card px-4 py-3 font-medium hover:bg-accent">
+      <span>{t('quickLog.waitingCount', { count })}</span>
+      <span aria-hidden className="text-link">→</span>
+    </Link>
   );
 }

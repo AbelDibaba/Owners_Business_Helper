@@ -15,6 +15,7 @@ const MODULE_OF: Record<DocumentRecordType, string> = {
   escalation: 'escalations',
   task: 'tasks',
   contact: 'contacts',
+  quick_log: 'notes',
 };
 
 /** May add a file to a record of this type (the server checks again, including that the record is visible). */

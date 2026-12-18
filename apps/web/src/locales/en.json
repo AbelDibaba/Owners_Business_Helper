@@ -385,10 +385,11 @@
   },
   "add": {
     "title": "Add",
-    "hint": "Pick what to add. More kinds come as the app grows.",
+    "hint": "Pick what to add. Not sure where it goes? Use Quick log.",
     "task": "Task",
     "escalation": "Escalation",
-    "money": "Money"
+    "money": "Money",
+    "quickLog": "Quick log"
   },
   "more": {
     "language": "Language",
@@ -574,5 +575,61 @@
     "hint": "Offered when adding a contact. Hidden types stay on old contacts.",
     "add": "Add type",
     "exists": "A type with this name already exists."
+  },
+  "quickLog": {
+    "title": "Quick log",
+    "new": "Quick log",
+    "newTitle": "Write a quick log",
+    "one": "Quick log",
+    "hint": "Anything that does not fit a form yet. Turn it into a task, money entry or escalation later.",
+    "text": "What happened?",
+    "textPlaceholder": "e.g. Paid 1,200 for diesel at Hawassa",
+    "textRequired": "Write something first.",
+    "amount": "Amount (optional)",
+    "amountLabel": "Amount",
+    "contact": "Who (optional)",
+    "addPhoto": "Add a photo",
+    "photosTitle": "Photos",
+    "noPhotoGeneral": "Photos can be added to a business's quick logs only.",
+    "save": "Save quick log",
+    "waiting": "Waiting",
+    "all": "All",
+    "list": "Quick logs",
+    "emptyWaiting": "Nothing waiting. Use Add → Quick log to jot something down.",
+    "empty": "No quick logs yet.",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "convertedTo": "Turned into: {{what}}",
+    "openRecord": "Open it",
+    "turnInto": "Turn into…",
+    "targets": {
+      "task": "Task",
+      "money_entry": "Money entry",
+      "escalation": "Escalation"
+    },
+    "convertTitle": {
+      "task": "Make it a task",
+      "money_entry": "Make it a money entry",
+      "escalation": "Make it an escalation"
+    },
+    "from": "From the quick log",
+    "pickBusiness": "Business for the new record",
+    "noBusinessFor": "You cannot add a {{what}} in any business.",
+    "photosMove_one": "Its photo moves to the new record.",
+    "photosMove_other": "Its {{count}} photos move to the new record.",
+    "convert": "Save and link",
+    "edit": "Edit",
+    "archive": "Archive",
+    "archiveConfirm": "Archive this quick log?",
+    "cannotWrite": "Your role cannot write quick logs here.",
+    "cannotChange": "Only its author, or someone who may edit notes, can change this quick log.",
+    "cannotConvert": "Your role cannot create this record there.",
+    "alreadyConverted": "This quick log was already turned into a record.",
+    "notFound": "This quick log does not exist, or you cannot see it.",
+    "noSpace": "You cannot write quick logs in any business.",
+    "moduleOff": "Notes are switched off for this business.",
+    "targetModuleOff": "That module is switched off for this business.",
+    "waitingCount_one": "{{count}} quick log waiting to be sorted",
+    "waitingCount_other": "{{count}} quick logs waiting to be sorted"
   }
 }

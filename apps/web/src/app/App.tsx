@@ -22,6 +22,10 @@ import { DocumentsPage } from '../features/documents/DocumentsPage.tsx';
 import { ContactsPage } from '../features/contacts/ContactsPage.tsx';
 import { NewContactPage } from '../features/contacts/NewContactPage.tsx';
 import { ContactPage } from '../features/contacts/ContactPage.tsx';
+import { QuickLogsPage } from '../features/quick-log/QuickLogsPage.tsx';
+import { NewQuickLogPage } from '../features/quick-log/NewQuickLogPage.tsx';
+import { QuickLogPage } from '../features/quick-log/QuickLogPage.tsx';
+import { ConvertQuickLogPage } from '../features/quick-log/ConvertQuickLogPage.tsx';
 import { MorePage } from '../features/more/MorePage.tsx';
 
 const queryClient = new QueryClient();
@@ -54,6 +58,10 @@ export function App() {
             <Route path="contacts" element={<ContactsPage />} />
             <Route path="contacts/new" element={<NewContactPage />} />
             <Route path="contacts/:space/:contactId" element={<ContactPage />} />
+            <Route path="quick-log" element={<QuickLogsPage />} />
+            <Route path="quick-log/new" element={<NewQuickLogPage />} />
+            <Route path="quick-log/:space/:quickLogId" element={<QuickLogPage />} />
+            <Route path="quick-log/:space/:quickLogId/convert/:target" element={<ConvertQuickLogPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
