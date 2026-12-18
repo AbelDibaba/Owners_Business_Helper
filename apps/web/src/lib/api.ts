@@ -67,6 +67,8 @@ import {
   type CreateProductRequest,
   type CreatePurchaseOrderRequest,
   type CreateShipmentRequest,
+  type ChangePipelineRequest,
+  type CorrectStageRequest,
   type Product,
   type PurchaseOrder,
   type PurchaseOrderListQuery,
@@ -392,3 +394,11 @@ export const updateShipment = (businessId: string, id: string, body: UpdateShipm
   send<Shipment>('PATCH', `/businesses/${businessId}/records/${id}`, body);
 export const recordStage = (businessId: string, id: string, body: RecordStageRequest) =>
   send<RecordStageResponse>('POST', `/businesses/${businessId}/records/${id}/stage-events`, body);
+export const confirmStage = (businessId: string, id: string, eventId: string) =>
+  send<Shipment>('POST', `/businesses/${businessId}/records/${id}/stage-events/${eventId}/confirm`, {});
+export const correctStage = (businessId: string, id: string, eventId: string, body: CorrectStageRequest) =>
+  send<Shipment>('POST', `/businesses/${businessId}/records/${id}/stage-events/${eventId}/correct`, body);
+export const cancelStage = (businessId: string, id: string, eventId: string) =>
+  send<Shipment>('POST', `/businesses/${businessId}/records/${id}/stage-events/${eventId}/cancel`, {});
+export const changePipeline = (businessId: string, id: string, body: ChangePipelineRequest) =>
+  send<Shipment>('POST', `/businesses/${businessId}/records/${id}/change-pipeline`, body);

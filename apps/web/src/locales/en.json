@@ -306,7 +306,11 @@
     "decision_added": "recorded a decision",
     "note_edited": "edited a note",
     "note_archived": "removed a note",
-    "stage_recorded": "recorded a stage"
+    "stage_recorded": "recorded a stage",
+    "stage_confirmed": "confirmed a stage",
+    "stage_corrected": "corrected a stage",
+    "stage_cancelled": "cancelled a stage entry",
+    "pipeline_changed": "moved it to another pipeline"
   },
   "tasks": {
     "title": "Tasks",
@@ -760,7 +764,47 @@
     "alreadyRecorded": "“{{stage}}” was already recorded by {{by}} ({{date}}). Nothing was saved.",
     "cancel": "Cancel shipment",
     "cancelConfirm": "Cancel {{name}}? Its stages stay in its history.",
-    "reopen": "Bring back"
+    "reopen": "Bring back",
+    "cancelEntry": "Cancel entry",
+    "cancelEntryConfirm": "Cancel the “{{stage}}” entry? It stays in the history.",
+    "cancelEntryNamed": "Cancel the {{stage}} entry",
+    "clashTitle": "“{{stage}}” is already recorded",
+    "clashTheirs": "Already saved",
+    "clashMine": "Yours",
+    "confirm": "Confirm",
+    "confirmIt": "Confirm it",
+    "confirmNamed": "Confirm the {{stage}} entry",
+    "confirmed": "Confirmed.",
+    "confirmedBy": "confirmed by {{name}}",
+    "correct": "Correct",
+    "correctNamed": "Correct the {{stage}} entry",
+    "correctWithMine": "Correct it with mine",
+    "corrected": "Corrected.",
+    "saveCorrection": "Save correction",
+    "earlierEntries_one": "{{count}} earlier entry",
+    "earlierEntries_other": "{{count}} earlier entries",
+    "earlierEntriesLabel": "Earlier entries",
+    "editDetails": "Edit details",
+    "enteredBy": "entered by {{name}}",
+    "entryCancelled": "Entry cancelled.",
+    "entryChanged": "Someone changed this entry just now. The page shows it as it is now.",
+    "entryStatus": {
+      "recorded": "recorded",
+      "pending_confirmation": "waiting for confirmation",
+      "confirmed": "confirmed",
+      "corrected": "corrected",
+      "cancelled": "cancelled"
+    },
+    "keepIt": "Keep it, save nothing",
+    "liveLabel": "Live",
+    "updatingNow_one": "{{names}} is updating this shipment now",
+    "updatingNow_other": "{{names}} are updating this shipment now",
+    "moveToOther": "Move to another pipeline",
+    "moveTo": "Move to",
+    "pickPipeline": "Pick a pipeline",
+    "move": "Move",
+    "moveHint": "It keeps its code; stages recorded so far stay in its history.",
+    "moveConfirm": "Move {{name}} to “{{pipeline}}”?"
   },
   "orders": {
     "title": "Purchase orders",
@@ -836,5 +880,14 @@
     "save": "Save model",
     "nameRequired": "Give the model a name.",
     "sameName": "A model with this name already exists."
+  },
+  "conflictCompare": {
+    "title": "Changed by someone else after you opened it",
+    "hint": "Nothing was saved. Compare and choose which to keep.",
+    "field": "Field",
+    "theirs": "Saved now",
+    "mine": "Yours",
+    "keepTheirs": "Keep theirs",
+    "useMine": "Use mine"
   }
 }

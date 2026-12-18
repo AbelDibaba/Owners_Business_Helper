@@ -60,9 +60,12 @@ test('an import order starts a shipment; stages may be skipped; the same stage t
   await expect(form.getByRole('status')).toContainText('Skipped so far: Shipped from China, At Djibouti, In transit.');
   await expect(stages.filter({ hasText: 'At Modjo' })).toContainText('Now here');
 
-  // At Modjo again: the first entry stands, and the person sees who made it.
+  // At Modjo again: the first entry stands, and the person sees it on the conflict screen (Day 18).
   await recordStage(page, 'At Modjo (recorded)');
-  await expect(form.getByRole('alert')).toContainText('“At Modjo” was already recorded by');
+  const clash = page.getByRole('alertdialog', { name: '“At Modjo” is already recorded' });
+  await expect(clash).toBeVisible();
+  await clash.getByRole('button', { name: 'Keep it, save nothing' }).click();
+  await expect(clash).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'History' })).toContainText('recorded a stage');
 
   // Cancel the shipment and its order with the app's own confirm box.

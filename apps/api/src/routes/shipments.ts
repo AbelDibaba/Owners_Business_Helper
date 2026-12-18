@@ -14,6 +14,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
   SOURCING_TYPE_LIST,
+  changePipelineRequestSchema,
+  correctStageRequestSchema,
   createPurchaseOrderRequestSchema,
   createShipmentRequestSchema,
   listOf,
@@ -41,6 +43,7 @@ import {
   UUID, businessParams, checkAccess, childParams, common, conflict, iso, json, page, requireModule, updateVersioned, type Db,
 } from './common.ts';
 import { requireRight } from './products.ts';
+import type { LiveHub } from '../live.ts';
 
 const TODAY = `(now() at time zone 'Africa/Addis_Ababa')::date`;
 const ACTIVE = `('recorded', 'pending_confirmation', 'confirmed')`;
@@ -87,10 +90,12 @@ const toSummary = (r: any): ShipmentSummary => ({
 
 const EVENT_SELECT = `
   select e.id, e.stage_id, s.name as stage_name, e.occurred_on::text as occurred_on, e.note, e.status, e.entered_by,
-         p.full_name as entered_by_name, e.source_type, e.source_contact_id, c.name as source_contact_name, e.created_at
+         p.full_name as entered_by_name, e.source_type, e.source_contact_id, c.name as source_contact_name, e.created_at,
+         e.confirmed_by, cp.full_name as confirmed_by_name, e.corrects_event_id
   from stage_event e
   join pipeline_stage s on s.id = e.stage_id
   left join profile p on p.id = e.entered_by
+  left join profile cp on cp.id = e.confirmed_by
   left join contact c on c.id = e.source_contact_id`;
 
 const toEvent = (r: any): StageEvent => ({
@@ -102,6 +107,8 @@ const toEvent = (r: any): StageEvent => ({
   status: r.status,
   enteredBy: r.entered_by ? { id: r.entered_by, name: r.entered_by_name } : null,
   source: { type: r.source_type, contact: r.source_contact_id ? { id: r.source_contact_id, name: r.source_contact_name } : null },
+  confirmedBy: r.confirmed_by ? { id: r.confirmed_by, name: r.confirmed_by_name } : null,
+  correctsEventId: r.corrects_event_id,
   createdAt: iso(r.created_at)!,
 });
 
@@ -166,7 +173,9 @@ async function refreshCurrentStage(db: Db, recordId: string, me: string) {
          status = case when r.status = 'cancelled' then 'cancelled' when coalesce(f.is_final, false) then 'done' else 'active' end,
          updated_by = $2
      from (select (select e.stage_id from stage_event e join pipeline_stage s on s.id = e.stage_id
+                   -- only stages of the pipeline it is in now (entries from before a pipeline change stay in history)
                    where e.pipeline_record_id = $1 and e.status in ${ACTIVE}
+                     and s.pipeline_def_id = (select pipeline_def_id from pipeline_record where id = $1)
                    order by s.sort_order desc, e.created_at desc limit 1) as stage_id) x
      left join lateral (
        select x.stage_id, s.is_final,
@@ -276,10 +285,15 @@ async function checkSourcingType(db: Db, businessId: string, value: string) {
 
 export function shipmentRoutes(
   v1: FastifyInstance,
-  opts: { apiPool: pg.Pool; requireUser: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown> },
+  opts: { apiPool: pg.Pool; requireUser: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>; hub?: LiveHub },
 ) {
-  const { apiPool, requireUser } = opts;
+  const { apiPool, requireUser, hub } = opts;
   const run = <T>(req: FastifyRequest, fn: (db: Db) => Promise<T>) => withUser(apiPool, req.userId!, fn);
+  /** After a saved change to a record, tells everyone who has it open to reload (Day 18, live). */
+  const told = <T>(recordId: string, userId: string, result: T) => {
+    hub?.changed(`pipeline_record:${recordId}`, { userId });
+    return result;
+  };
   const pre = { preHandler: requireUser };
   const orderTags = ['Purchase orders'];
   const recordTags = ['Pipeline records'];
@@ -511,7 +525,7 @@ export function shipmentRoutes(
     const body = parse(updateShipmentRequestSchema, req.body);
     const { businessId, recordId } = req.params as { businessId: string; recordId: string };
     const me = req.userId!;
-    return run(req, async (db) => {
+    return told(recordId, me, await run(req, async (db) => {
       await checkAccess(db, businessId, 'member');
       const current = await loadSummary(db, businessId, recordId);
       if (!current || current.archivedAt) throw notFound('Record');
@@ -532,7 +546,7 @@ export function shipmentRoutes(
         : body.status === 'active' && current.status === 'cancelled' ? 'reopened' : 'edited';
       await recordActivity(db, { businessId, recordType: 'pipeline_record', recordId, actorId: me, action });
       return (await loadShipment(db, businessId, recordId))!;
-    });
+    }));
   });
 
   v1.delete('/businesses/:businessId/records/:recordId', {
@@ -544,7 +558,7 @@ export function shipmentRoutes(
   }, async (req) => {
     const { businessId, recordId } = req.params as { businessId: string; recordId: string };
     const me = req.userId!;
-    return run(req, async (db) => {
+    return told(recordId, me, await run(req, async (db) => {
       await checkAccess(db, businessId, 'member');
       const current = await loadSummary(db, businessId, recordId);
       if (!current || current.archivedAt) throw notFound('Record');
@@ -552,7 +566,7 @@ export function shipmentRoutes(
       await db.query(`update pipeline_record set archived_at = now(), updated_by = $2 where id = $1`, [recordId, me]);
       await recordActivity(db, { businessId, recordType: 'pipeline_record', recordId, actorId: me, action: 'archived' });
       return (await loadShipment(db, businessId, recordId))!;
-    });
+    }));
   });
 
   // ---------------------------------------------------------------- stage entries
@@ -654,6 +668,162 @@ export function shipmentRoutes(
       });
       return respond(201, id);
     });
+    if (result.status === 201) told(recordId, me, null);
     return reply.code(result.status).send(result.body);
+  });
+
+  // ---------------------------------------------------------------- confirm, correct, cancel (Day 18)
+
+  const eventParams = {
+    type: 'object',
+    properties: {
+      businessId: { type: 'string', format: 'uuid' }, recordId: { type: 'string', format: 'uuid' }, eventId: { type: 'string', format: 'uuid' },
+    },
+  };
+  type EventParams = { businessId: string; recordId: string; eventId: string };
+
+  /** The entry, its record (visible, not archived) and whether the caller may act on it. */
+  async function loadForAction(db: Db, p: EventParams, me: string) {
+    if (!UUID.test(p.businessId) || !UUID.test(p.eventId)) throw notFound('Entry');
+    const record = await loadSummary(db, p.businessId, p.recordId);
+    if (!record || record.archivedAt) throw notFound('Record');
+    const { rows: [e] } = await db.query(`${EVENT_SELECT} where e.id = $1 and e.pipeline_record_id = $2`, [p.eventId, p.recordId]);
+    if (!e) throw notFound('Entry');
+    const { rows: [r] } = await db.query(
+      `select private.can($1, 'pipelines', 'edit') or private.has_grant('pipeline_record', $2) as may,
+              private.is_business_owner($1) as owner`, [p.businessId, p.recordId]);
+    if (!r.may) throw forbidden('Your role cannot change stage entries.');
+    await requireModule(db, p.businessId, 'pipelines');
+    const event = toEvent(e);
+    return { record, event, owner: r.owner as boolean, mine: event.enteredBy?.id === me };
+  }
+
+  /** Changes the entry's status only if it is still active; otherwise someone else got there first. */
+  async function setEventStatus(db: Db, p: EventParams, from: string[], sets: string, me: string) {
+    const res = await db.query(
+      `update stage_event set ${sets}, updated_by = $2 where id = $1 and status = any($3)`, [p.eventId, me, from]);
+    if (res.rowCount === 0) {
+      throw new HttpError(409, 'VERSION_CONFLICT', 'This entry was changed by someone else after you opened it.', {
+        current: await loadShipment(db, p.businessId, p.recordId),
+      });
+    }
+  }
+
+  const notOpen = () => ruleError('entry_not_active', 'This entry was already corrected or cancelled.');
+
+  v1.post('/businesses/:businessId/records/:recordId/stage-events/:eventId/confirm', {
+    ...pre,
+    schema: {
+      tags: recordTags, summary: 'Confirm someone else\'s stage entry (pipelines.edit, or a grant on the record)',
+      description: 'The entry becomes `confirmed` by you. Your own entries cannot be confirmed by you (422 own_entry).',
+      params: eventParams, response: { 200: json(shipmentSchema), ...common, ...conflict },
+    },
+  }, async (req) => {
+    const p = req.params as EventParams;
+    const me = req.userId!;
+    return told(p.recordId, me, await run(req, async (db) => {
+      const { event } = await loadForAction(db, p, me);
+      if (event.enteredBy?.id === me) throw ruleError('own_entry', 'You cannot confirm your own entry.');
+      if (event.status === 'confirmed') return (await loadShipment(db, p.businessId, p.recordId))!;
+      if (event.status !== 'recorded' && event.status !== 'pending_confirmation') throw notOpen();
+      await setEventStatus(db, p, ['recorded', 'pending_confirmation'],
+        `status = 'confirmed', confirmed_by = $2, confirmed_at = now()`, me);
+      await recordActivity(db, {
+        businessId: p.businessId, recordType: 'pipeline_record', recordId: p.recordId, actorId: me, action: 'stage_confirmed', summary: event.stageName,
+      });
+      return (await loadShipment(db, p.businessId, p.recordId))!;
+    }));
+  });
+
+  v1.post('/businesses/:businessId/records/:recordId/stage-events/:eventId/correct', {
+    ...pre,
+    schema: {
+      tags: recordTags, summary: 'Correct a stage entry: a new entry replaces it (its author, or the owner)',
+      description: 'The old entry becomes `corrected` and stays in history; the new one carries `occurredOn`, `note` and `source`.',
+      params: eventParams, body: json(correctStageRequestSchema), response: { 201: json(shipmentSchema), ...common, ...conflict },
+    },
+  }, async (req, reply) => {
+    const body = parse(correctStageRequestSchema, req.body);
+    const p = req.params as EventParams;
+    const me = req.userId!;
+    const shipment = await run(req, async (db) => {
+      const { event, owner, mine } = await loadForAction(db, p, me);
+      if (!owner && !mine) throw forbidden('Only the person who made this entry, or the owner, can correct it.');
+      if (!['recorded', 'pending_confirmation', 'confirmed'].includes(event.status)) throw notOpen();
+      const contactId = body.source?.contactId ?? null;
+      if (contactId) await checkContact(db, p.businessId, contactId, 'source.contactId');
+      await setEventStatus(db, p, ['recorded', 'pending_confirmation', 'confirmed'], `status = 'corrected'`, me);
+      await db.query(
+        `insert into stage_event (id, pipeline_record_id, stage_id, occurred_on, note, entered_by, source_type, source_contact_id,
+                                  corrects_event_id, created_by, updated_by)
+         values ($1, $2, $3, coalesce($4::date, ${TODAY}), $5, $6,
+                 case when $7::uuid is not null then 'outside_by_phone' when private.is_business_owner($8) then 'owner' else 'staff' end,
+                 $7, $9, $6, $6)`,
+        [body.id ?? uuidv7(), p.recordId, event.stageId, body.occurredOn ?? null, body.note || null, me, contactId, p.businessId, p.eventId]);
+      await refreshCurrentStage(db, p.recordId, me);
+      await recordActivity(db, {
+        businessId: p.businessId, recordType: 'pipeline_record', recordId: p.recordId, actorId: me, action: 'stage_corrected',
+        summary: body.note ? `${event.stageName}\n${body.note}` : event.stageName, sourceContactId: contactId,
+      });
+      return (await loadShipment(db, p.businessId, p.recordId))!;
+    });
+    told(p.recordId, me, null);
+    return reply.code(201).send(shipment);
+  });
+
+  v1.post('/businesses/:businessId/records/:recordId/stage-events/:eventId/cancel', {
+    ...pre,
+    schema: {
+      tags: recordTags, summary: 'Cancel a wrong stage entry (its author, or the owner)',
+      description: 'The entry becomes `cancelled` and stays in history; the current stage is worked out again.',
+      params: eventParams, response: { 200: json(shipmentSchema), ...common, ...conflict },
+    },
+  }, async (req) => {
+    const p = req.params as EventParams;
+    const me = req.userId!;
+    return told(p.recordId, me, await run(req, async (db) => {
+      const { event, owner, mine } = await loadForAction(db, p, me);
+      if (!owner && !mine) throw forbidden('Only the person who made this entry, or the owner, can cancel it.');
+      if (!['recorded', 'pending_confirmation', 'confirmed'].includes(event.status)) throw notOpen();
+      await setEventStatus(db, p, ['recorded', 'pending_confirmation', 'confirmed'], `status = 'cancelled'`, me);
+      await refreshCurrentStage(db, p.recordId, me);
+      await recordActivity(db, {
+        businessId: p.businessId, recordType: 'pipeline_record', recordId: p.recordId, actorId: me, action: 'stage_cancelled', summary: event.stageName,
+      });
+      return (await loadShipment(db, p.businessId, p.recordId))!;
+    }));
+  });
+
+  v1.post('/businesses/:businessId/records/:recordId/change-pipeline', {
+    ...pre,
+    schema: {
+      tags: recordTags, summary: 'Move a record to another pipeline (pipelines.edit)',
+      description: 'It keeps its code; entries from the old pipeline stay in its history, and its current stage starts again in the new one.',
+      params: childParams('recordId'), body: json(changePipelineRequestSchema), response: { 200: json(shipmentSchema), ...common, ...conflict },
+    },
+  }, async (req) => {
+    const body = parse(changePipelineRequestSchema, req.body);
+    const { businessId, recordId } = req.params as { businessId: string; recordId: string };
+    const me = req.userId!;
+    return told(recordId, me, await run(req, async (db) => {
+      await checkAccess(db, businessId, 'member');
+      const current = await loadSummary(db, businessId, recordId);
+      if (!current || current.archivedAt) throw notFound('Record');
+      await requireRight(db, businessId, 'pipelines', 'edit', 'Your role cannot move shipments.');
+      await requireModule(db, businessId, 'pipelines');
+      const target = await activePipeline(db, businessId, body.pipelineId, 'pipelineId');
+      if (target.id === current.pipeline.id) return (await loadShipment(db, businessId, recordId))!;
+      await updateVersioned(db, {
+        table: 'pipeline_record', where: { id: recordId }, version: body.version, userId: me, what: 'Record',
+        sets: { pipeline_def_id: target.id, current_stage_id: null, current_stage_since: null },
+        load: () => loadShipment(db, businessId, recordId),
+      });
+      await refreshCurrentStage(db, recordId, me);
+      await recordActivity(db, {
+        businessId, recordType: 'pipeline_record', recordId, actorId: me, action: 'pipeline_changed',
+        summary: `${current.pipeline.name} → ${target.name}`,
+      });
+      return (await loadShipment(db, businessId, recordId))!;
+    }));
   });
 }

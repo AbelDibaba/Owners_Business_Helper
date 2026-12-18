@@ -374,7 +374,7 @@ The server checks that cases loaded = delivered + returned + damaged and that ca
 | GET | `/sync-conflicts` | Unresolved conflicts from offline entries |
 | POST | `/sync-conflicts/{id}/resolve` | `{ "resolution": "kept_server" | "kept_mine" | "merged", "data": {...} }` |
 
-Live updates (presence, new activity, new notifications) come over the API's WebSocket at `/api/v1/live`, authenticated with the session token; see `Architecture.md`.
+Live updates come over the API's WebSocket at `/api/v1/live`. The first message must be `{ "type": "auth", "token": "<session token>" }` (the token never goes in the address); the connection closes if it does not arrive within 5 seconds. Then `{ "type": "join", "record": "pipeline_record:<id>" }` and `{ "type": "editing", "on": true | false }` share presence; the server sends `presence` (who is updating the record now) and `changed` (someone saved it: reload). Pushes of new activity and notifications follow with notifications in Week 5; see `Architecture.md`.
 
 ### Updating any record: version conflicts
 
@@ -431,11 +431,13 @@ Each endpoint requires a module and an action. The API checks the user's role in
 | tasks, calendar, notes, documents, contacts | Members | Members | – | Owner |
 | reports | Owner, Manager, Accountant, Board (agreed forms) | Submitter role of the form | Owner (review) | Owner |
 | money, receivables, commissions | Users with `canSeeMoney`; a user without it sees only the money entries they recorded and the totals of those entries | Create: the module's create right (money visibility not needed). Edit: `canSeeMoney` and the module's edit right | Owner | Owner |
-| pipelines, units, stock, trips, sales, empties, partners | Members with the module | Members with the module; outside parties only on granted records | Owner (confirm, reconcile) | Owner |
+| pipelines, units, stock, trips, sales, empties, partners | Members with the module | Members with the module; outside parties only on granted records | Owner (reconcile); stage entries: see below | Owner |
 
 Attachments: a user may attach a document to a record they can see if they have the documents create right or the create right of that record's module (for example `money.create` for a money entry). Documents on the business itself (licenses, contracts) need the documents create right. A document follows its record: on a money entry or a task it is visible only to users who can see that record. The uploader, or a user with the documents edit right, may change or archive it.
 
 Notes and decisions follow their record the same way: a note on a money entry, task, escalation, contact, pipeline record (shipment) or purchase order is visible only to users who can see that record, and notes on the business itself (or in the General space) to its members (the owner). Writing one needs the notes create right; its author, or a user with the notes edit right, may change or archive it. Quick logs are notes too but are listed separately (see §6 "Quick log"); the `/notes` list leaves them out.
+
+Stage entries: anyone who may record stages on a record (the pipelines edit right, or a grant on that record) may confirm someone else's entry, and correct or cancel their own; the owner may correct or cancel any entry (PRD CNF-4). Corrected and cancelled entries stay in the record's history.
 
 Outside parties (e.g. the clearing agent) see only records listed in their access grants, and only the actions granted.
 

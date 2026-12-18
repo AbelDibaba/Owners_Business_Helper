@@ -1,14 +1,14 @@
 # Project State
 
-Last updated: Dec 18, 2026 (end of Day 17)
+Last updated: Dec 18, 2026 (end of Day 18)
 
 ## Where we are
 
-- **Current day:** Day 17 done (models, purchase orders, shipments, recording stages). Next: Day 18: conflict screen (confirm/correct/cancel a stage entry), change pipeline, live "someone is updating".
-- **Week 4 plan (agreed):** 18 conflict screen, change pipeline, live label (@fastify/websocket approved, presence in memory); 19 units (add, move, sell), receive into stock; 20 clearing-agent access, activity feed, Week 4 check + weekly summary. Done when: a batch goes order → in stock by either path; two people recording the same stage get the conflict screen.
-- **Branch:** `day17/shipments`, PR open against `main` (PRs up to #25 merged). The user merges; do not merge.
-- **Latest summaries:** `context/week4/summary_day17.md`, `summary_day16.md`; `context/week3/summary_weekthree.md` (days 11–15).
-- **Staging is live:** web https://owners-business-helper.abelassefa1292.workers.dev (Cloudflare, deploys from `main`), API `obh-api-staging` on Render (manual deploy). After a merge with a migration: run dbmate with `.env.staging`, then "Manual Deploy" on Render (until the CI secrets exist).
+- **Current day:** Day 18 done (conflict screen, change pipeline, live label). Next: Day 19: units (single/bulk add with chassis/motor/battery numbers, move, sell) and receiving an order into stock (first half of Week 4's "Done when").
+- **Week 4 plan (agreed):** 19 units + receive into stock; 20 clearing-agent access to one shipment, activity feed, Week 4 check + weekly summary. Done when: a batch goes order → in stock by either path (Day 19); two people recording the same stage get the conflict screen (done, `e2e/week4-conflicts.spec.ts`).
+- **Branch:** `day18/conflicts`, PR open against `main` (PRs up to #26 merged). The user merges; do not merge.
+- **Latest summaries:** `context/week4/summary_day18.md`, `summary_day17.md`, `summary_day16.md`; `context/week3/summary_weekthree.md`.
+- **Staging is live:** web on Cloudflare (deploys from `main`), API `obh-api-staging` on Render (manual deploy). After a merge with a migration: dbmate with `.env.staging`, then "Manual Deploy".
 
 ## Standing decisions (one line each)
 
@@ -37,7 +37,9 @@ Last updated: Dec 18, 2026 (end of Day 17)
 - **Quick log (Day 14, docs updated):** `note` rows with `is_quick_log`; `/quick-logs` (+ `/convert`, reusing `createTaskIn()`/`createMoneyEntryIn()`/`raiseEscalationIn()`). Author or notes.edit until converted (422 `quick_log_converted`).
 - **Notes (Day 15, docs updated):** `/notes`; follows its record (`private.note_record_visible()`); author or notes.edit change/archive; decision = `isDecision` + `decidedOn` + contact.
 - **Pipelines (Day 16, docs updated):** `/pipelines` (members read, owner writes), `/stages` PUT replaces the list (omitted archived). `code_prefix`; ready-made `import_from_china` (SH) and `local_assembler` (LA) from the template config. One stage name, any language.
-- **Shipments (Day 17, docs updated):** `product` (units rights; one active name; default price in Birr fills missing order prices only on ETB orders), `purchase_order` (PO-001; lines replaced as a whole; total from lines; status open/received/cancelled; `sourcing_type` list; `pipelineId` starts a shipment, saved first with a deferred FK) and `pipeline_record` routes `/records` (+ `/stage-events`). Pipelines rights: create adds, edit changes and records stages (or a grant). Current stage = furthest reached; final → done; cancelled takes no stages. Same stage twice → 409 STAGE_ALREADY_RECORDED (`details.existing`, `actions`). Notes/files on `pipeline_record`, `purchase_order`. Screens: More → Shipments, Purchase orders; settings → Models.
+- **Shipments (Day 17, docs updated):** `/products` (units rights), `/purchase-orders` (PO-001; `pipelineId` starts a shipment), `/records` + `/stage-events` (pipelines rights). Current stage = furthest reached in the current pipeline; final → done. Notes/files on both. Screens under More; Models in settings.
+- **Conflicts (Day 18, docs updated):** `/stage-events/{id}/confirm|correct|cancel` (confirm others', correct/cancel own, owner any; correction = new entry, old `corrected`); `/change-pipeline` keeps code and history. Conflict screen: Confirm it / Correct it with mine / Keep it. CNF-3: `components/ConflictCompare.tsx`.
+- **Live (Day 18, docs updated):** `/api/v1/live` (`live.ts`, in-memory hub): first message `auth` (5 s), `join`/`leave`/`editing` on `pipeline_record:<id>`, server `presence` and `changed`; editing ends after 2 min idle. Web `lib/live.ts` `useLiveRecord()`.
 - **Expiry:** `expiringWithinDays` + "Expiring soon" on `/documents`; reminders in Week 5.
 - **Web hosting:** a Cloudflare Worker (staging until launch); `VITE_API_URL` at build time (empty locally).
 - **Staging:** Render `obh-api-staging` (auto-deploy off), Postgres `obh-staging` (expires after 30 days unless upgraded); README "Staging".
@@ -56,12 +58,12 @@ Last updated: Dec 18, 2026 (end of Day 17)
 
 ## Open items
 
-- **Day 17 PR** waits for the user to merge; then migrate staging (Days 14–17 if not yet run) and redeploy; then the user checks the Week 3 "Done when" by hand on staging.
+- **Day 18 PR** waits for the user to merge; then redeploy (no new migration; run Days 14–17 on staging if not yet); test the live label between two phones on staging.
 - **Settings hardening (offered, not done):** trim spaces/line breaks from env settings in `config.ts` (a pasted line break in `S3_BUCKET` broke staging uploads on Day 13).
 - **Contacts later:** General contact types UI (API ready); contacts on escalations/tasks; balances on the summary.
 - **Documents later:** cleanup of unfinished uploads; expiry reminders (Week 5); files in General.
 - **Quick log later:** convert into units (Week 4); the money form's contact list shows only the business's contacts (General contacts are accepted by the API but not offered).
-- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 220 kB gzipped.
+- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 224 kB gzipped.
 - **Money later:** daily closing and approval rules (P2), `/dashboard/money` (Week 5), location limits not enforced.
 - **Later:** role scope for other modules; outside-party grants (Week 4); template checklist titles are English only.
 - **Pipelines later:** required documents and "applies to sourcing" per stage (API only); stage alerts (Week 5); editing an order's lines on screen (API ready); notify the owner of outside/staff stage entries (ACT-3); order prices visible to all members with the module; `members.ts` parallel queries on one client (pg warning).

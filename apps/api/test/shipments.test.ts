@@ -2,7 +2,8 @@
 // follow the Units rights; an order starts a shipment in the pipeline picked; stages may be skipped or
 // come out of order (warning only); the furthest stage is the current one and the final stage marks it
 // done; a stage recorded twice answers 409 STAGE_ALREADY_RECORDED (PRD EV steps 1 and 3, PIP-1, CNF-1,
-// CNF-2; API_Documentation.md §7, §8). Test users use +2519190…, +2519191… and +2519192….
+// CNF-2; API_Documentation.md §7, §8). Day 18: confirm, correct and cancel entries, moving a record to another
+// pipeline, and the live connection (CNF-2, CNF-4, ACT-2; §10 live). Test users use +2519190…, +2519191… and +2519192….
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import pg from 'pg';
@@ -11,6 +12,7 @@ import { buildApp } from '../src/app.ts';
 import { createAuth } from '../src/auth.ts';
 import { createUserWithProfile } from '../src/users.ts';
 import { createStorage } from '../src/storage.ts';
+import { createLiveHub } from '../src/live.ts';
 
 const url = (user: string, pass: string) => `postgres://${user}:${pass}@127.0.0.1:54320/obh_dev?sslmode=disable`;
 const ownerDb = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? url('obh', 'obh_dev_password') });
@@ -26,7 +28,8 @@ const storage = createStorage({
   secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? 'obh_dev_secret_key_not_for_production',
   bucket: process.env.S3_BUCKET ?? 'obh-documents-dev',
 });
-const app = buildApp({ healthPool: apiPool, apiPool, workerPool, auth, storage, secret });
+const hub = createLiveHub();
+const app = buildApp({ healthPool: apiPool, apiPool, workerPool, auth, storage, secret, liveHub: hub });
 
 const suffix = String(Math.floor(Math.random() * 1e5)).padStart(5, '0');
 const people = {
@@ -269,5 +272,154 @@ describe('shipments and stages', () => {
     const refused = await api('owner').post(at(`/records/${s.id}/stage-events`), stage);
     expect(refused.status).toBe(422);
     expect(refused.body.error.details.rule).toBe('record_cancelled');
+  });
+});
+
+describe('confirm, correct and cancel stage entries (Day 18)', () => {
+  let rec = '';
+  const entry = (s: Shipment, stage: string) => s.events.find((e) => e.stageName === stage && ['recorded', 'confirmed'].includes(e.status))!;
+  const act = (who: Who, eventId: string, action: string, body: object = {}) =>
+    api(who).post(at(`/records/${rec}/stage-events/${eventId}/${action}`), body);
+
+  it('someone else confirms an entry; nobody confirms their own', async () => {
+    rec = (await api('owner').post(at('/records'), { pipelineId: pl('SH').id, title: 'Conflict batch' })).body.id;
+    const mine = await api('manager').post(at(`/records/${rec}/stage-events`), { stageId: stageId('SH', 'At Djibouti'), occurredOn: '2026-12-10' });
+    expect((await act('manager', mine.body.id, 'confirm')).body.error.details.rule).toBe('own_entry');
+    expect((await act('viewer', mine.body.id, 'confirm')).status).toBe(403);
+    const confirmed = await act('owner', mine.body.id, 'confirm');
+    expect(confirmed.status).toBe(200);
+    expect(entry(shipmentSchema.parse(confirmed.body), 'At Djibouti')).toMatchObject({ status: 'confirmed', confirmedBy: { name: 'Shipments Owner' } });
+    // Confirming again changes nothing.
+    expect((await act('owner', mine.body.id, 'confirm')).status).toBe(200);
+  });
+
+  it('the author or the owner corrects: a new entry replaces the old one, which stays in history', async () => {
+    const s = await loadShipment(rec);
+    const old = entry(s, 'At Djibouti');
+    const ownerEntry = await api('owner').post(at(`/records/${rec}/stage-events`), { stageId: stageId('SH', 'In production') });
+    // The manager may not correct the owner's entry; the owner may correct the manager's.
+    expect((await act('manager', ownerEntry.body.id, 'correct', { note: 'no' })).status).toBe(403);
+    const res = await act('owner', old.id, 'correct', { occurredOn: '2026-12-09', note: 'Arrived a day earlier', source: { type: 'outside_by_phone', contactId: contacts.agent } });
+    expect(res.status).toBe(201);
+    const after = shipmentSchema.parse(res.body);
+    const djibouti = after.events.filter((e) => e.stageName === 'At Djibouti');
+    expect(djibouti.map((e) => [e.status, e.occurredOn])).toEqual([['recorded', '2026-12-09'], ['corrected', '2026-12-10']]);
+    expect(djibouti[0]!.source.contact?.name).toBe('Test Agent');
+    // A corrected entry cannot be acted on again; a stale action gets 422.
+    expect((await act('owner', old.id, 'cancel')).body.error.details.rule).toBe('entry_not_active');
+  });
+
+  it('cancelling the final entry brings the record back to active, at the stage before', async () => {
+    const final = await api('manager').post(at(`/records/${rec}/stage-events`), { stageId: stageId('SH', 'Delivered to warehouse') });
+    expect(final.body.record.status).toBe('done');
+    const res = await act('manager', final.body.id, 'cancel');
+    expect(res.status).toBe(200);
+    const s = shipmentSchema.parse(res.body);
+    expect(s).toMatchObject({ status: 'active', currentStage: { name: 'At Djibouti' } });
+    expect(s.events.find((e) => e.id === final.body.id)?.status).toBe('cancelled');
+    // The stage is free again.
+    expect((await api('manager').post(at(`/records/${rec}/stage-events`), { stageId: stageId('SH', 'Delivered to warehouse') })).status).toBe(201);
+    const feed = (await api('owner').get(at(`/activity?recordType=pipeline_record&recordId=${rec}`))).body.data.map((a: { action: string }) => a.action);
+    expect(feed).toEqual(expect.arrayContaining(['stage_confirmed', 'stage_corrected', 'stage_cancelled']));
+  });
+
+  it('a record moves to another pipeline, keeps its code and its earlier entries', async () => {
+    const s = await loadShipment(rec);
+    expect((await api('viewer').post(at(`/records/${rec}/change-pipeline`), { version: s.version, pipelineId: pl('LA').id })).status).toBe(403);
+    const res = await api('manager').post(at(`/records/${rec}/change-pipeline`), { version: s.version, pipelineId: pl('LA').id });
+    expect(res.status).toBe(200);
+    const moved = shipmentSchema.parse(res.body);
+    expect(moved).toMatchObject({ code: s.code, pipeline: { name: 'Local assembler' }, currentStage: null, status: 'active' });
+    expect(moved.stages.map((x) => x.name)).toEqual(['Ordered', 'Ready at assembler', 'Delivered']);
+    expect(moved.events.length).toBe(s.events.length);
+    expect((await api('manager').post(at(`/records/${rec}/change-pipeline`), { version: s.version, pipelineId: pl('SH').id })).status).toBe(409);
+    const next = await api('manager').post(at(`/records/${rec}/stage-events`), { stageId: stageId('LA', 'Ordered') });
+    expect(next.body.record.currentStage).toBe('Ordered');
+  });
+});
+
+describe('live connection (Day 18)', () => {
+  let base = '';
+  const open = async (token?: string) => {
+    const ws = new WebSocket(`${base}/api/v1/live`);
+    const inbox: any[] = [];
+    let waiter: (() => void) | null = null;
+    ws.addEventListener('message', (e) => { inbox.push(JSON.parse(String(e.data))); waiter?.(); });
+    const closed = new Promise<number>((r) => ws.addEventListener('close', (e) => r(e.code)));
+    await new Promise((r) => ws.addEventListener('open', r));
+    /** The next message matching `pred` (waits up to 3 s). */
+    const next = async (pred: (m: any) => boolean) => {
+      const until = Date.now() + 3000;
+      for (;;) {
+        const i = inbox.findIndex(pred);
+        if (i >= 0) return inbox.splice(i, 1)[0];
+        if (Date.now() > until) throw new Error('no message');
+        await new Promise<void>((r) => { waiter = r; setTimeout(r, 100); });
+      }
+    };
+    if (token) { ws.send(JSON.stringify({ type: 'auth', token })); await next((m) => m.type === 'ready'); }
+    return { ws, next, closed, send: (m: object) => ws.send(JSON.stringify(m)) };
+  };
+
+  beforeAll(async () => {
+    const address = await app.listen({ port: 0, host: '127.0.0.1' });
+    base = address.replace('http', 'ws');
+  });
+
+  it('a wrong token closes the connection', async () => {
+    const c = await open();
+    c.send({ type: 'auth', token: 'not-a-token' });
+    expect(await c.closed).toBe(4401);
+  });
+
+  it('shows who is updating a record, and tells others to reload after a save', async () => {
+    const rec = (await api('owner').get(at('/records?q=SH-001'))).body.data[0].id as string;
+    const room = `pipeline_record:${rec}`;
+    const owner = await open(tokens.owner);
+    const manager = await open(tokens.manager);
+    owner.send({ type: 'join', record: room });
+    await owner.next((m) => m.type === 'presence' && m.editing.length === 0);
+    manager.send({ type: 'join', record: room });
+    manager.send({ type: 'editing', record: room, on: true });
+    const seen = await owner.next((m) => m.type === 'presence' && m.editing.length === 1);
+    expect(seen.editing).toEqual([{ userId: ids.manager, name: 'Shipments Manager' }]);
+
+    await api('manager').post(at(`/records/${rec}/stage-events`), { stageId: stageId('SH', 'Released') });
+    expect(await owner.next((m) => m.type === 'changed')).toEqual({ type: 'changed', record: room, by: { userId: ids.manager } });
+
+    manager.ws.close();
+    await owner.next((m) => m.type === 'presence' && m.editing.length === 0);
+    owner.ws.close();
+  });
+
+  it('records the person cannot see are not joined', async () => {
+    const c = await open(tokens.viewer);
+    c.send({ type: 'join', record: `pipeline_record:${ids.owner}` });
+    expect(await c.next((m) => m.type === 'error')).toMatchObject({ code: 'not_found' });
+    c.ws.close();
+  });
+
+  it('"updating" ends after two idle minutes', () => {
+    let t = 0;
+    const fake = () => {
+      const sent: any[] = [];
+      return { sent, socket: { OPEN: 1, readyState: 1, send: (m: string) => sent.push(JSON.parse(m)) } as any };
+    };
+    const h = createLiveHub({ now: () => t });
+    const a = fake();
+    const b = fake();
+    const ca = h.connect(a.socket);
+    ca.userId = 'a'; ca.name = 'A';
+    const cb = h.connect(b.socket);
+    cb.userId = 'b';
+    h.join(ca, 'pipeline_record:x');
+    h.join(cb, 'pipeline_record:x');
+    h.editing(ca, 'pipeline_record:x', true);
+    expect(b.sent.at(-1).editing).toEqual([{ userId: 'a', name: 'A' }]);
+    t = 60_000; h.sweep();
+    expect(b.sent.at(-1).editing).toHaveLength(1);
+    t = 121_000; h.sweep();
+    expect(b.sent.at(-1).editing).toEqual([]);
+    h.close();
   });
 });

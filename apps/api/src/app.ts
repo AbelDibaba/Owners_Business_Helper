@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import cors from '@fastify/cors';
+import websocket from '@fastify/websocket';
 import type pg from 'pg';
 import { fromNodeHeaders } from 'better-auth/node';
 import { healthResponseSchema, meResponseSchema, toJsonSchema, type HealthResponse } from '@obh/shared';
@@ -21,6 +22,7 @@ import { pipelineRoutes } from './routes/pipelines.ts';
 import { productRoutes } from './routes/products.ts';
 import { shipmentRoutes } from './routes/shipments.ts';
 import type { Storage } from './storage.ts';
+import { createLiveHub, liveRoutes, type LiveHub } from './live.ts';
 
 export const API_VERSION = '0.1.0';
 
@@ -51,8 +53,14 @@ export function buildApp(opts: {
   storage?: Storage | null;
   /** Signs upload tickets; the auth secret. */
   secret?: string;
+  /** Live presence hub (one per API instance); tests may pass their own. */
+  liveHub?: LiveHub;
 }): FastifyInstance {
   const app = Fastify({ logger: opts.logger ?? false });
+  const hub = opts.liveHub ?? createLiveHub();
+  app.addHook('onClose', async () => hub.close());
+  // The live connection (GET /api/v1/live): small messages only.
+  app.register(websocket, { options: { maxPayload: 4096 } });
 
   // Route `response` schemas are there for the OpenAPI reference; replies are sent as plain JSON,
   // so the schemas never strip or reshape what a handler returns.
@@ -168,7 +176,8 @@ export function buildApp(opts: {
       noteRoutes(v1, { apiPool, requireUser });
       pipelineRoutes(v1, { apiPool, requireUser });
       productRoutes(v1, { apiPool, requireUser });
-      shipmentRoutes(v1, { apiPool, requireUser });
+      shipmentRoutes(v1, { apiPool, requireUser, hub });
+      liveRoutes(v1, { apiPool, auth, hub });
       documentRoutes(v1, { apiPool, requireUser, storage: opts.storage ?? null, secret: opts.secret ?? '' });
       if (opts.workerPool) memberRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser });
     },

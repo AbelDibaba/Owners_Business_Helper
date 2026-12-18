@@ -306,7 +306,11 @@
     "decision_added": "ውሳኔ መዘገበ",
     "note_edited": "ማስታወሻ አስተካከለ",
     "note_archived": "ማስታወሻ አስወገደ",
-    "stage_recorded": "ደረጃ መዘገበ"
+    "stage_recorded": "ደረጃ መዘገበ",
+    "stage_confirmed": "ደረጃ አረጋገጠ",
+    "stage_corrected": "ደረጃ አረመ",
+    "stage_cancelled": "የደረጃ መዝገብ ሰረዘ",
+    "pipeline_changed": "ወደ ሌላ ሂደት አዛወረው"
   },
   "tasks": {
     "title": "ተግባራት",
@@ -760,7 +764,47 @@
     "alreadyRecorded": "“{{stage}}” ቀድሞ በ{{by}} ተመዝግቧል ({{date}})። ምንም አልተቀመጠም።",
     "cancel": "ጭነቱን ሰርዝ",
     "cancelConfirm": "{{name}} ይሰረዝ? ደረጃዎቹ በታሪኩ ውስጥ ይቆያሉ።",
-    "reopen": "መልስ"
+    "reopen": "መልስ",
+    "cancelEntry": "መዝገቡን ሰርዝ",
+    "cancelEntryConfirm": "የ“{{stage}}” መዝገብ ይሰረዝ? በታሪኩ ውስጥ ይቆያል።",
+    "cancelEntryNamed": "የ{{stage}} መዝገብን ሰርዝ",
+    "clashTitle": "“{{stage}}” ቀድሞ ተመዝግቧል",
+    "clashTheirs": "ቀድሞ የተቀመጠው",
+    "clashMine": "የእርስዎ",
+    "confirm": "አረጋግጥ",
+    "confirmIt": "አረጋግጠው",
+    "confirmNamed": "የ{{stage}} መዝገብን አረጋግጥ",
+    "confirmed": "ተረጋግጧል።",
+    "confirmedBy": "ያረጋገጠው፦ {{name}}",
+    "correct": "አርም",
+    "correctNamed": "የ{{stage}} መዝገብን አርም",
+    "correctWithMine": "በእኔ መረጃ አርመው",
+    "corrected": "ታርሟል።",
+    "saveCorrection": "እርማቱን አስቀምጥ",
+    "earlierEntries_one": "{{count}} የቀድሞ መዝገብ",
+    "earlierEntries_other": "{{count}} የቀድሞ መዝገቦች",
+    "earlierEntriesLabel": "የቀድሞ መዝገቦች",
+    "editDetails": "ዝርዝሩን አስተካክል",
+    "enteredBy": "ያስገባው፦ {{name}}",
+    "entryCancelled": "መዝገቡ ተሰርዟል።",
+    "entryChanged": "አሁን አንድ ሰው ይህን መዝገብ ቀይሯል። ገጹ አሁን ያለውን ያሳያል።",
+    "entryStatus": {
+      "recorded": "ተመዝግቧል",
+      "pending_confirmation": "ማረጋገጫ በመጠባበቅ ላይ",
+      "confirmed": "ተረጋግጧል",
+      "corrected": "ታርሟል",
+      "cancelled": "ተሰርዟል"
+    },
+    "keepIt": "ይቆይ፣ ምንም አታስቀምጥ",
+    "liveLabel": "ቀጥታ",
+    "updatingNow_one": "{{names}} አሁን ይህን ጭነት እያዘመነ ነው",
+    "updatingNow_other": "{{names}} አሁን ይህን ጭነት እያዘመኑ ናቸው",
+    "moveToOther": "ወደ ሌላ ሂደት አዛውር",
+    "moveTo": "የሚዛወርበት",
+    "pickPipeline": "ሂደት ይምረጡ",
+    "move": "አዛውር",
+    "moveHint": "ኮዱን ይዞ ይቆያል፤ እስካሁን የተመዘገቡ ደረጃዎች በታሪኩ ውስጥ ይቆያሉ።",
+    "moveConfirm": "{{name}} ወደ “{{pipeline}}” ይዛወር?"
   },
   "orders": {
     "title": "የግዢ ትዕዛዞች",
@@ -836,5 +880,14 @@
     "save": "ሞዴሉን አስቀምጥ",
     "nameRequired": "ለሞዴሉ ስም ይስጡ።",
     "sameName": "በዚህ ስም ሞዴል አስቀድሞ አለ።"
+  },
+  "conflictCompare": {
+    "title": "ከከፈቱት በኋላ ሌላ ሰው ቀይሮታል",
+    "hint": "ምንም አልተቀመጠም። አወዳድረው የሚቆየውን ይምረጡ።",
+    "field": "መስክ",
+    "theirs": "አሁን የተቀመጠው",
+    "mine": "የእርስዎ",
+    "keepTheirs": "የነሱ ይቆይ",
+    "useMine": "የእኔን ተጠቀም"
   }
 }
