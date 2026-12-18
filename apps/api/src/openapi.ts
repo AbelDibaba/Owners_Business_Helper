@@ -130,6 +130,8 @@ export function registerOpenApi(app: FastifyInstance, serverUrl: string) {
         { name: 'Money', description: 'Money in and out per business; duplicate check' },
         { name: 'Contacts', description: 'Suppliers, agents, transporters, dealers, shops; phone duplicate check; money with a contact' },
         { name: 'Documents', description: 'Photos and PDFs on any record: signed upload and download links, expiry dates' },
+        { name: 'Quick log', description: 'Anything that does not fit a form yet; turn it into a task, money entry or escalation' },
+        { name: 'Notes', description: 'Notes and decisions on a record or a business; they follow their record' },
         { name: 'Activity', description: 'Who did what, and when' },
         { name: 'System', description: 'Health and monitoring' },
       ],

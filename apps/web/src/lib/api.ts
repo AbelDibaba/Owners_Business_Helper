@@ -57,6 +57,10 @@ import {
   type QuickLog,
   type QuickLogListQuery,
   type UpdateQuickLogRequest,
+  type CreateNoteRequest,
+  type Note,
+  type NoteListQuery,
+  type UpdateNoteRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -325,3 +329,12 @@ export const updateQuickLog = (space: string, id: string, body: UpdateQuickLogRe
   send<QuickLog>('PATCH', `/businesses/${space}/quick-logs/${id}`, body);
 export const convertQuickLog = (space: string, id: string, body: ConvertQuickLogRequest) =>
   send<ConvertQuickLogResponse>('POST', `/businesses/${space}/quick-logs/${id}/convert`, body);
+
+// ---------------------------------------------------------------- notes (API_Documentation.md §6 "Notes")
+// `space` is a business id, or "general" for the owner's General space.
+
+export const listNotes = (space: string, q: NoteListQuery = {}) =>
+  get<List<Note>>(`/businesses/${space}/notes${qs({ ...q, limit: Number(q.limit ?? 200) } as Record<string, string | number | undefined>)}`);
+export const createNote = (space: string, body: CreateNoteRequest) => send<Note>('POST', `/businesses/${space}/notes`, body);
+export const updateNote = (space: string, id: string, body: UpdateNoteRequest) => send<Note>('PATCH', `/businesses/${space}/notes/${id}`, body);
+export const archiveNote = (space: string, id: string) => send<Note>('DELETE', `/businesses/${space}/notes/${id}`);

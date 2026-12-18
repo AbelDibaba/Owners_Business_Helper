@@ -301,7 +301,11 @@
     "cancelled": "cancelled it",
     "archived": "archived it",
     "document_added": "added a file",
-    "document_removed": "removed a file"
+    "document_removed": "removed a file",
+    "note_added": "added a note",
+    "decision_added": "recorded a decision",
+    "note_edited": "edited a note",
+    "note_archived": "removed a note"
   },
   "tasks": {
     "title": "Tasks",
@@ -631,5 +635,39 @@
     "targetModuleOff": "That module is switched off for this business.",
     "waitingCount_one": "{{count}} quick log waiting to be sorted",
     "waitingCount_other": "{{count}} quick logs waiting to be sorted"
+  },
+  "notes": {
+    "title": "Notes",
+    "list": "Notes list",
+    "none": "No notes yet.",
+    "add": "Add a note",
+    "write": "Write a note",
+    "whatAgreed": "What was agreed?",
+    "isDecision": "This is a decision",
+    "decidedOn": "Agreed on",
+    "withWhom": "With whom (optional)",
+    "anyone": "Anyone",
+    "save": "Add note",
+    "saveDecision": "Save decision",
+    "bodyRequired": "Write something first.",
+    "decision": "Decision",
+    "with": "with {{name}}",
+    "edit": "Edit",
+    "remove": "Remove",
+    "removeConfirm": "Remove this note?",
+    "on": {
+      "money_entry": "On a money entry",
+      "task": "On a task",
+      "escalation": "On an escalation",
+      "contact": "On a contact"
+    },
+    "decisionsTitle": "Decisions",
+    "decisionsHint": "The decision log: what was agreed, with whom and when.",
+    "addDecision": "Record a decision",
+    "decisionList": "Decision list",
+    "noDecisions": "No decisions recorded here yet.",
+    "cannotWrite": "Your role cannot write notes here.",
+    "cannotChange": "Only its author, or someone who may edit notes, can change this note.",
+    "moduleOff": "Notes are switched off for this business."
   }
 }
