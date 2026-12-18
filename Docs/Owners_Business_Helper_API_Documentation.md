@@ -230,9 +230,9 @@ If an entry of the same business with the same date, direction and amount exists
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET, POST | `/businesses/{businessId}/pipelines` | Pipeline definitions (EV shipment, dealer onboarding, ...) |
+| GET, POST | `/businesses/{businessId}/pipelines` | Pipeline definitions (EV shipment, dealer onboarding, ...) with `name`, `recordLabel`, `codePrefix`. `POST` with `{ "readyMade": "import_from_china" }` or `"local_assembler"` adds a ready-made pipeline with its stages |
 | PATCH | `/businesses/{businessId}/pipelines/{pipelineId}` | Rename, edit |
-| GET, PUT | `/businesses/{businessId}/pipelines/{pipelineId}/stages` | Read or replace the ordered stage list (`name`, `maxDays`, `requiredDocTypes`, `isFinal`) |
+| GET, PUT | `/businesses/{businessId}/pipelines/{pipelineId}/stages` | Read or replace the ordered stage list (`id` for existing stages, `name`, `maxDays`, `isOptional`, `isFinal`, `requiredDocTypes`, `appliesToSourcing`). Stages left out of the new list are archived, not deleted, so history keeps them |
 | GET, POST | `/businesses/{businessId}/records` | Pipeline records; filters `pipelineId`, `stageId`, `status`, `overdueStage=true`, `q` |
 | GET, PATCH, DELETE | `/businesses/{businessId}/records/{recordId}` | One record (includes current stage, stage history, documents, costs, units, activity) |
 | GET | `/businesses/{businessId}/records/{recordId}/stage-events` | Stage history, newest first |
