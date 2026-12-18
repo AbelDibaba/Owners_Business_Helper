@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext } from 'react-router';
-import type { DueItem, MeResponse, MoneyBusinessTotal, TodayResponse } from '@obh/shared';
+import type { BusinessCard, DueItem, MeResponse, MoneyBusinessTotal, TodayResponse } from '@obh/shared';
 import { useSelectedBusiness } from '../../lib/selected-business.ts';
 import { useWhereIAm } from '../../lib/where-i-am.ts';
 import { Card, SelectField } from '../../components/ui.tsx';
@@ -9,11 +9,10 @@ import { useBusinessLooks } from '../../lib/businesses.ts';
 import { PriorityBadge, formatMoney } from '../escalations/common.tsx';
 import { useQuickLogs } from '../quick-log/common.tsx';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { getMoneyToday, getToday, getUnitCounts, listLocations } from '../../lib/api.ts';
-import { useUnitBusinesses } from '../units/common.tsx';
+import { getBusinessCards, getMoneyToday, getToday, listLocations } from '../../lib/api.ts';
 import { isOutsideOnly } from '../businesses/common.ts';
 import { SharedShipments } from '../shipments/SharedShipments.tsx';
-import { dayLabel } from '../notes/common.tsx';
+import { useBothDays } from '../../lib/dates.ts';
 
 // Today (PRD "Today screen"; API GET /dashboard/today and /dashboard/money, Day 21): Waiting for me
 // (people who decide), Due and overdue, Money today, quick logs waiting, Bajajs, then the businesses.
@@ -27,6 +26,7 @@ export function TodayPage() {
   const shown = me.memberships.filter((m) => !selected || m.businessId === selected);
   const decides = me.memberships.some((m) => m.permissions.includes('*') || m.permissions.includes('escalations.approve'));
   const where = useLocation(me, selected);
+  const both = useBothDays();
   const query = { businessId: selected, locationId: where.location?.id ?? null };
   const today = useQuery({
     queryKey: ['dashboard', 'today', query.businessId, query.locationId],
@@ -42,6 +42,7 @@ export function TodayPage() {
         <div>
           <h1 className="text-[22px] leading-7 font-bold">{t('today.title')}</h1>
           <p className="text-muted-foreground">{t('today.greeting', { name: me.fullName ?? me.phone })}</p>
+          {today.data && <p className="text-sm text-muted-foreground">{both(today.data.date, { weekday: true })}</p>}
         </div>
         {where.options.length > 1 && (
           <SelectField id="where-i-am" label={t('today.whereIAm')} value={where.location?.id ?? ''}
@@ -52,27 +53,9 @@ export function TodayPage() {
       <DueCard today={today.data} loading={today.isPending} error={today.isError} />
       <MoneyCard businessId={selected} locationId={query.locationId} ready={where.ready} />
       <QuickLogsWaiting selected={selected} />
-      <UnitsCard me={me} selected={where.location?.businessId ?? selected} locationId={query.locationId} />
       {me.memberships.length === 0 && <Card>{t('today.noBusinesses')}</Card>}
-      <ul className="grid gap-3 sm:grid-cols-2" aria-label={t('today.yourBusinesses')}>
-        {shown.map((m) => {
-          const b = looks.get(m.businessId);
-          return (
-            <li key={m.businessId}>
-              <Card className="flex items-center gap-3">
-                <BusinessIconTile color={b?.color} icon={b?.icon} />
-                <div className="min-w-0">
-                  <h2 className="font-semibold">
-                    <Link to={`/businesses/${m.businessId}`} className="hover:text-link">{m.businessName}</Link>
-                  </h2>
-                  <p className="text-sm text-muted-foreground">{t('today.role', { role: m.role })}</p>
-                  <p className="text-sm text-muted-foreground">{m.canSeeMoney ? t('today.moneyVisible') : t('today.moneyHidden')}</p>
-                </div>
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+      <BusinessCards me={me} businessId={selected} locationBusinessId={where.location?.businessId ?? null}
+        locationId={query.locationId} ready={where.ready} />
     </section>
   );
 }
@@ -150,18 +133,19 @@ const dueLink = (i: DueItem) =>
 /** Tasks, shipments past a stage's day limit and documents about to expire, overdue first. */
 function DueCard({ today, loading, error }: CardProps) {
   const { t } = useTranslation();
+  const both = useBothDays();
   const items = today?.dueAndOverdue ?? [];
   const overdue = items.filter((i) => i.overdue).length;
   const detail = (i: DueItem) => {
     if (i.type === 'task') {
-      const when = i.overdue ? t('today.overdueSince', { date: dayLabel(i.dueDate) }) : t('today.dueToday');
+      const when = i.overdue ? t('today.overdueSince', { date: both(i.dueDate) }) : t('today.dueToday');
       return [i.businessName ?? t('tasks.general'), i.assignee?.name, when];
     }
     if (i.type === 'stage_limit') {
-      const when = i.overdue ? t('today.limitPassed', { date: dayLabel(i.limitDate) }) : t('today.limitEnds', { date: dayLabel(i.limitDate) });
+      const when = i.overdue ? t('today.limitPassed', { date: both(i.limitDate) }) : t('today.limitEnds', { date: both(i.limitDate) });
       return [i.businessName, `${i.code} · ${i.stage}`, when];
     }
-    return [i.businessName, i.overdue ? t('today.expired', { date: dayLabel(i.expiryDate) }) : t('today.expires', { date: dayLabel(i.expiryDate) })];
+    return [i.businessName, i.overdue ? t('today.expired', { date: both(i.expiryDate) }) : t('today.expires', { date: both(i.expiryDate) })];
   };
   return (
     <Card>
@@ -271,36 +255,102 @@ function QuickLogsWaiting({ selected }: { selected: string | null }) {
 }
 
 /**
- * Bajajs per business: in stock, at dealers and sold (agreed on Day 19, ahead of the full Today screen
- * in Week 5; API GET /businesses/{id}/units/summary). Only businesses with the Units module on.
+ * One card per business (PRD "Business cards"; API GET /dashboard/businesses, Day 22): open escalations,
+ * overdue tasks, documents expiring, setup progress and money this week; with pipelines on, shipments per
+ * stage and money in open orders; with units on, the bajajs (in stock, at dealers, sold).
  */
-function UnitsCard({ me, selected, locationId }: { me: MeResponse; selected: string | null; locationId: string | null }) {
+function BusinessCards({ me, businessId, locationBusinessId, locationId, ready }: {
+  me: MeResponse; businessId: string | null; locationBusinessId: string | null; locationId: string | null; ready: boolean;
+}) {
   const { t } = useTranslation();
-  const businesses = useUnitBusinesses(me).options.filter((b) => !selected || b.value === selected);
-  const counts = useQueries({
-    queries: businesses.map((b) => ({ queryKey: ['unit-counts', b.value, locationId], queryFn: () => getUnitCounts(b.value, locationId) })),
+  const looks = useBusinessLooks();
+  const cards = useQuery({
+    queryKey: ['dashboard', 'businesses', businessId, locationId],
+    queryFn: () => getBusinessCards({ businessId, locationId }),
+    enabled: ready,
   });
-  const shown = businesses.map((b, i) => ({ ...b, counts: counts[i]?.data })).filter((b) => b.counts && b.counts.total > 0);
+  const shown = me.memberships.filter((m) => (!businessId || m.businessId === businessId) && (!locationBusinessId || m.businessId === locationBusinessId));
   if (shown.length === 0) return null;
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2" aria-label={t('today.yourBusinesses')}>
+      {shown.map((m) => {
+        const b = looks.get(m.businessId);
+        const card = cards.data?.businesses.find((c) => c.businessId === m.businessId);
+        return (
+          <li key={m.businessId}>
+            <Card className="flex h-full flex-col gap-2">
+              <div className="flex items-center gap-3">
+                <BusinessIconTile color={b?.color} icon={b?.icon} />
+                <div className="min-w-0">
+                  <h2 className="font-semibold">
+                    <Link to={`/businesses/${m.businessId}`} className="hover:text-link">{m.businessName}</Link>
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t('today.role', { role: m.role })} · {m.canSeeMoney ? t('today.moneyVisible') : t('today.moneyHidden')}
+                  </p>
+                </div>
+              </div>
+              {card && <CardFigures card={card} />}
+            </Card>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function CardFigures({ card }: { card: BusinessCard }) {
+  const { t } = useTranslation();
+  const chips = [
+    card.openEscalations !== null && { to: '/escalations', text: t('today.card.openEscalations', { count: card.openEscalations }), alert: card.openEscalations > 0 },
+    card.overdueTasks !== null && { to: '/tasks?view=overdue', text: t('today.card.overdueTasks', { count: card.overdueTasks }), alert: card.overdueTasks > 0 },
+    card.documentsExpiring > 0 && { to: '/documents', text: t('today.card.documentsExpiring', { count: card.documentsExpiring }), alert: true },
+    card.checklist.total > 0 && card.checklist.done < card.checklist.total &&
+      { to: `/businesses/${card.businessId}`, text: t('today.card.setup', { done: card.checklist.done, total: card.checklist.total }), alert: false },
+  ].filter((c): c is { to: string; text: string; alert: boolean } => !!c);
+  const week = card.moneyThisWeek;
   const figures = ['in_stock', 'at_dealer', 'sold'] as const;
   return (
-    <Card>
-      <h2 className="mb-2 text-lg font-semibold">{t('today.units')}</h2>
-      <ul className="flex flex-col gap-3" aria-label={t('today.units')}>
-        {shown.map((b) => (
-          <li key={b.value}>
-            {shown.length > 1 && <p className="text-sm font-medium">{b.label}</p>}
-            <div className="grid grid-cols-3 gap-2">
-              {figures.map((s) => (
-                <Link key={s} to={`/units?business=${b.value}&status=${s}`} className="rounded-lg border px-3 py-2 hover:bg-accent">
-                  <span className="block text-xl font-bold tabular-nums">{b.counts!.counts[s]}</span>
-                  <span className="text-sm text-muted-foreground">{t(`units.status.${s}`)}</span>
-                </Link>
-              ))}
-            </div>
+    <>
+      <ul className="flex flex-wrap gap-2 text-sm" aria-label={t('today.card.figures', { name: card.businessName })}>
+        {chips.map((c) => (
+          <li key={c.text}>
+            <Link to={c.to} className={`inline-block rounded-full border px-2.5 py-0.5 hover:bg-accent ${c.alert ? 'border-urgent/40 text-urgent' : 'text-muted-foreground'}`}>{c.text}</Link>
           </li>
         ))}
       </ul>
-    </Card>
+      {week && (
+        <p className="text-sm">
+          <span className="font-medium">{t('today.card.thisWeek')}</span>{' '}
+          {t('today.card.week', { in: birr(week.in), out: birr(week.out), balance: birr(week.balance) })}
+          {week.ownEntriesOnly && <span className="block text-xs text-muted-foreground">{t('today.ownEntriesOnly')}</span>}
+        </p>
+      )}
+      {card.shipments && card.shipments.active > 0 && (
+        <div className="text-sm">
+          <Link to="/shipments" className="font-medium hover:text-link">{t('today.card.shipments', { count: card.shipments.active })}</Link>
+          <ul className="text-muted-foreground" aria-label={t('today.card.byStage')}>
+            {card.shipments.byStage.map((s) => (
+              <li key={`${s.pipelineName}:${s.stage}`}>{`${s.stage ?? t('shipments.noStageYet')}: ${s.count}`}</li>
+            ))}
+          </ul>
+          {card.shipments.tiedUp && card.shipments.tiedUp.length > 0 && (
+            <p>{t('today.card.tiedUp', { amounts: card.shipments.tiedUp.map((a) => formatMoney(a)).join(' · ') })}</p>
+          )}
+        </div>
+      )}
+      {card.units && Object.values(card.units).some((n) => n > 0) && (
+        <ul className="grid grid-cols-3 gap-2" aria-label={t('today.units')}>
+          {figures.map((s) => (
+            <li key={s}>
+              <Link to={`/units?business=${card.businessId}&status=${s}`} className="block rounded-lg border px-3 py-2 hover:bg-accent">
+                <span className="block text-xl font-bold tabular-nums">{card.units![s]}</span>
+                <span className="text-sm text-muted-foreground">{t(`units.status.${s}`)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

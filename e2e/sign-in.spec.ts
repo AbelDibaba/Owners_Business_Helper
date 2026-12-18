@@ -12,7 +12,7 @@ async function signIn(page: Page, phone: string, password: string) {
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
-const businessCards = (page: Page) => page.getByRole('list', { name: 'Your businesses' }).getByRole('listitem');
+const businessCards = (page: Page) => page.getByRole('list', { name: 'Your businesses' }).locator(':scope > li');
 
 test('the owner signs in, sees his businesses, switches business and language, and signs out', async ({ page }) => {
   await signIn(page, OWNER.phone, OWNER.password);

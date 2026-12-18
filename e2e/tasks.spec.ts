@@ -141,7 +141,7 @@ test('an overdue task of mine shows on Today, under Mine and under Overdue', asy
   await page.getByRole('link', { name: 'Today', exact: true }).click();
   const card = page.getByRole('list', { name: 'Due and overdue' });
   await expect(card).toContainText(title);
-  await expect(page.getByText(/\d+ overdue/)).toBeVisible();
+  await expect(page.getByText(/\d+ overdue ·/)).toBeVisible();
 
   await page.getByRole('link', { name: 'All my tasks' }).click();
   await expect(page.getByRole('button', { name: 'Mine' })).toHaveAttribute('aria-pressed', 'true');

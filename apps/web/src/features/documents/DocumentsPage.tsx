@@ -1,3 +1,5 @@
+import { bothDays } from '../../lib/dates.ts';
+import i18n from 'i18next';
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router';
@@ -49,6 +51,7 @@ function ExpiryBadge({ expiryDate, today }: { expiryDate: string; today: string 
 
 const longDate = (d: string) =>
   new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const expiryDate = (d: string) => bothDays(d, i18n.language);
 
 /** Opens a document in a new tab (links last 5 minutes, so one is fetched on tap). */
 function useOpen(businessId: string) {
@@ -100,7 +103,7 @@ function ExpiringRow({ doc, businessId, businessName, today }: { doc: DocumentIn
         <FileText aria-hidden className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
         <span className="flex flex-1 flex-col">
           <span className="font-medium">{doc.title || doc.fileName}</span>
-          <span className="text-xs text-muted-foreground">{businessName} · {longDate(doc.expiryDate!)}</span>
+          <span className="text-xs text-muted-foreground">{businessName} · {expiryDate(doc.expiryDate!)}</span>
         </span>
         <ExpiryBadge expiryDate={doc.expiryDate!} today={today} />
       </button>
@@ -249,7 +252,7 @@ function DocumentRow({ me, businessId, doc, today }: { me: MeResponse; businessI
             <span className="text-xs text-muted-foreground">
               {[doc.docType && t(`documents.types.${doc.docType}`, { defaultValue: doc.docType }),
                 doc.issueDate && t('documents.issued', { date: longDate(doc.issueDate) }),
-                doc.expiryDate && t('documents.expires', { date: longDate(doc.expiryDate) })].filter(Boolean).join(' · ')}
+                doc.expiryDate && t('documents.expires', { date: expiryDate(doc.expiryDate) })].filter(Boolean).join(' · ')}
             </span>
           </span>
         </button>

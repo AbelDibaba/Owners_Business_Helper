@@ -1,3 +1,4 @@
+import { useBothDays } from '../../lib/dates.ts';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
@@ -17,6 +18,7 @@ import { useContacts } from '../contacts/common.tsx';
 // and archiving need money visibility and money.edit (API_Documentation.md §13).
 export function MoneyEntryPage() {
   const { t } = useTranslation();
+  const both = useBothDays();
   const { businessId = '', entryId = '' } = useParams();
   const me = useOutletContext<MeResponse>();
   const navigate = useNavigate();
@@ -91,7 +93,7 @@ export function MoneyEntryPage() {
   }
 
   const rows: Array<[string, string | null | undefined]> = [
-    [t('money.date'), new Date(`${e.entryDate}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })],
+    [t('money.date'), both(e.entryDate)],
     [t('money.channel'), channelLabel(e.channel)],
     [t('money.category'), categoryLabel(e.category)],
     [t('money.location'), e.location?.name],

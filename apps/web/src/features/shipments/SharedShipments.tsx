@@ -1,3 +1,4 @@
+import { useBothDays } from '../../lib/dates.ts';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useQueries } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import { ShipmentStatusBadge, shipmentName } from './common.tsx';
 // the owner shared with them (API GET /businesses/{id}/records answers only granted records for them).
 export function SharedShipments({ me }: { me: MeResponse }) {
   const { t } = useTranslation();
+  const both = useBothDays();
   const lists = useQueries({
     queries: me.memberships.map((m) => ({
       queryKey: ['shipments', m.businessId, 'shared'],
@@ -38,7 +40,7 @@ export function SharedShipments({ me }: { me: MeResponse }) {
                 </span>
                 <span className="text-sm text-muted-foreground">
                   {[s.businessName, s.currentStage
-                    ? t('shipments.atStage', { stage: s.currentStage.name, date: s.currentStageSince ? dayLabel(s.currentStageSince) : '' })
+                    ? t('shipments.atStage', { stage: s.currentStage.name, date: s.currentStageSince ? both(s.currentStageSince, { year: false }) : '' })
                     : t('shipments.noStageYet')].join(' · ')}
                 </span>
               </Link>

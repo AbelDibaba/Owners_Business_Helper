@@ -1,3 +1,4 @@
+import { useBothDays } from '../../lib/dates.ts';
 import { useTranslation } from 'react-i18next';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 import { useQueries } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ type Show = 'all' | MoneyDirection;
 // the entries they recorded, so their totals are their own (agreed on Day 11).
 export function MoneyPage() {
   const { t } = useTranslation();
+  const both = useBothDays();
   const me = useOutletContext<MeResponse>();
   const categoryLabel = useCategoryLabel();
   const channelLabel = useChannelLabel();
@@ -52,7 +54,7 @@ export function MoneyPage() {
   const ownOnly = businesses.some((m) => !seesAllMoney(me, m.businessId));
   const name = (id: string) => me.memberships.find((m) => m.businessId === id)?.businessName ?? '';
   const dayLabel = day === today ? t('money.today')
-    : new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    : both(day, { weekday: true });
 
   return (
     <section className="flex flex-col gap-4">

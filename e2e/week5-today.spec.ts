@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { formatEthiopian } from '../packages/shared/src/ethiopian.ts';
 
 // Roadmap Week 5 (Day 21): the Today screen shows Money today in birr per business, with the channel
 // split, and "Where I am" (remembered on this phone) narrows it to one location (PRD "Today screen";
@@ -52,4 +53,22 @@ test('Money today per business; "Where I am" narrows it to a location and is rem
   await expect(page.getByLabel('Where I am').locator('option:checked')).toHaveText(`Soft Drinks Distribution · ${depot}`);
   await page.getByLabel('Where I am').selectOption({ label: 'All locations' });
   await expect(money.getByRole('listitem').filter({ hasText: 'Sanpolo EV' })).toHaveCount(1);
+});
+
+// Day 22: one card per business with its figures, and today's date in both calendars.
+test('business cards on Today, and today\'s date in both calendars', async ({ page }) => {
+  await signIn(page);
+  await page.getByLabel('Where I am').selectOption({ label: 'All locations' }).catch(() => {});
+  const addisToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
+  await expect(page.getByRole('main')).toContainText(formatEthiopian(addisToday));
+
+  const cards = page.getByRole('list', { name: 'Your businesses' }).locator(':scope > li');
+  await expect(cards).toHaveCount(3);
+  const ev = page.getByRole('list', { name: 'Sanpolo EV figures' });
+  await expect(ev).toContainText(/\d+ open escalations?/);
+  await expect(ev).toContainText(/\d+ overdue tasks?/);
+  const drinks = cards.filter({ hasText: 'Soft Drinks Distribution' });
+  await expect(drinks).toContainText('This week:');
+  // Pipelines and units are off for Soft Drinks: no shipment or bajaj figures there.
+  await expect(drinks.getByRole('list', { name: 'Bajajs' })).toHaveCount(0);
 });

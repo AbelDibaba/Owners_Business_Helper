@@ -1,14 +1,14 @@
 # Project State
 
-Last updated: Dec 18, 2026 (end of Day 21)
+Last updated: Dec 18, 2026 (end of Day 22)
 
 ## Where we are
 
-- **Current day:** Day 21 done (Today screen: Waiting for me, Due and overdue, Money today, Where I am). Next: Day 22: business cards + Ethiopian dates.
+- **Current day:** Day 22 done (business cards on Today, Ethiopian dates). Next: Day 23: in-app notifications (bell, unread, live, read, follow/unfollow).
 - **Week 5 plan (agreed):** 21 Today · 22 business cards + Ethiopian dates · 23 in-app notifications + follow · 24 Telegram + preferences · 25 PWA, phone check, speed check, weekly summary.
-- **Branch:** `day21/today`, PR open against `main` (PRs up to #29 merged). The user merges; do not merge.
-- **Latest summaries:** `context/week5/summary_day21.md`; `context/week4/summary_weekfour.md`.
-- **Staging is live:** web on Cloudflare (deploys from `main`), API `obh-api-staging` on Render (manual deploy). After a merge with a migration: dbmate with `.env.staging`, then "Manual Deploy".
+- **Branch:** `day22/business-cards`, PR open against `main` (PRs up to #31 merged). The user merges; do not merge.
+- **Latest summaries:** `context/week5/summary_day22.md`, `summary_day21.md`; `context/week4/summary_weekfour.md`.
+- **Staging is live:** web on Cloudflare (deploys from `main`), API on Render service `owners-business-helper` (owners-business-helper.onrender.com). CI migrates staging and calls the deploy hook after each merge (fixed by PR #31: secrets are trimmed).
 
 ## Standing decisions (one line each)
 
@@ -45,8 +45,10 @@ Last updated: Dec 18, 2026 (end of Day 21)
 - **Outside access (Day 20, docs updated):** `/records/{id}/access` (owner only): contact with a phone → "Outside party" membership (no rights, `contact_id` set) + grant `view, record_stage, add_files`; temporary password once; 409 `ALREADY_MEMBER`; DELETE revokes. `private.grant_allows()`. No notes for outside parties. Web: `isOutsideOnly(me)` → "Shipments shared with you".
 - **Activity source (Day 20, docs updated):** items carry `source {type, contact}` (`outside_direct` for an outside party's own entries); `RecordHistory` on money entries and contacts; stage entries by others → stored owner notice.
 - **Today (Day 21, docs updated):** `/dashboard/today` (waiting: open escalations for deciders; due: tasks ≤ today (owner all), `stage_limit` within 2 days of `maxDays`, documents ≤ 30 days) and `/dashboard/money` (ETB per business and channel; own entries without money visibility). `?locationId=` narrows. Web "Where I am": localStorage `obh.whereIAm`.
+- **Business cards (Day 22, docs updated):** `/dashboard/businesses`: escalations, overdue tasks, money this week (Monday→today, ETB), checklist, documents expiring; pipelines on → shipments per stage + open-order totals per currency (money-seers); units on → units per status. Replaces "Your businesses" on Today.
+- **Ethiopian dates (Day 22):** `@obh/shared` `ethiopian.ts` (no library); API `etDate`; web `lib/dates.ts` `useBothDays()` on important dates only (Today, due, money days, stages, expiry), both languages.
 - **Expiry:** `expiringWithinDays` + "Expiring soon" on `/documents`; reminders in Week 5.
-- **Staging:** Render `obh-api-staging` (auto-deploy off), Postgres `obh-staging` (expires after 30 days unless upgraded); README "Staging".
+- **Staging:** Render `owners-business-helper` (auto-deploy off; free plan can sleep or restart: a short 502 is normal), Postgres `obh-staging` (expires after 30 days unless upgraded); README "Staging".
 - **Web app:** React 18, React Router 7, TanStack Query, Tailwind 4, i18next (en/am, same keys); bearer token in localStorage.
 - **UI (`design/ui-redesign.md`):** shadcn/ui; phone bar Today · Inbox · Add · Businesses · More; record pages: details · files · Notes · history; dark mode.
 - **Business look:** `color` and `icon`, never status. Hold-to-approve above 500,000 ETB.
@@ -62,16 +64,16 @@ Last updated: Dec 18, 2026 (end of Day 21)
 
 ## Open items
 
-- **Day 21 PR** waits for the user to merge (no migration; redeploy only). Staging still needs Day 20's migration `20261227000000` if not run yet.
-- **Week 5 needs:** show stored notifications (in-app, live) and send them by Telegram; stage alerts (`maxDays`); expiry reminders. Today lacks "missed reports" (reports module later).
+- **Day 22 PR** waits for the user to merge (no migration; CI deploys staging).
+- **Week 5 needs:** show stored notifications (in-app, live) and send them by Telegram; stage alerts (`maxDays`); expiry reminders. Today lacks "missed reports"; drinks/SACCO card figures, dealer balances and warranty wait for their modules.
 - **Outside parties later:** §5 members/grants endpoints (not built; access is given from the record page); grants on units; agents can't see contact names on a shipment (contacts RLS).
-- **Settings hardening (offered, not done):** trim spaces/line breaks from env settings in `config.ts`.
-- **Contacts later:** General contact types UI (API ready); contacts on escalations/tasks; balances on the summary.
+- **Settings hardening (offered):** trim line breaks from env settings in `config.ts` (CI secrets already trimmed).
+- **Contacts later:** General contact types UI; contacts on escalations/tasks.
 - **Documents later:** cleanup of unfinished uploads; files in General.
-- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 238 kB gzipped.
+- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 240 kB gzipped.
 - **Money later:** daily closing and approval rules (P2), `/dashboard/money` (Week 5), location limits not enforced.
 - **Later:** role scope for other modules.
-- **Pipelines later:** required documents and "applies to sourcing" per stage (API only); editing order lines on screen; order prices visible to all members with the module; `members.ts` pg warning.
+- **Pipelines later:** required documents / sourcing per stage (API only); editing order lines on screen; `members.ts` pg warning.
 - **Units later:** quantity products (stock module); a full sale record (sales module); landed cost per unit (COST-1, P2).
 - **Security:** inactivity sign-out; Better Auth rate limit on staging; self-editable profile fields.
 - **Amharic review** of `am.json`; old e2e test titles saying "his" (offered to change to "their"); **staging smoke tests**; housekeeping (repo public, CI branch rule, unused Supabase project).

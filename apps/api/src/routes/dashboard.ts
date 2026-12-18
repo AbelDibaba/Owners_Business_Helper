@@ -7,12 +7,16 @@
 // - Money today: ETB totals (`amount_etb`) per business and channel. Without money visibility the
 //   database returns only the person's own entries, so the totals are theirs (`ownEntriesOnly`).
 // - "Where I am": a location narrows the lists to its business, and money to that location.
+// Business cards (Day 22, `/dashboard/businesses`): per business, open escalations, overdue tasks, money
+// this week (Monday to today), setup checklist progress, documents expiring; with pipelines on, active
+// shipments per current stage and the open orders' totals per currency (money-seers only); with units
+// on, units per status.
 // Everything is read under the person's own database rules (RLS), like every other read.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
-  MONEY_CHANNELS, dashboardQuerySchema, moneyTodayQuerySchema, moneyTodayResponseSchema, todayResponseSchema,
-  type DueItem, type MoneyBusinessTotal, type WaitingItem,
+  MONEY_CHANNELS, UNIT_STATUSES, businessCardsQuerySchema, businessCardsResponseSchema, dashboardQuerySchema, etDate, moneyTodayQuerySchema, moneyTodayResponseSchema, todayResponseSchema,
+  type BusinessCard, type DueItem, type MoneyBusinessTotal, type UnitStatus, type WaitingItem,
 } from '@obh/shared';
 import { withUser } from '../db.ts';
 import { notFound, parse } from '../http.ts';
@@ -134,7 +138,7 @@ export function dashboardRoutes(
       ];
       // Overdue first, then soonest; same day: tasks, then shipments, then documents (stable sort).
       due.sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.at.localeCompare(b.at));
-      return { date: today, waitingForMe, dueAndOverdue: due.map(({ at: _at, ...item }) => item) };
+      return { date: today, etDate: etDate(today), waitingForMe, dueAndOverdue: due.map(({ at: _at, ...item }) => item) };
     });
   });
 
@@ -181,6 +185,106 @@ export function dashboardRoutes(
         };
       });
       return { date: day, currency: 'ETB' as const, businesses: result };
+    });
+  });
+
+  v1.get('/dashboard/businesses', {
+    preHandler: requireUser,
+    schema: {
+      tags, summary: 'One summary card per business (figures depend on the modules switched on)',
+      description: '`?businessId=` and `?locationId=` filter it as on `/dashboard/today`; a location also narrows money and units to that location.',
+      querystring: json(businessCardsQuerySchema, 'input'), response: { 200: json(businessCardsResponseSchema), ...common },
+    },
+  }, async (req) => {
+    const q = parse(businessCardsQuerySchema, req.query);
+    const me = req.userId!;
+    return run(req, async (db) => {
+      const businesses = await scope(db, q);
+      const ids = businesses.map((b) => b.id);
+      const loc = q.locationId ?? null;
+      const { rows: [{ today, monday }] } = await db.query(
+        `select ${TODAY}::text as today, date_trunc('week', ${TODAY})::date::text as monday`);
+      const byBusiness = async (sql: string, params: unknown[] = []) => {
+        const { rows } = await db.query(sql, [ids, ...params]);
+        return rows;
+      };
+      const [flags, escalations, tasks, money, checklist, documents, stages, tiedUp, units] = await Promise.all([
+        byBusiness(
+          `select b.id,
+                  ${['escalations', 'tasks', 'money', 'pipelines', 'units'].map((m) =>
+                    `coalesce((select enabled from business_module where business_id = b.id and module = '${m}'), true) as ${m}_on`).join(', ')},
+                  private.is_business_owner(b.id) or private.can_see_money(b.id) as sees_money,
+                  private.is_business_owner(b.id) or private.can_see_money(b.id) or private.can(b.id, 'money', 'create') as money_user
+           from business b where b.id = any($1::uuid[])`),
+        byBusiness(`select business_id, count(*)::int as n from escalation
+                    where business_id = any($1::uuid[]) and status = 'open' and archived_at is null group by 1`),
+        byBusiness(`select business_id, count(*)::int as n from task
+                    where business_id = any($1::uuid[]) and archived_at is null and status in ('open', 'in_progress')
+                      and due_date < ${TODAY} and (assignee_user_id = $2 or private.is_account_owner(account_id))
+                    group by 1`, [me]),
+        byBusiness(`select business_id, direction, sum(coalesce(amount_etb, amount))::text as total from money_entry
+                    where business_id = any($1::uuid[]) and archived_at is null and entry_date between $2::date and ${TODAY}
+                      and ($3::uuid is null or location_id = $3)
+                    group by 1, 2`, [monday, loc]),
+        byBusiness(`select business_id, count(*) filter (where done_at is not null)::int as done, count(*)::int as total
+                    from setup_checklist_item where business_id = any($1::uuid[]) and archived_at is null group by 1`),
+        byBusiness(`select business_id, count(*)::int as n from document
+                    where business_id = any($1::uuid[]) and archived_at is null
+                      and expiry_date is not null and expiry_date <= ${TODAY} + ${EXPIRY_DAYS}
+                    group by 1`),
+        byBusiness(`select r.business_id, d.name as pipeline_name, s.name as stage, count(*)::int as n
+                    from pipeline_record r
+                    join pipeline_def d on d.id = r.pipeline_def_id
+                    left join pipeline_stage s on s.id = r.current_stage_id
+                    where r.business_id = any($1::uuid[]) and private.is_member(r.business_id)
+                      and r.status = 'active' and r.archived_at is null
+                    group by r.business_id, d.name, d.created_at, s.name, s.sort_order
+                    order by d.created_at, s.sort_order nulls first`),
+        byBusiness(`select o.business_id, o.currency, sum(o.total)::text as total
+                    from purchase_order o
+                    join pipeline_record r on r.id = o.pipeline_record_id
+                    where o.business_id = any($1::uuid[]) and private.is_member(o.business_id)
+                      and o.status = 'open' and o.archived_at is null and r.status = 'active' and r.archived_at is null
+                    group by 1, 2 order by 2`),
+        byBusiness(`select business_id, status, count(*)::int as n from unit
+                    where business_id = any($1::uuid[]) and archived_at is null and ($2::uuid is null or location_id = $2)
+                    group by 1, 2`, [loc]),
+      ]);
+
+      const count = (rows: any[], biz: string) => rows.find((r) => r.business_id === biz)?.n ?? 0;
+      const cents = (s: string | undefined) => Math.round(Number(s ?? 0) * 100);
+      const amount = (c: number) => (c / 100).toFixed(2);
+      const cards: BusinessCard[] = businesses.map((b) => {
+        const f = flags.find((r) => r.id === b.id)!;
+        const ins = cents(money.find((r) => r.business_id === b.id && r.direction === 'in')?.total);
+        const outs = cents(money.find((r) => r.business_id === b.id && r.direction === 'out')?.total);
+        const cl = checklist.find((r) => r.business_id === b.id);
+        const st = stages.filter((r) => r.business_id === b.id);
+        const counts = Object.fromEntries(UNIT_STATUSES.map((s) => [s, 0])) as Record<UnitStatus, number>;
+        for (const r of units.filter((u) => u.business_id === b.id)) counts[r.status as UnitStatus] = r.n;
+        return {
+          businessId: b.id,
+          businessName: b.name,
+          openEscalations: f.escalations_on ? count(escalations, b.id) : null,
+          overdueTasks: f.tasks_on ? count(tasks, b.id) : null,
+          moneyThisWeek: f.money_on && f.money_user
+            ? { from: monday, in: amount(ins), out: amount(outs), balance: amount(ins - outs), ownEntriesOnly: !f.sees_money }
+            : null,
+          checklist: { done: cl?.done ?? 0, total: cl?.total ?? 0 },
+          documentsExpiring: count(documents, b.id),
+          shipments: f.pipelines_on
+            ? {
+                active: st.reduce((t, r) => t + r.n, 0),
+                byStage: st.map((r) => ({ pipelineName: r.pipeline_name, stage: r.stage, count: r.n })),
+                tiedUp: f.sees_money
+                  ? tiedUp.filter((r) => r.business_id === b.id).map((r) => ({ amount: r.total, currency: r.currency.trim() }))
+                  : null,
+              }
+            : null,
+          units: f.units_on ? counts : null,
+        };
+      });
+      return { date: today, etDate: etDate(today), businesses: cards };
     });
   });
 }

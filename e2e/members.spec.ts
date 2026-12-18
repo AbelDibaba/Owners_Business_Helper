@@ -43,12 +43,12 @@ test('the owner invites a SACCO officer, who signs in with the temporary passwor
   await page.getByLabel('New password again').fill('officer-own-pass');
   await page.getByRole('button', { name: 'Save password' }).click();
 
-  const cards = page.getByRole('list', { name: 'Your businesses' }).getByRole('listitem');
+  const cards = page.getByRole('list', { name: 'Your businesses' }).locator(':scope > li');
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('Hawassa SACCO');
   await expect(cards).toContainText('Role: Staff');
   await page.getByRole('link', { name: 'More' }).click();
-  await expect(page.getByRole('link', { name: 'Tasks' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tasks', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Roles' })).toHaveCount(0); // owner only
 });
 
