@@ -118,7 +118,7 @@ describe('GET /api/v1/me', () => {
     expect(body.account).toEqual({ id: accountId, name: 'Test Group', isOwner: false });
     expect(body.memberships).toEqual([
       { businessId: expect.any(String), businessName: 'Test EV', role: 'Manager', canSeeMoney: false,
-        permissions: ['tasks.view'] },
+        permissions: ['tasks.view'], contactId: null },
     ]);
   });
 });

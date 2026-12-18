@@ -316,7 +316,13 @@
     "received": "received everything",
     "partly_received": "received part of it",
     "units_received": "received bajajs into stock",
-    "restored": "brought it back"
+    "restored": "brought it back",
+    "access_given": "gave outside access",
+    "access_removed": "removed outside access",
+    "source": {
+      "byPhone": "{{name}} by phone",
+      "direct": "{{name}}, directly"
+    }
   },
   "tasks": {
     "title": "Tasks",
@@ -1016,5 +1022,25 @@
     "receivedOf_one": "{{count}} of {{total}} received",
     "receivedOf_other": "{{count}} of {{total}} received",
     "seeUnits": "See the bajajs from this order"
+  },
+  "access": {
+    "title": "Outside access",
+    "hint": "Let an outside party, such as the clearing agent, see this shipment, record stages and add files. They see nothing else.",
+    "none": "Nobody outside has access.",
+    "can": "can record stages and add files",
+    "remove": "Remove access",
+    "removeConfirm": "Remove {{name}}'s access?",
+    "removeHint": "They will no longer see this shipment. What they entered stays.",
+    "give": "Give access",
+    "contact": "Contact",
+    "pick": "Pick a contact",
+    "pickContact": "Pick the contact to give access to.",
+    "noContacts": "Only contacts with a phone number can be given access. Add the phone on the contact first.",
+    "needsPhone": "This contact needs an Ethiopian mobile number first.",
+    "alreadyMember": "This person is already a member of this business and can see this shipment.",
+    "passwordFor": "{{name}} can now sign in with phone {{phone}} and this temporary password:",
+    "passwordOnce": "It is shown only once. Give it to them by hand; they choose their own at first sign-in.",
+    "sharedTitle": "Shipments shared with you",
+    "nothingShared": "No shipments are shared with you right now."
   }
 }

@@ -1,13 +1,12 @@
 # Project State
 
-Last updated: Dec 18, 2026 (end of Day 19)
+Last updated: Dec 18, 2026 (end of Day 20, end of Week 4)
 
 ## Where we are
 
-- **Current day:** Day 19 done (units, receiving into stock, Today Bajajs card, quick log → unit). Next: Day 20: clearing-agent access to one shipment (outside-party grant), activity feed on every record, Week 4 check + `context/week4/summary_weekfour.md`.
-- **Week 4 plan (agreed):** 20 clearing-agent access, activity feed, Week 4 check + weekly summary. Both halves of "Done when" are met and tested: `e2e/week4-stock.spec.ts` (order → in stock by both paths) and `e2e/week4-conflicts.spec.ts`.
-- **Branch:** `day19/units`, PR open against `main` (PRs up to #27 merged). The user merges; do not merge.
-- **Latest summaries:** `context/week4/summary_day19.md`, `summary_day18.md`, `summary_day17.md`, `summary_day16.md`; `context/week3/summary_weekthree.md`.
+- **Current day:** Day 20 done; Week 4 is complete ("Done when" met and tested). Next: Week 5, Day 21 (Owner dashboard, notifications, languages): read the Week 5 roadmap section and `context/week4/summary_weekfour.md` first.
+- **Branch:** `day20/outside-access`, PR open against `main` (PRs up to #28 merged). The user merges; do not merge.
+- **Latest summaries:** `context/week4/summary_weekfour.md`, `summary_day20.md`, `summary_day19.md`.
 - **Staging is live:** web on Cloudflare (deploys from `main`), API `obh-api-staging` on Render (manual deploy). After a merge with a migration: dbmate with `.env.staging`, then "Manual Deploy".
 
 ## Standing decisions (one line each)
@@ -39,18 +38,19 @@ Last updated: Dec 18, 2026 (end of Day 19)
 - **Pipelines (Day 16, docs updated):** `/pipelines` (members read, owner writes), `/stages` PUT replaces the list. `code_prefix`; ready-made Import from China (SH) and Local assembler (LA).
 - **Shipments (Day 17, docs updated):** `/products` (units rights), `/purchase-orders` (PO-001; `pipelineId` starts a shipment), `/records` + `/stage-events` (pipelines rights). Current stage = furthest reached; final → done.
 - **Conflicts (Day 18, docs updated):** `/stage-events/{id}/confirm|correct|cancel` (confirm others', correct/cancel own, owner any); `/change-pipeline` keeps code and history. CNF-3: `components/ConflictCompare.tsx`.
-- **Live (Day 18, docs updated):** `/api/v1/live` (in-memory hub): first message `auth`, then `join`/`editing`; server sends `presence` and `changed`; 2 min idle. Web `useLiveRecord()`.
-- **Units (Day 19, docs updated):** `/units` (+ `/bulk` ≤ 200 all-or-none, `/summary`, `/{id}/move`); units.create adds, units.edit changes/moves; numbers optional, upper-cased; chassis unique per business → 409 DUPLICATE naming lines. `unit_movement` = history; sold keeps buyer + price (hidden by `unit_movement_v`). Screens: Bajajs under More.
-- **Receiving (Day 19, docs updated):** `/purchase-orders/{id}/receive` in parts (units.create + pipelines.edit); all arrived → order `received`, shipment `done`; 422 over_received / order_received / order_cancelled / quantity_product.
+- **Live (Day 18, docs updated):** `/api/v1/live` (in-memory hub): `auth` first, then `join`/`editing`; server sends `presence` and `changed`. Web `useLiveRecord()`.
+- **Units (Day 19, docs updated):** `/units` (+ `/bulk` ≤ 200 all-or-none, `/summary`, `/{id}/move`); numbers optional, upper-cased, chassis unique per business; `unit_movement` = history; sale price hidden by `unit_movement_v`.
+- **Receiving (Day 19, docs updated):** `/purchase-orders/{id}/receive` in parts (units.create + pipelines.edit); all arrived → order `received`, shipment `done`.
+- **Outside access (Day 20, docs updated):** `/records/{id}/access` (owner only): picks a contact with a phone, creates an "Outside party" membership (built-in role, no rights; `membership.contact_id` set) and a grant `view, record_stage, add_files` on that record; new login → temporary password shown once; 409 `ALREADY_MEMBER` for full members; DELETE revokes (history kept). `private.grant_allows(type, id, action)`. Outside parties read no notes. Web: `isOutsideOnly(me)` → "Shipments shared with you" home, menus Today + More.
+- **Activity source (Day 20, docs updated):** items carry `source {type, contact}`; an outside party's own entries are `outside_direct`; filter `actorType=outside`. `RecordHistory` on money entries and contacts. Stage recorded/corrected by anyone but the owner → stored owner notice (shown in Week 5).
 - **Expiry:** `expiringWithinDays` + "Expiring soon" on `/documents`; reminders in Week 5.
-- **Web hosting:** a Cloudflare Worker (staging until launch); `VITE_API_URL` at build time (empty locally).
 - **Staging:** Render `obh-api-staging` (auto-deploy off), Postgres `obh-staging` (expires after 30 days unless upgraded); README "Staging".
 - **Web app:** React 18, React Router 7, TanStack Query, Tailwind 4, i18next (en/am, same keys); bearer token in localStorage.
 - **UI (`design/ui-redesign.md`):** shadcn/ui; phone bar Today · Inbox · Add · Businesses · More; record pages: details · files · Notes · history; dark mode.
 - **Business look:** `color` and `icon`, never status. Hold-to-approve above 500,000 ETB.
 - **Confirmations:** never `window.confirm/alert/prompt`; use `useConfirm()` (`components/ConfirmDialog.tsx`, Radix AlertDialog): title, action-named button, "Go back".
 - **TypeScript:** runs directly on Node ≥ 22.18; `.ts` imports; `erasableSyntaxOnly`.
-- **Tests:** API files run one at a time. Test phones +2519140…+2519192… by area (see each test file's header; next free: +2519197…), dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`.
+- **Tests:** API files run one at a time. Test phones +2519140…+2519192… by area (see each test file's header; next free: +2519200…; e2e agents use 09173…), dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`.
 - **CI:** storage (SeaweedFS), db:check, dev users, typecheck, tests, web build, Playwright (Pixel 7) with the dev seed.
 - **Git:** branch per day, named `dayN/<topic>`; commit and push at end of day; open a PR against `main`; the user merges.
 
@@ -60,15 +60,17 @@ Last updated: Dec 18, 2026 (end of Day 19)
 
 ## Open items
 
-- **Day 19 PR** waits for the user to merge; then run the new migration on staging (dbmate with `.env.staging`) and redeploy; test the live label between two phones on staging.
-- **Settings hardening (offered, not done):** trim spaces/line breaks from env settings in `config.ts` (a pasted line break in `S3_BUCKET` broke staging uploads on Day 13).
+- **Day 20 PR** waits for the user to merge; then run migration `20261227000000` on staging and redeploy; test on two phones: the live label and the agent recording a stage.
+- **Week 5 needs:** show stored notifications (in-app, live) and send them by Telegram; stage alerts (`maxDays`); expiry reminders.
+- **Outside parties later:** §5 members/grants endpoints (not built; access is given from the record page); grants on units; agents can't see contact names on a shipment (contacts RLS).
+- **Settings hardening (offered, not done):** trim spaces/line breaks from env settings in `config.ts`.
 - **Contacts later:** General contact types UI (API ready); contacts on escalations/tasks; balances on the summary.
-- **Documents later:** cleanup of unfinished uploads; expiry reminders (Week 5); files in General.
-- **Quick log later:** the money form's contact list shows only the business's contacts (General contacts are accepted by the API but not offered).
-- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 234 kB gzipped.
+- **Documents later:** cleanup of unfinished uploads; files in General.
+- **Quick log later:** the money form's contact list shows only the business's contacts.
+- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 236 kB gzipped.
 - **Money later:** daily closing and approval rules (P2), `/dashboard/money` (Week 5), location limits not enforced.
-- **Later:** role scope for other modules; outside-party grants (Week 4); template checklist titles are English only.
-- **Pipelines later:** required documents and "applies to sourcing" per stage (API only); stage alerts (Week 5); editing order lines on screen; ACT-3 notices of stage entries; order prices visible to all members with the module; `members.ts` pg warning.
-- **Units later:** receiving quantity products (stock module); a full sale record (sales module); landed cost per unit (COST-1, P2); outside-party grants on units (Day 20).
+- **Later:** role scope for other modules; template checklist titles are English only.
+- **Pipelines later:** required documents and "applies to sourcing" per stage (API only); editing order lines on screen; order prices visible to all members with the module; `members.ts` pg warning.
+- **Units later:** quantity products (stock module); a full sale record (sales module); landed cost per unit (COST-1, P2).
 - **Security:** inactivity sign-out; Better Auth rate limit on staging; self-editable profile fields.
-- **Amharic review** of `am.json`; **staging smoke tests**; housekeeping (repo public, CI branch rule, unused Supabase project).
+- **Amharic review** of `am.json`; old e2e test titles saying "his" (offered to change to "their"); **staging smoke tests**; housekeeping (repo public, CI branch rule, unused Supabase project).

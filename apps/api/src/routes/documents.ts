@@ -94,7 +94,7 @@ async function checkAttach(db: Db, businessId: string, recordType: DocumentRecor
   const module = MODULE_OF[recordType];
   const { rows: [r] } = await db.query(
     `select private.document_record_visible($1, $2, $3) as visible,
-            private.can($1, 'documents', 'create') or private.has_grant($2, $3)
+            private.can($1, 'documents', 'create') or private.grant_allows($2, $3, 'add_files')
               or ($4 <> 'documents' and private.can($1, $4, 'create')) as may`,
     [businessId, recordType, recordId, module]);
   if (!r.visible) throw notFound('Record');

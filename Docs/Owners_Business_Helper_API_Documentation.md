@@ -63,7 +63,7 @@ Login and sessions are handled by Better Auth inside the API, mounted at `/api/v
 | POST | `/auth/sign-in/phone-number` | Better Auth: `{ phoneNumber, password }`; the session token comes back in the `set-auth-token` header. A wrong phone or password gets the same answer for both; rate limited |
 | POST | `/auth/sign-out` | Better Auth: ends the current session |
 | POST | `/auth/change-password` | Better Auth: `{ currentPassword, newPassword, revokeOtherSessions: true }`; the API then clears `mustChangePassword` |
-| GET | `/me` | Current user's profile, memberships (business, role, permissions, `canSeeMoney`) and settings |
+| GET | `/me` | Current user's profile, memberships (business, role, permissions, `canSeeMoney`, `contactId` when the person is an outside party there) and settings |
 | PATCH | `/me` | Update name, language, notification settings |
 | POST | `/me/telegram-link` | Returns a one-time code and bot link to connect Telegram |
 | POST | `/me/push-subscriptions` | Save a Web Push subscription for this browser |
@@ -153,7 +153,7 @@ Owner-only unless the owner delegates the permission.
 | POST | `/businesses/{businessId}/members/{userId}/reset-password` | Owner only: sets a new temporary password, returned once as `temporaryPassword`, and signs the user out everywhere |
 | PATCH | `/businesses/{businessId}/members/{membershipId}` | Change role, money visibility, locations, expiry |
 | DELETE | `/businesses/{businessId}/members/{membershipId}` | Remove access (archived, history kept) |
-| GET, POST | `/businesses/{businessId}/members/{membershipId}/grants` | Record-level access for outside parties: `{ recordType: "pipeline_record", recordId, actions: ["view","record_stage"] }` |
+| GET, POST | `/businesses/{businessId}/members/{membershipId}/grants` | Record-level access for outside parties: `{ recordType: "pipeline_record", recordId, actions: ["view","record_stage","add_files"] }` |
 | DELETE | `/businesses/{businessId}/members/{membershipId}/grants/{grantId}` | Revoke a grant |
 
 ## 6. Shared building blocks
@@ -238,6 +238,8 @@ If an entry of the same business with the same date, direction and amount exists
 | GET | `/businesses/{businessId}/records/{recordId}/stage-events` | Stage history, newest first |
 | POST | `/businesses/{businessId}/records/{recordId}/stage-events` | Record that a stage was reached. Stages may be skipped or recorded out of order; the response lists `skippedStages` as a warning, never an error |
 | POST | `/businesses/{businessId}/records/{recordId}/change-pipeline` | Move a record to another pipeline (e.g. an order switched from import to local purchase); history is kept |
+| GET, POST | `/businesses/{businessId}/records/{recordId}/access` | Outside parties who can reach this record, and giving access (owner only): `{ contactId }` invites the contact's phone as an outside party when needed (built-in "Outside party" role with no module rights; a new login's `temporaryPassword` is returned once) and grants `["view","record_stage","add_files"]` on this record |
+| DELETE | `/businesses/{businessId}/records/{recordId}/access/{grantId}` | Remove that access (owner only; kept in history) |
 | POST | `/businesses/{businessId}/records/{recordId}/stage-events/{eventId}/confirm` | Confirm an entry (pending or made by someone else) |
 | POST | `/businesses/{businessId}/records/{recordId}/stage-events/{eventId}/correct` | Correct an entry: creates a new entry, the old one becomes `corrected` |
 | POST | `/businesses/{businessId}/records/{recordId}/stage-events/{eventId}/cancel` | Cancel a wrong entry (kept in history) |
@@ -365,7 +367,7 @@ The server checks that cases loaded = delivered + returned + damaged and that ca
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/businesses/{businessId}/activity` | Activity feed; filters `recordType`, `recordId`, `actorType=outside`, `from` |
+| GET | `/businesses/{businessId}/activity` | Activity feed; filters `recordType`, `recordId`, `actorType=outside`, `from`. Each item has `source`: `type` (owner, staff, outside_by_phone, outside_direct) and `contact` (the outside party, if any) |
 | GET | `/activity` | Combined feed across the user's businesses |
 | PUT | `/followers/{recordType}/{recordId}` | Follow a record: `{ "level": "all" | "outside_only" | "none" }` |
 | GET | `/notifications` | The user's notifications; `?unread=true` |

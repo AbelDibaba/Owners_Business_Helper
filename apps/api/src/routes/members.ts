@@ -35,6 +35,8 @@ import {
 /** Roles every account starts with (agreed on Day 7; PRD "Users and roles"). The owner can change them. */
 const p = (modules: string[], actions: string[], scope: Permission['scope'] = 'all') =>
   modules.flatMap((module) => actions.map((action) => ({ module, action, scope }) as Permission));
+/** The built-in role of outside parties: no module rights, only record grants (Day 20). */
+export const OUTSIDE_PARTY_ROLE = 'Outside party';
 export const STANDARD_ROLES: Array<{ name: string; permissions: Permission[] }> = [
   {
     name: 'Manager',
@@ -54,10 +56,12 @@ export const STANDARD_ROLES: Array<{ name: string; permissions: Permission[] }> 
   { name: 'Board member', permissions: p(['reports', 'notes', 'calendar', 'documents'], ['view']) },
   { name: 'Assistant', permissions: p(['calendar', 'contacts', 'documents', 'notes', 'tasks'], ['view', 'create', 'edit']) },
   { name: 'Accountant', permissions: [...p(['money'], ['view', 'create', 'edit']), ...p(['reports', 'documents'], ['view'])] },
+  // Day 20: outside parties (e.g. the clearing agent) reach only the records granted to them.
+  { name: OUTSIDE_PARTY_ROLE, permissions: [] },
 ];
 
 /** Adds any missing standard role to the owner's account (by name; existing roles are left alone). */
-async function ensureStandardRoles(db: Db, accountId: string, userId: string) {
+export async function ensureStandardRoles(db: Db, accountId: string, userId: string) {
   const { rows } = await db.query(`select name from role where account_id = $1`, [accountId]);
   const have = new Set(rows.map((r) => r.name as string));
   for (const role of STANDARD_ROLES.filter((r) => !have.has(r.name))) {

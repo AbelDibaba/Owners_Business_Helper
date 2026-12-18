@@ -9,7 +9,7 @@ import { closeLive } from '../lib/live.ts';
 import { setLanguage } from '../lib/i18n.ts';
 import { useSelectedBusiness } from '../lib/selected-business.ts';
 import { useBusinessLooks } from '../lib/businesses.ts';
-import { isOwner } from '../features/businesses/common.ts';
+import { isOutsideOnly, isOwner } from '../features/businesses/common.ts';
 import { useWaitingForMe } from '../features/escalations/common.tsx';
 import { AddSheet } from '../components/shell/AddSheet.tsx';
 import { BusinessSwitcher } from '../components/shell/BusinessSwitcher.tsx';
@@ -112,6 +112,8 @@ function BottomNav({ me }: { me: MeResponse }) {
       className="fixed inset-x-0 bottom-0 z-40 flex items-end border-t bg-card px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden"
     >
       {item('/', t('nav.today'), Sun, { end: true })}
+      {/* An outside party (e.g. the clearing agent) has only their shared shipments and More (Day 20). */}
+      {!isOutsideOnly(me) && <>
       {item('/escalations', t('nav.inbox'), Inbox, { count: inbox })}
       <div className="flex h-15 flex-1 items-end justify-center">
         <AddSheet
@@ -127,6 +129,7 @@ function BottomNav({ me }: { me: MeResponse }) {
         />
       </div>
       {item('/businesses', t('nav.businesses'), LayoutGrid)}
+      </>}
       {item('/more', t('nav.more'), Menu, { active: moreActive })}
     </nav>
   );
@@ -157,15 +160,16 @@ function Sidebar({ me }: { me: MeResponse }) {
       className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col gap-1 overflow-y-auto border-r bg-card px-3 py-4 lg:flex"
     >
       <BusinessSwitcher me={me} className="rounded-[10px]" />
-      <AddSheet
+      {!isOutsideOnly(me) && <AddSheet
         trigger={
           <button type="button" className="my-2 flex h-11 items-center justify-center gap-2 rounded-[10px] bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">
             <Plus aria-hidden className="size-[18px]" strokeWidth={2.25} />
             {t('nav.new')}
           </button>
         }
-      />
+      />}
       {link('/', t('nav.today'), Sun, { end: true })}
+      {!isOutsideOnly(me) && <>
       {link('/escalations', t('nav.inbox'), Inbox, { count: inbox })}
       {link('/tasks', t('tasks.title'), ListChecks)}
       {moneyBusinesses(me).length > 0 && link('/money', t('money.title'), Wallet)}
@@ -182,6 +186,7 @@ function Sidebar({ me }: { me: MeResponse }) {
         return link(`/businesses/${m.businessId}`, m.businessName, null, { tile: <BusinessIconTile color={b?.color} icon={b?.icon} size="sm" /> });
       })}
       {link('/businesses', t('nav.allBusinesses'), LayoutGrid, { end: true })}
+      </>}
       {isOwner(me) && (
         <>
           <p className="mt-4 mb-1 px-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('nav.more')}</p>

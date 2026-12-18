@@ -109,6 +109,11 @@ export const activitySchema = z.object({
   action: z.string(),
   summary: z.string().nullable(),
   actor: person.nullable(),
+  /** How the news came (PRD ACT-1, Day 20): the owner, staff, an outside party by phone or directly. */
+  source: z.object({
+    type: z.enum(['owner', 'staff', 'outside_by_phone', 'outside_direct', 'system']).nullable(),
+    contact: person.nullable(),
+  }),
   createdAt: z.string(),
 });
 export type Activity = z.infer<typeof activitySchema>;
@@ -116,6 +121,8 @@ export type Activity = z.infer<typeof activitySchema>;
 export const activityListQuerySchema = z.object({
   recordType: z.string().max(40).optional(),
   recordId: id.optional(),
+  /** `outside`: only entries by or from outside parties. */
+  actorType: z.enum(['outside']).optional(),
   from: z.iso.datetime({ offset: true }).optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
   cursor: z.string().max(20).optional(),

@@ -10,6 +10,7 @@ import { Amount, canEditMoney, formatMoney, useCategoryLabel, useChannelLabel } 
 import { MoneyFields, cleanAmount, cleanRate, draftFromEntry, type MoneyDraft } from './MoneyFields.tsx';
 import { Attachments } from '../documents/Attachments.tsx';
 import { NotesSection } from '../notes/NotesSection.tsx';
+import { RecordHistory } from '../../components/History.tsx';
 import { useContacts } from '../contacts/common.tsx';
 
 // One money entry (API GET/PATCH/DELETE /businesses/{id}/money-entries/{id}; PRD MNY-1). Correcting
@@ -35,6 +36,7 @@ export function MoneyEntryPage() {
   const saved = (e: MoneyEntry) => {
     queryClient.setQueryData(key, e);
     queryClient.invalidateQueries({ queryKey: ['money'] });
+    queryClient.invalidateQueries({ queryKey: ['activity', 'money_entry', entryId] });
   };
   const update = useMutation({
     mutationFn: (d: MoneyDraft) => updateMoneyEntry(businessId, entryId, {
@@ -132,6 +134,7 @@ export function MoneyEntryPage() {
           <Attachments businessId={businessId} recordType="money_entry" recordId={e.id} title={t('documents.receipts')}
             docType="receipt" addLabel={t('documents.addReceipt')} />
           <NotesSection space={businessId} recordType="money_entry" recordId={e.id} />
+          <RecordHistory space={businessId} recordType="money_entry" recordId={e.id} />
           <ErrorText>{error}</ErrorText>
           {canEdit && (
             <div className="flex flex-wrap gap-2">

@@ -321,7 +321,7 @@ export function escalationRoutes(
     ...pre,
     schema: {
       tags: ['Activity'], summary: 'Activity feed of a business, or of General (newest first)',
-      description: 'Task steps appear only for tasks you can see.',
+      description: 'Task steps appear only for tasks you can see. Each item says where the news came from (`source`); `actorType=outside` keeps only outside parties\' entries.',
       params: { type: 'object', properties: { businessId: { type: 'string', description: 'A business id, or `general`' } } },
       querystring: json(activityListQuerySchema), response: { 200: json(listOf(activitySchema)), ...common },
     },
@@ -333,15 +333,20 @@ export function escalationRoutes(
     return run(req, async (db) => {
       if (!general) await checkAccess(db, businessId, 'member');
       const { rows } = await db.query(
-        `select a.id, a.record_type, a.record_id, a.action, a.summary, a.actor_user_id, p.full_name, a.created_at
-         from activity a left join profile p on p.id = a.actor_user_id
+        `select a.id, a.record_type, a.record_id, a.action, a.summary, a.actor_user_id, p.full_name, a.created_at,
+                a.source_type, a.source_contact_id, c.name as source_contact_name
+         from activity a left join profile p on p.id = a.actor_user_id left join contact c on c.id = a.source_contact_id
          where a.business_id is not distinct from $1::uuid and ($2::text is null or a.record_type = $2) and ($3::uuid is null or a.record_id = $3)
            and ($4::timestamptz is null or a.created_at >= $4)
+           and (not $7 or a.source_type in ('outside_by_phone', 'outside_direct'))
          order by a.created_at desc, a.id desc limit $5 offset $6`,
-        [general ? null : businessId, q.recordType ?? null, q.recordId ?? null, q.from ?? null, pg_.limit + 1, pg_.offset]);
+        [general ? null : businessId, q.recordType ?? null, q.recordId ?? null, q.from ?? null, pg_.limit + 1, pg_.offset,
+         q.actorType === 'outside']);
       return pg_.result(rows.map((r): Activity => ({
         id: r.id, recordType: r.record_type, recordId: r.record_id, action: r.action, summary: r.summary,
-        actor: r.actor_user_id ? { id: r.actor_user_id, name: r.full_name } : null, createdAt: iso(r.created_at)!,
+        actor: r.actor_user_id ? { id: r.actor_user_id, name: r.full_name } : null,
+        source: { type: r.source_type, contact: r.source_contact_id ? { id: r.source_contact_id, name: r.source_contact_name } : null },
+        createdAt: iso(r.created_at)!,
       })));
     });
   });

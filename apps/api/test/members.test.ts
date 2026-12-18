@@ -83,15 +83,17 @@ afterAll(async () => {
 });
 
 describe('roles (USR-1)', () => {
-  it('gives the account its five standard roles, without the Owner role', async () => {
+  it('gives the account its six standard roles, without the Owner role', async () => {
     const res = await api(owner).get('/roles');
     expect(res.status).toBe(200);
     roles = res.body.data.map((r: unknown) => roleSchema.parse(r));
-    expect(roles.map((r) => r.name).sort()).toEqual(['Accountant', 'Assistant', 'Board member', 'Manager', 'Staff']);
+    expect(roles.map((r) => r.name).sort()).toEqual(['Accountant', 'Assistant', 'Board member', 'Manager', 'Outside party', 'Staff']);
+    // Day 20: outside parties reach only the records granted to them.
+    expect(roles.find((r) => r.name === 'Outside party')!.permissions).toEqual([]);
     const staff = roles.find((r) => r.name === 'Staff')!;
     expect(staff.permissions).toContainEqual({ module: 'tasks', action: 'edit', scope: 'assigned' });
     // Asking again does not add duplicates.
-    expect((await api(owner).get('/roles')).body.data).toHaveLength(5);
+    expect((await api(owner).get('/roles')).body.data).toHaveLength(6);
   });
 
   it('creates a custom role and replaces its permissions', async () => {

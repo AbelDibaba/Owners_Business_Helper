@@ -35,7 +35,7 @@ import {
   type StageEvent,
 } from '@obh/shared';
 import { uuidv7 } from '@obh/shared/server';
-import { recordActivity } from '../activity.ts';
+import { OUTSIDE_CONTACT, notify, recordActivity } from '../activity.ts';
 import { withUser } from '../db.ts';
 import { HttpError, forbidden, notFound, parse } from '../http.ts';
 import { errorReply } from '../openapi.ts';
@@ -186,6 +186,22 @@ async function refreshCurrentStage(db: Db, recordId: string, me: string) {
                  and e.status in ${ACTIVE} limit 1) as occurred_on
        from pipeline_stage s where s.id = x.stage_id) f on true
      where r.id = $1`, [recordId, me]);
+}
+
+/**
+ * ACT-3 (agreed on Day 20): a stage entered by an outside party or a staff member leaves a notice for
+ * the owner ("Kidus Clearing recorded At Modjo on SH-012"). Stored now; shown and sent in Week 5.
+ */
+async function tellOwner(db: Db, n: { businessId: string; activityId: string; me: string; what: string; stage: string; code: string | null }) {
+  const { rows: [r] } = await db.query(
+    `select (select a.owner_user_id from business b join account a on a.id = b.account_id where b.id = $1) as owner_id,
+            coalesce((select c.name from contact c where c.id = ${OUTSIDE_CONTACT('$1', '$2')}),
+                     (select full_name from profile where id = $2)) as who`, [n.businessId, n.me]);
+  if (!r?.owner_id) return;
+  await notify(db, {
+    userId: r.owner_id, actorId: n.me, businessId: n.businessId, activityId: n.activityId,
+    title: `${r.who ?? 'Someone'} ${n.what} ${n.stage} on ${n.code ?? 'a shipment'}`,
+  });
 }
 
 // ---------------------------------------------------------------- purchase orders
@@ -634,7 +650,7 @@ export function shipmentRoutes(
         if (rowCount) return respond(200, body.id);
       }
       const { rows: [may] } = await db.query(
-        `select private.can($1, 'pipelines', 'edit') or private.has_grant('pipeline_record', $2) as ok`, [businessId, recordId]);
+        `select private.can($1, 'pipelines', 'edit') or private.grant_allows('pipeline_record', $2, 'record_stage') as ok`, [businessId, recordId]);
       if (!may.ok) throw forbidden('Your role cannot record stages.');
       await requireModule(db, businessId, 'pipelines');
       if (record.status === 'cancelled') throw ruleError('record_cancelled', 'This record was cancelled.');
@@ -651,8 +667,9 @@ export function shipmentRoutes(
           `insert into stage_event (id, pipeline_record_id, stage_id, occurred_on, note, entered_by, source_type, source_contact_id,
                                     created_by, updated_by)
            values ($1, $2, $3, coalesce($4::date, ${TODAY}), $5, $6,
-                   case when $7::uuid is not null then 'outside_by_phone' when private.is_business_owner($8) then 'owner' else 'staff' end,
-                   $7, $6, $6)`,
+                   case when $7::uuid is not null then 'outside_by_phone' when private.is_business_owner($8) then 'owner'
+                        when ${OUTSIDE_CONTACT('$8', '$6')} is not null then 'outside_direct' else 'staff' end,
+                   coalesce($7, ${OUTSIDE_CONTACT('$8', '$6')}), $6, $6)`,
           [id, recordId, stage.id, body.occurredOn ?? null, body.note || null, me, contactId, businessId]);
       } catch (err: any) {
         if (err.code !== '23505') throw err;
@@ -667,10 +684,11 @@ export function shipmentRoutes(
         });
       }
       await refreshCurrentStage(db, recordId, me);
-      await recordActivity(db, {
+      const activityId = await recordActivity(db, {
         businessId, recordType: 'pipeline_record', recordId, actorId: me, action: 'stage_recorded',
         summary: body.note ? `${stage.name}\n${body.note}` : stage.name, sourceContactId: contactId,
       });
+      await tellOwner(db, { businessId, activityId, me, what: 'recorded', stage: stage.name, code: record.code });
       return respond(201, id);
     });
     if (result.status === 201) told(recordId, me, null);
@@ -695,7 +713,7 @@ export function shipmentRoutes(
     const { rows: [e] } = await db.query(`${EVENT_SELECT} where e.id = $1 and e.pipeline_record_id = $2`, [p.eventId, p.recordId]);
     if (!e) throw notFound('Entry');
     const { rows: [r] } = await db.query(
-      `select private.can($1, 'pipelines', 'edit') or private.has_grant('pipeline_record', $2) as may,
+      `select private.can($1, 'pipelines', 'edit') or private.grant_allows('pipeline_record', $2, 'record_stage') as may,
               private.is_business_owner($1) as owner`, [p.businessId, p.recordId]);
     if (!r.may) throw forbidden('Your role cannot change stage entries.');
     await requireModule(db, p.businessId, 'pipelines');
@@ -752,7 +770,7 @@ export function shipmentRoutes(
     const p = req.params as EventParams;
     const me = req.userId!;
     const shipment = await run(req, async (db) => {
-      const { event, owner, mine } = await loadForAction(db, p, me);
+      const { record, event, owner, mine } = await loadForAction(db, p, me);
       if (!owner && !mine) throw forbidden('Only the person who made this entry, or the owner, can correct it.');
       if (!['recorded', 'pending_confirmation', 'confirmed'].includes(event.status)) throw notOpen();
       const contactId = body.source?.contactId ?? null;
@@ -762,14 +780,16 @@ export function shipmentRoutes(
         `insert into stage_event (id, pipeline_record_id, stage_id, occurred_on, note, entered_by, source_type, source_contact_id,
                                   corrects_event_id, created_by, updated_by)
          values ($1, $2, $3, coalesce($4::date, ${TODAY}), $5, $6,
-                 case when $7::uuid is not null then 'outside_by_phone' when private.is_business_owner($8) then 'owner' else 'staff' end,
-                 $7, $9, $6, $6)`,
+                 case when $7::uuid is not null then 'outside_by_phone' when private.is_business_owner($8) then 'owner'
+                      when ${OUTSIDE_CONTACT('$8', '$6')} is not null then 'outside_direct' else 'staff' end,
+                 coalesce($7, ${OUTSIDE_CONTACT('$8', '$6')}), $9, $6, $6)`,
         [body.id ?? uuidv7(), p.recordId, event.stageId, body.occurredOn ?? null, body.note || null, me, contactId, p.businessId, p.eventId]);
       await refreshCurrentStage(db, p.recordId, me);
-      await recordActivity(db, {
+      const activityId = await recordActivity(db, {
         businessId: p.businessId, recordType: 'pipeline_record', recordId: p.recordId, actorId: me, action: 'stage_corrected',
         summary: body.note ? `${event.stageName}\n${body.note}` : event.stageName, sourceContactId: contactId,
       });
+      await tellOwner(db, { businessId: p.businessId, activityId, me, what: 'corrected', stage: event.stageName, code: record.code });
       return (await loadShipment(db, p.businessId, p.recordId))!;
     });
     told(p.recordId, me, null);
