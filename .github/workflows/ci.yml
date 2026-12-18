@@ -118,8 +118,14 @@ jobs:
 
       - name: Migrate the staging database
         if: steps.ready.outputs.go == 'true'
-        run: pnpm exec dbmate --url "$STAGING_DATABASE_URL" --migrations-dir db/migrations --no-dump-schema up
+        # Line breaks and spaces pasted with a secret are removed first: a trailing line break in
+        # STAGING_DATABASE_URL broke every staging deploy from Day 18 to Day 20 ("invalid control character in URL").
+        run: |
+          url="$(printf '%s' "$STAGING_DATABASE_URL" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+          pnpm exec dbmate --url "$url" --migrations-dir db/migrations --no-dump-schema up
 
       - name: Deploy the API to Render staging
         if: steps.ready.outputs.go == 'true'
-        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null && echo "Render deploy started."
+        run: |
+          hook="$(printf '%s' "$RENDER_DEPLOY_HOOK_URL" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+          curl -fsS -X POST "$hook" > /dev/null && echo "Render deploy started."
