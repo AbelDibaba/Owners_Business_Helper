@@ -435,6 +435,8 @@ Each endpoint requires a module and an action. The API checks the user's role in
 
 Attachments: a user may attach a document to a record they can see if they have the documents create right or the create right of that record's module (for example `money.create` for a money entry). Documents on the business itself (licenses, contracts) need the documents create right. A document follows its record: on a money entry or a task it is visible only to users who can see that record. The uploader, or a user with the documents edit right, may change or archive it.
 
+Notes and decisions follow their record the same way: a note on a money entry, task, escalation or contact is visible only to users who can see that record, and notes on the business itself (or in the General space) to its members (the owner). Writing one needs the notes create right; its author, or a user with the notes edit right, may change or archive it. Quick logs are notes too but are listed separately (see §6 "Quick log"); the `/notes` list leaves them out.
+
 Outside parties (e.g. the clearing agent) see only records listed in their access grants, and only the actions granted.
 
 Role permissions carry a scope: `all` covers every record of that module in the business, `own` only records the user created or is assigned to, and `assigned` only records assigned to them. Whatever their role, the assignee of a task can always see it, change its status and complete it. Scope is enforced for tasks first; other modules follow as they are built.

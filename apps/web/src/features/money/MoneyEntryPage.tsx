@@ -9,6 +9,7 @@ import { useConfirm } from '../../components/ConfirmDialog.tsx';
 import { Amount, canEditMoney, formatMoney, useCategoryLabel, useChannelLabel } from './common.tsx';
 import { MoneyFields, cleanAmount, cleanRate, draftFromEntry, type MoneyDraft } from './MoneyFields.tsx';
 import { Attachments } from '../documents/Attachments.tsx';
+import { NotesSection } from '../notes/NotesSection.tsx';
 import { useContacts } from '../contacts/common.tsx';
 
 // One money entry (API GET/PATCH/DELETE /businesses/{id}/money-entries/{id}; PRD MNY-1). Correcting
@@ -130,6 +131,7 @@ export function MoneyEntryPage() {
           </Card>
           <Attachments businessId={businessId} recordType="money_entry" recordId={e.id} title={t('documents.receipts')}
             docType="receipt" addLabel={t('documents.addReceipt')} />
+          <NotesSection space={businessId} recordType="money_entry" recordId={e.id} />
           <ErrorText>{error}</ErrorText>
           {canEdit && (
             <div className="flex flex-wrap gap-2">

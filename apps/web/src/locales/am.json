@@ -301,7 +301,11 @@
     "cancelled": "ሰረዘው",
     "archived": "ማህደር አስገባው",
     "document_added": "ፋይል አያይዟል",
-    "document_removed": "ፋይል አስወግዷል"
+    "document_removed": "ፋይል አስወግዷል",
+    "note_added": "ማስታወሻ ጨመረ",
+    "decision_added": "ውሳኔ መዘገበ",
+    "note_edited": "ማስታወሻ አስተካከለ",
+    "note_archived": "ማስታወሻ አስወገደ"
   },
   "tasks": {
     "title": "ተግባራት",
@@ -631,5 +635,39 @@
     "targetModuleOff": "ይህ ክፍል ለዚህ ንግድ ጠፍቷል።",
     "waitingCount_one": "{{count}} ፈጣን ማስታወሻ እንዲደረደር ይጠብቃል",
     "waitingCount_other": "{{count}} ፈጣን ማስታወሻዎች እንዲደረደሩ ይጠብቃሉ"
+  },
+  "notes": {
+    "title": "ማስታወሻዎች",
+    "list": "የማስታወሻዎች ዝርዝር",
+    "none": "እስካሁን ማስታወሻ የለም።",
+    "add": "ማስታወሻ ጨምር",
+    "write": "ማስታወሻ ይጻፉ",
+    "whatAgreed": "ምን ላይ ተስማማችሁ?",
+    "isDecision": "ይህ ውሳኔ ነው",
+    "decidedOn": "የተስማማንበት ቀን",
+    "withWhom": "ከማን ጋር (አማራጭ)",
+    "anyone": "ማንኛውም",
+    "save": "ማስታወሻ ጨምር",
+    "saveDecision": "ውሳኔውን አስቀምጥ",
+    "bodyRequired": "መጀመሪያ የሆነ ነገር ይጻፉ።",
+    "decision": "ውሳኔ",
+    "with": "ከ{{name}} ጋር",
+    "edit": "አስተካክል",
+    "remove": "አስወግድ",
+    "removeConfirm": "ይህን ማስታወሻ ላስወግደው?",
+    "on": {
+      "money_entry": "በገንዘብ መዝገብ ላይ",
+      "task": "በተግባር ላይ",
+      "escalation": "በጉዳይ ላይ",
+      "contact": "በእውቂያ ላይ"
+    },
+    "decisionsTitle": "ውሳኔዎች",
+    "decisionsHint": "የውሳኔዎች መዝገብ፦ ምን፣ ከማን ጋር እና መቼ እንደተስማማን።",
+    "addDecision": "ውሳኔ መዝግብ",
+    "decisionList": "የውሳኔዎች ዝርዝር",
+    "noDecisions": "እዚህ እስካሁን የተመዘገበ ውሳኔ የለም።",
+    "cannotWrite": "የእርስዎ ሚና እዚህ ማስታወሻ መጻፍ አይፈቅድም።",
+    "cannotChange": "ይህን ማስታወሻ መቀየር የሚችለው የጻፈው ወይም ማስታወሻዎችን ማስተካከል የሚችል ሰው ብቻ ነው።",
+    "moduleOff": "ለዚህ ንግድ ማስታወሻዎች ጠፍተዋል።"
   }
 }

@@ -5,6 +5,7 @@ import type { MeResponse } from '@obh/shared';
 import { ApiError, getEscalation, listActivity, withdrawEscalation } from '../../lib/api.ts';
 import { Card, ErrorText, SecondaryButton } from '../../components/ui.tsx';
 import { Attachments } from '../documents/Attachments.tsx';
+import { NotesSection } from '../notes/NotesSection.tsx';
 import { History } from '../../components/History.tsx';
 import { DecisionPanel } from './DecisionPanel.tsx';
 import { PriorityBadge, StatusBadge, formatMoney, shortDate } from './common.tsx';
@@ -69,6 +70,7 @@ export function EscalationPage() {
         )}
       </Card>
       <Attachments businessId={businessId} recordType="escalation" recordId={e.id} />
+      <NotesSection space={businessId} recordType="escalation" recordId={e.id} />
       <ErrorText>{uploadFailed}</ErrorText>
       <DecisionPanel escalation={e} me={me} />
       <History items={history.data} hideSummaryFor={['raised']} />
