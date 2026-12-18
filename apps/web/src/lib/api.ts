@@ -12,6 +12,8 @@ import {
   type UpdateBusinessRequest,
   type UpdateChecklistItemRequest,
   type UpdateLocationRequest,
+  type TodayResponse,
+  type MoneyTodayResponse,
   type CreateRoleRequest,
   type InviteMemberRequest,
   type InviteMemberResponse,
@@ -420,7 +422,18 @@ export const changePipeline = (businessId: string, id: string, body: ChangePipel
 // Units (bajajs) and receiving an order into stock (API_Documentation.md §8; Day 19)
 export const listUnits = (businessId: string, q: UnitListQuery = {}) =>
   get<List<UnitSummary>>(`/businesses/${businessId}/units${qs({ ...q, limit: Number(q.limit ?? 200) } as Record<string, string | number | undefined>)}`);
-export const getUnitCounts = (businessId: string) => get<UnitCounts>(`/businesses/${businessId}/units/summary`);
+export const getUnitCounts = (businessId: string, locationId?: string | null) =>
+  get<UnitCounts>(`/businesses/${businessId}/units/summary${locationId ? `?locationId=${locationId}` : ''}`);
+
+// ---------------------------------------------------------------- owner dashboard (Day 21)
+const dashQuery = (q: Record<string, string | null | undefined>) => {
+  const p = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
+  return p.size ? `?${p}` : '';
+};
+export const getToday = (q: { businessId?: string | null; locationId?: string | null }) =>
+  get<TodayResponse>(`/dashboard/today${dashQuery(q)}`);
+export const getMoneyToday = (q: { businessId?: string | null; locationId?: string | null; date?: string }) =>
+  get<MoneyTodayResponse>(`/dashboard/money${dashQuery(q)}`);
 export const getUnit = (businessId: string, id: string) => get<Unit>(`/businesses/${businessId}/units/${id}`);
 export const createUnit = (businessId: string, body: CreateUnitRequest) => send<Unit>('POST', `/businesses/${businessId}/units`, body);
 export const createUnits = (businessId: string, body: BulkUnitsRequest) => send<BulkUnitsResponse>('POST', `/businesses/${businessId}/units/bulk`, body);

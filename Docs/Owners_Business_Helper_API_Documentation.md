@@ -92,8 +92,8 @@ Login and sessions are handled by Better Auth inside the API, mounted at `/api/v
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/dashboard/today` | Everything needing the user today across their businesses: approvals, urgent escalations, due and overdue tasks and follow-ups, deadlines, missed reports, alerts. `?businessId=` and `?locationId=` filter it |
-| GET | `/dashboard/money?date=` | Money in, out and balance per business and channel for a day |
+| GET | `/dashboard/today` | Everything needing the user today across their businesses: approvals, urgent escalations, due and overdue tasks and follow-ups, deadlines, missed reports, alerts. `?businessId=` and `?locationId=` filter it (a location narrows it to that location's business). `dueAndOverdue` items: `task` (due today or earlier; the owner sees every business's tasks, others the tasks assigned to them), `stage_limit` (a shipment past its stage's `maxDays`, or within 2 days of it), `document` (expires within 30 days) |
+| GET | `/dashboard/money?date=` | Money in, out and balance per business and channel for a day, in ETB (each entry's `amountEtb`). `?locationId=` narrows it to one location. People without money visibility get the totals of the entries they recorded themselves |
 | GET | `/dashboard/businesses` | One summary card per business (figures depend on the modules switched on) |
 | GET | `/search?q=` | Search across codes, contacts, units (chassis), records the user can see |
 
@@ -316,7 +316,7 @@ The app then calls `.../confirm` on the existing entry, or `.../correct` with th
 | PATCH, DELETE | `/businesses/{businessId}/products/{id}` | Edit or archive |
 | GET, POST | `/businesses/{businessId}/units` | Tracked units; filters `status`, `locationId`, `holderContactId`, `recordId`, `q` (chassis, motor, battery numbers) |
 | POST | `/businesses/{businessId}/units/bulk` | Add many units at once (e.g. from a shipment's packing list) |
-| GET | `/businesses/{businessId}/units/summary` | Number of units per status (used by the Today card) |
+| GET | `/businesses/{businessId}/units/summary` | Number of units per status (used by the Today card); `?locationId=` narrows it to one location |
 | GET, PATCH | `/businesses/{businessId}/units/{id}` | One unit with movement history, cost, sale and service cases |
 | POST | `/businesses/{businessId}/units/{id}/move` | Move a unit: `{ version, toLocationId?, toContactId?, newStatus, movedOn?, price?, currency?, note? }` (e.g. issue to a dealer, or mark sold with the buyer as `toContactId` and an optional sale price). Every move is kept in the unit's history |
 | GET, POST | `/businesses/{businessId}/stock-movements` | Quantity movements: `receipt`, `dispatch`, `return`, `damage`, `expiry`, `adjustment`, `transfer` |

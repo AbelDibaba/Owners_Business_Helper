@@ -12,6 +12,7 @@ import { installErrorHandler, sendError } from './http.ts';
 import { businessRoutes } from './routes/businesses.ts';
 import { memberRoutes } from './routes/members.ts';
 import { escalationRoutes } from './routes/escalations.ts';
+import { dashboardRoutes } from './routes/dashboard.ts';
 import { taskRoutes } from './routes/tasks.ts';
 import { moneyRoutes } from './routes/money.ts';
 import { documentRoutes } from './routes/documents.ts';
@@ -171,6 +172,7 @@ export function buildApp(opts: {
 
       businessRoutes(v1, { apiPool, requireUser });
       escalationRoutes(v1, { apiPool, requireUser });
+      dashboardRoutes(v1, { apiPool, requireUser });
       taskRoutes(v1, { apiPool, requireUser });
       moneyRoutes(v1, { apiPool, requireUser });
       contactRoutes(v1, { apiPool, requireUser });
