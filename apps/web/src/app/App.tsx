@@ -28,6 +28,12 @@ import { QuickLogPage } from '../features/quick-log/QuickLogPage.tsx';
 import { ConvertQuickLogPage } from '../features/quick-log/ConvertQuickLogPage.tsx';
 import { DecisionsPage } from '../features/notes/DecisionsPage.tsx';
 import { PipelineEditorPage } from '../features/pipelines/PipelineEditorPage.tsx';
+import { ShipmentsPage } from '../features/shipments/ShipmentsPage.tsx';
+import { NewShipmentPage } from '../features/shipments/NewShipmentPage.tsx';
+import { ShipmentPage } from '../features/shipments/ShipmentPage.tsx';
+import { PurchaseOrdersPage } from '../features/shipments/PurchaseOrdersPage.tsx';
+import { NewPurchaseOrderPage } from '../features/shipments/NewPurchaseOrderPage.tsx';
+import { PurchaseOrderPage } from '../features/shipments/PurchaseOrderPage.tsx';
 import { MorePage } from '../features/more/MorePage.tsx';
 
 const queryClient = new QueryClient();
@@ -66,6 +72,12 @@ export function App() {
             <Route path="quick-log/:space/:quickLogId/convert/:target" element={<ConvertQuickLogPage />} />
             <Route path="decisions" element={<DecisionsPage />} />
             <Route path="businesses/:businessId/pipelines/:pipelineId" element={<PipelineEditorPage />} />
+            <Route path="shipments" element={<ShipmentsPage />} />
+            <Route path="shipments/new" element={<NewShipmentPage />} />
+            <Route path="businesses/:businessId/shipments/:shipmentId" element={<ShipmentPage />} />
+            <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
+            <Route path="purchase-orders/new" element={<NewPurchaseOrderPage />} />
+            <Route path="businesses/:businessId/purchase-orders/:orderId" element={<PurchaseOrderPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,13 +1,13 @@
 # Project State
 
-Last updated: Dec 18, 2026 (end of Day 16)
+Last updated: Dec 18, 2026 (end of Day 17)
 
 ## Where we are
 
-- **Current day:** Day 16 done (pipelines and stages). Next: Day 17: bajaj models, purchase orders, shipments (pipeline records, SH/LA codes), recording stages.
-- **Week 4 plan (agreed):** 16 pipelines; 17 models, POs, shipments, stages; 18 conflict screen (confirm/correct/cancel), change pipeline, live "someone is updating" (@fastify/websocket approved, presence in memory); 19 units (single/bulk add, move, sell), receive into stock; 20 clearing-agent access to one shipment, activity feed, Week 4 check + weekly summary. Done when: a batch goes order → in stock by either path; two people recording the same stage get the conflict screen.
-- **Branch:** `day16/pipelines` (stacked on `day15/notes`; PR #24 still open, PRs up to #23 merged). The user merges; do not merge.
-- **Latest summaries:** `context/week4/summary_day16.md`; `context/week3/summary_weekthree.md` (days 11–15).
+- **Current day:** Day 17 done (models, purchase orders, shipments, recording stages). Next: Day 18: conflict screen (confirm/correct/cancel a stage entry), change pipeline, live "someone is updating".
+- **Week 4 plan (agreed):** 18 conflict screen, change pipeline, live label (@fastify/websocket approved, presence in memory); 19 units (add, move, sell), receive into stock; 20 clearing-agent access, activity feed, Week 4 check + weekly summary. Done when: a batch goes order → in stock by either path; two people recording the same stage get the conflict screen.
+- **Branch:** `day17/shipments`, PR open against `main` (PRs up to #25 merged). The user merges; do not merge.
+- **Latest summaries:** `context/week4/summary_day17.md`, `summary_day16.md`; `context/week3/summary_weekthree.md` (days 11–15).
 - **Staging is live:** web https://owners-business-helper.abelassefa1292.workers.dev (Cloudflare, deploys from `main`), API `obh-api-staging` on Render (manual deploy). After a merge with a migration: run dbmate with `.env.staging`, then "Manual Deploy" on Render (until the CI secrets exist).
 
 ## Standing decisions (one line each)
@@ -34,18 +34,19 @@ Last updated: Dec 18, 2026 (end of Day 16)
 - **Files (Day 12):** R2 on staging, SeaweedFS (`pnpm storage:up`) locally/CI; `upload-url` → browser PUT → `complete` inserts the row. JPEG/PNG/WebP/HEIC/PDF ≤ 20 MB.
 - **Document access:** follows its record (`private.document_record_visible()`); change/archive = uploader or documents.edit.
 - **Contacts (Day 13, docs updated):** `/businesses/{id|general}/contacts` (+ `/summary`); types = `contact_type` list; same phone in the space → 409 `DUPLICATE_SUSPECTED`; money entries carry `contactId`.
-- **Quick log (Day 14, docs updated):** `note` rows with `is_quick_log`; `/businesses/{id|general}/quick-logs` (+ `/convert`) and `GET /quick-logs`. Amount visible with money visibility or to the author. Change/archive/convert: author or notes.edit until converted (422 `quick_log_converted`). Convert reuses `createTaskIn()`/`createMoneyEntryIn()`/`raiseEscalationIn()` in one transaction.
-- **Notes (Day 15, docs updated):** `/businesses/{id|general}/notes`; quick logs excluded. Follows its record (`private.note_record_visible()`). Write: notes.create + Notes module; change/archive: author or notes.edit. Decision = `isDecision` + `decidedOn` (default today) + contact. Escalation decisions are not copied into the log.
-- **Pipelines (Day 16, docs updated):** `/businesses/{id}/pipelines` (GET members, POST/PATCH owner; `includeArchived`), `/pipelines/{id}/stages` (GET, PUT replaces the list; omitted stages archived; stale → 409). `code_prefix` 1–4 letters. Ready-made `import_from_china` (SH, 9 stages) and `local_assembler` (LA, 3) live in the template config; `private.add_ready_made_pipeline()`; POST `{readyMade}` is idempotent. One stage name, any language. UI: name, order, alert days, optional, final (last is final by default).
-- **Expiry:** `expiringWithinDays` filter + "Expiring soon" (60 days) on `/documents`; reminder job (pg-boss) in Week 5.
+- **Quick log (Day 14, docs updated):** `note` rows with `is_quick_log`; `/quick-logs` (+ `/convert`, reusing `createTaskIn()`/`createMoneyEntryIn()`/`raiseEscalationIn()`). Author or notes.edit until converted (422 `quick_log_converted`).
+- **Notes (Day 15, docs updated):** `/notes`; follows its record (`private.note_record_visible()`); author or notes.edit change/archive; decision = `isDecision` + `decidedOn` + contact.
+- **Pipelines (Day 16, docs updated):** `/pipelines` (members read, owner writes), `/stages` PUT replaces the list (omitted archived). `code_prefix`; ready-made `import_from_china` (SH) and `local_assembler` (LA) from the template config. One stage name, any language.
+- **Shipments (Day 17, docs updated):** `product` (units rights; one active name; default price in Birr fills missing order prices only on ETB orders), `purchase_order` (PO-001; lines replaced as a whole; total from lines; status open/received/cancelled; `sourcing_type` list; `pipelineId` starts a shipment, saved first with a deferred FK) and `pipeline_record` routes `/records` (+ `/stage-events`). Pipelines rights: create adds, edit changes and records stages (or a grant). Current stage = furthest reached; final → done; cancelled takes no stages. Same stage twice → 409 STAGE_ALREADY_RECORDED (`details.existing`, `actions`). Notes/files on `pipeline_record`, `purchase_order`. Screens: More → Shipments, Purchase orders; settings → Models.
+- **Expiry:** `expiringWithinDays` + "Expiring soon" on `/documents`; reminders in Week 5.
 - **Web hosting:** a Cloudflare Worker (staging until launch); `VITE_API_URL` at build time (empty locally).
 - **Staging:** Render `obh-api-staging` (auto-deploy off), Postgres `obh-staging` (expires after 30 days unless upgraded); README "Staging".
 - **Web app:** React 18, React Router 7, TanStack Query, Tailwind 4, i18next (en/am, same keys); bearer token in localStorage.
-- **UI (`design/ui-redesign.md`):** shadcn/ui in `components/ui/` (tokens in `index.css`). Phone bottom bar Today · Inbox · Add · Businesses · More; laptop sidebar. Add sheet = Quick log, Money, Task, Escalation; Quick log, Decisions, Contacts, Documents under More; Today shows "N quick logs waiting". Record pages: details · files · Notes · history. Dark mode switch (`obh.theme`).
+- **UI (`design/ui-redesign.md`):** shadcn/ui; phone bar Today · Inbox · Add · Businesses · More; laptop sidebar; Add sheet = Quick log, Money, Task, Escalation; record pages: details · files · Notes · history; dark mode.
 - **Business look:** `color` and `icon`, never status. Hold-to-approve above 500,000 ETB.
 - **Confirmations:** never `window.confirm/alert/prompt`; use `useConfirm()` (`components/ConfirmDialog.tsx`, Radix AlertDialog): title, action-named button, "Go back".
 - **TypeScript:** runs directly on Node ≥ 22.18; `.ts` imports; `erasableSyntaxOnly`.
-- **Tests:** API files run one at a time. Test phones: DB +25191799…, auth +2519178/9…, business +2519176/7…, members +2519173/4/5…, escalations +2519167/8/9…, tasks +2519160…6…, money +2519150…4…, documents +2519145…9…, contacts +2519140…3…, quick log +2519180…3…, notes +2519184…7…, pipelines +2519188/9…, dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`; `e2e/week3-done.spec.ts` times the Week 3 goal.
+- **Tests:** API files run one at a time. Test phones +2519140…+2519192… by area (see each test file's header; next free: +2519193…), dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`.
 - **CI:** storage (SeaweedFS), db:check, dev users, typecheck, tests, web build, Playwright (Pixel 7) with the dev seed.
 - **Git:** branch per day, named `dayN/<topic>`; commit and push at end of day; open a PR against `main`; the user merges.
 
@@ -55,14 +56,14 @@ Last updated: Dec 18, 2026 (end of Day 16)
 
 ## Open items
 
-- **PR #24 (Day 15) then the Day 16 PR** wait for the user to merge (Day 16 is stacked on #24); then migrate staging (Days 14–16) and redeploy; then the user checks the Week 3 "Done when" by hand on staging. CI secrets `STAGING_DATABASE_URL` and `RENDER_STAGING_DEPLOY_HOOK_URL` would automate that.
+- **Day 17 PR** waits for the user to merge; then migrate staging (Days 14–17 if not yet run) and redeploy; then the user checks the Week 3 "Done when" by hand on staging.
 - **Settings hardening (offered, not done):** trim spaces/line breaks from env settings in `config.ts` (a pasted line break in `S3_BUCKET` broke staging uploads on Day 13).
-- **Contacts later:** editing the General space's contact types in the app (API ready); contacts on escalations/tasks (needs columns); balances and agreements on the summary (receivables, partners).
-- **Documents later:** cleanup of never-completed uploads; expiry reminders (Week 5); attachments on more records; files in the General space (needs a business today).
+- **Contacts later:** General contact types UI (API ready); contacts on escalations/tasks; balances on the summary.
+- **Documents later:** cleanup of unfinished uploads; expiry reminders (Week 5); files in General.
 - **Quick log later:** convert into units (Week 4); the money form's contact list shows only the business's contacts (General contacts are accepted by the API but not offered).
-- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 211 kB gzipped.
+- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 220 kB gzipped.
 - **Money later:** daily closing and approval rules (P2), `/dashboard/money` (Week 5), location limits not enforced.
 - **Later:** role scope for other modules; outside-party grants (Week 4); template checklist titles are English only.
-- **Pipelines later:** required documents and "applies to sourcing" per stage (API only, no UI); stage alerts (Week 5); `members.ts` runs queries in parallel on one client (pg deprecation warning).
+- **Pipelines later:** required documents and "applies to sourcing" per stage (API only); stage alerts (Week 5); editing an order's lines on screen (API ready); notify the owner of outside/staff stage entries (ACT-3); order prices visible to all members with the module; `members.ts` parallel queries on one client (pg warning).
 - **Security:** inactivity sign-out; Better Auth rate limit on staging; self-editable profile fields.
 - **Amharic review** of `am.json`; **staging smoke tests**; housekeeping (repo public, CI branch rule, unused Supabase project).

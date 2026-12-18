@@ -18,17 +18,21 @@ export async function recordActivity(
     actorId: string;
     action: string;
     summary?: string | null;
+    /** The outside party who gave the news by phone (e.g. the clearing agent), if any. */
+    sourceContactId?: string | null;
   },
 ): Promise<string> {
   const { rows } = await db.query(
     // clock_timestamp(): several steps in one request keep their order (now() is fixed per transaction).
-    `insert into activity (account_id, business_id, record_type, record_id, actor_user_id, source_type, action, summary, created_at)
+    `insert into activity (account_id, business_id, record_type, record_id, actor_user_id, source_type, source_contact_id, action,
+                           summary, created_at)
      values (coalesce($7::uuid, (select b.account_id from business b where b.id = $1::uuid)), $1::uuid, $2, $3, $4,
-             case when ($1::uuid is not null and private.is_business_owner($1::uuid))
+             case when $8::uuid is not null then 'outside_by_phone'
+                  when ($1::uuid is not null and private.is_business_owner($1::uuid))
                     or ($1::uuid is null and private.is_account_owner($7::uuid)) then 'owner' else 'staff' end,
-             $5, $6, clock_timestamp())
+             $8::uuid, $5, $6, clock_timestamp())
      returning id`,
-    [a.businessId, a.recordType, a.recordId, a.actorId, a.action, a.summary ?? null, a.accountId ?? null]);
+    [a.businessId, a.recordType, a.recordId, a.actorId, a.action, a.summary ?? null, a.accountId ?? null, a.sourceContactId ?? null]);
   return rows[0].id;
 }
 

@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookUser, FileText, Inbox, LayoutGrid, Gavel, ListChecks, LogOut, Menu, NotebookPen, Plus, ShieldCheck, Sun, Wallet, type LucideIcon } from 'lucide-react';
+import { BookUser, ClipboardList, FileText, Inbox, LayoutGrid, Gavel, ListChecks, LogOut, Menu, NotebookPen, Plus, ShieldCheck, Ship, Sun, Wallet, type LucideIcon } from 'lucide-react';
 import type { MeResponse } from '@obh/shared';
 import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
 import { setLanguage } from '../lib/i18n.ts';
@@ -69,13 +69,13 @@ function useInboxCount(me: MeResponse) {
   return useWaitingForMe(me, selected).items.length;
 }
 
-const MORE_PATHS = ['/more', '/tasks', '/roles', '/money', '/documents', '/contacts', '/quick-log', '/decisions'];
+const MORE_PATHS = ['/more', '/tasks', '/roles', '/money', '/documents', '/contacts', '/quick-log', '/decisions', '/shipments', '/purchase-orders'];
 
 function BottomNav({ me }: { me: MeResponse }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const inbox = useInboxCount(me);
-  const moreActive = MORE_PATHS.some((p) => pathname.startsWith(p)) || /\/(tasks|money)\//.test(pathname);
+  const moreActive = MORE_PATHS.some((p) => pathname.startsWith(p)) || /\/(tasks|money|shipments|purchase-orders)\//.test(pathname);
   const item = (to: string, label: string, Icon: LucideIcon, opts: { end?: boolean; count?: number; active?: boolean } = {}) => (
     <NavLink
       to={to}
@@ -171,6 +171,8 @@ function Sidebar({ me }: { me: MeResponse }) {
       {(me.memberships.length > 0 || isOwner(me)) && link('/decisions', t('notes.decisionsTitle'), Gavel)}
       {me.memberships.length > 0 && link('/contacts', t('contacts.title'), BookUser)}
       {me.memberships.length > 0 && link('/documents', t('documents.title'), FileText)}
+      {me.memberships.length > 0 && link('/shipments', t('shipments.title'), Ship)}
+      {me.memberships.length > 0 && link('/purchase-orders', t('orders.title'), ClipboardList)}
       <p className="mt-4 mb-1 px-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('nav.businesses')}</p>
       {me.memberships.map((m) => {
         const b = looks.get(m.businessId);

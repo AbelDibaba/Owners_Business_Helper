@@ -19,3 +19,11 @@ update public.note set archived_at = now() where is_quick_log and body like 'E2E
 update public.note set archived_at = now() where not is_quick_log and body like 'E2E %' and archived_at is null;
 -- Archives pipelines left behind by a browser test (names start with "E2E ").
 update public.pipeline_def set archived_at = now() where name like 'E2E %' and archived_at is null;
+-- Archives shipments, purchase orders and models left behind by a browser test ("E2E " names, or an
+-- order to an "E2E " supplier and the shipment it started).
+update public.pipeline_record set archived_at = now() where archived_at is null
+  and (title like 'E2E %' or purchase_order_id in (select o.id from public.purchase_order o
+                                                   join public.contact c on c.id = o.supplier_contact_id where c.name like 'E2E %'));
+update public.purchase_order set archived_at = now() where archived_at is null
+  and supplier_contact_id in (select id from public.contact where name like 'E2E %');
+update public.product set archived_at = now() where name like 'E2E %' and archived_at is null;

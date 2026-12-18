@@ -34,7 +34,7 @@ import { HttpError, forbidden, notFound, parse } from '../http.ts';
 import {
   UUID, checkAccess, childParams, common, conflict, businessParams, iso, json, pick, updateVersioned, ymd, type Db,
 } from './common.ts';
-import { seedContactTypes } from '../starter-lists.ts';
+import { seedContactTypes, seedSourcingTypes } from '../starter-lists.ts';
 
 const tags = ['Businesses'];
 
@@ -239,6 +239,7 @@ export function businessRoutes(
         [id, accountId, template?.id ?? null, userId]);
       // The starter contact types (Day 13).
       await seedContactTypes(db, accountId, id, userId);
+      await seedSourcingTypes(db, accountId, id, userId);
       // The template's ready-made pipelines (Day 16), e.g. "Import from China" and "Local assembler".
       await db.query(
         `select private.add_ready_made_pipeline($1, k.key, $2)

@@ -64,6 +64,20 @@ import {
   type CreatePipelineRequest,
   type Pipeline,
   type ReplaceStagesRequest,
+  type CreateProductRequest,
+  type CreatePurchaseOrderRequest,
+  type CreateShipmentRequest,
+  type Product,
+  type PurchaseOrder,
+  type PurchaseOrderListQuery,
+  type RecordStageRequest,
+  type RecordStageResponse,
+  type Shipment,
+  type ShipmentListQuery,
+  type ShipmentSummary,
+  type UpdateProductRequest,
+  type UpdatePurchaseOrderRequest,
+  type UpdateShipmentRequest,
   type UpdatePipelineRequest,
 } from '@obh/shared';
 
@@ -353,3 +367,28 @@ export const updatePipeline = (businessId: string, id: string, body: UpdatePipel
   send<Pipeline>('PATCH', `/businesses/${businessId}/pipelines/${id}`, body);
 export const replaceStages = (businessId: string, id: string, body: ReplaceStagesRequest) =>
   send<Pipeline>('PUT', `/businesses/${businessId}/pipelines/${id}/stages`, body);
+
+// ---------------------------------------------------------------- models, orders, shipments (API_Documentation.md §7, §8)
+
+export const listProducts = (businessId: string, includeArchived = false) =>
+  get<List<Product>>(`/businesses/${businessId}/products${includeArchived ? '?includeArchived=true' : ''}`).then((r) => r.data);
+export const createProduct = (businessId: string, body: CreateProductRequest) => send<Product>('POST', `/businesses/${businessId}/products`, body);
+export const updateProduct = (businessId: string, id: string, body: UpdateProductRequest) =>
+  send<Product>('PATCH', `/businesses/${businessId}/products/${id}`, body);
+
+export const listPurchaseOrders = (businessId: string, q: PurchaseOrderListQuery = {}) =>
+  get<List<PurchaseOrder>>(`/businesses/${businessId}/purchase-orders${qs({ ...q, limit: Number(q.limit ?? 200) } as Record<string, string | number | undefined>)}`);
+export const getPurchaseOrder = (businessId: string, id: string) => get<PurchaseOrder>(`/businesses/${businessId}/purchase-orders/${id}`);
+export const createPurchaseOrder = (businessId: string, body: CreatePurchaseOrderRequest) =>
+  send<PurchaseOrder>('POST', `/businesses/${businessId}/purchase-orders`, body);
+export const updatePurchaseOrder = (businessId: string, id: string, body: UpdatePurchaseOrderRequest) =>
+  send<PurchaseOrder>('PATCH', `/businesses/${businessId}/purchase-orders/${id}`, body);
+
+export const listShipments = (businessId: string, q: ShipmentListQuery = {}) =>
+  get<List<ShipmentSummary>>(`/businesses/${businessId}/records${qs({ ...q, limit: Number(q.limit ?? 200) } as Record<string, string | number | undefined>)}`);
+export const getShipment = (businessId: string, id: string) => get<Shipment>(`/businesses/${businessId}/records/${id}`);
+export const createShipment = (businessId: string, body: CreateShipmentRequest) => send<Shipment>('POST', `/businesses/${businessId}/records`, body);
+export const updateShipment = (businessId: string, id: string, body: UpdateShipmentRequest) =>
+  send<Shipment>('PATCH', `/businesses/${businessId}/records/${id}`, body);
+export const recordStage = (businessId: string, id: string, body: RecordStageRequest) =>
+  send<RecordStageResponse>('POST', `/businesses/${businessId}/records/${id}/stage-events`, body);
