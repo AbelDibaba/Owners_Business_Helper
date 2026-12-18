@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse, MoneyEntry } from '@obh/shared';
 import { ApiError, archiveMoneyEntry, getMoneyEntry, updateMoneyEntry } from '../../lib/api.ts';
@@ -8,6 +8,7 @@ import { Button, Card, ErrorText, SecondaryButton } from '../../components/ui.ts
 import { useConfirm } from '../../components/ConfirmDialog.tsx';
 import { Amount, canEditMoney, formatMoney, useCategoryLabel, useChannelLabel } from './common.tsx';
 import { MoneyFields, cleanAmount, cleanRate, draftFromEntry, type MoneyDraft } from './MoneyFields.tsx';
+import { Attachments } from '../documents/Attachments.tsx';
 
 // One money entry (API GET/PATCH/DELETE /businesses/{id}/money-entries/{id}; PRD MNY-1). Correcting
 // and archiving need money visibility and money.edit (API_Documentation.md §13).
@@ -23,7 +24,9 @@ export function MoneyEntryPage() {
   const key = ['money-entry', businessId, entryId];
   const entry = useQuery({ queryKey: key, queryFn: () => getMoneyEntry(businessId, entryId) });
   const [editing, setEditing] = useState<MoneyDraft | null>(null);
-  const [error, setError] = useState('');
+  // A receipt that failed to send from the new-entry form (Day 12).
+  const location = useLocation();
+  const [error, setError] = useState<string>((location.state as { uploadError?: string } | null)?.uploadError ?? '');
   const canEdit = canEditMoney(me, businessId);
 
   const saved = (e: MoneyEntry) => {
@@ -121,6 +124,8 @@ export function MoneyEntryPage() {
             </dl>
             {e.description && <p className="mt-3 border-t pt-3 whitespace-pre-wrap">{e.description}</p>}
           </Card>
+          <Attachments businessId={businessId} recordType="money_entry" recordId={e.id} title={t('documents.receipts')}
+            docType="receipt" addLabel={t('documents.addReceipt')} />
           <ErrorText>{error}</ErrorText>
           {canEdit && (
             <div className="flex flex-wrap gap-2">

@@ -2,6 +2,7 @@ import { buildApp } from './app.ts';
 import { createAuth } from './auth.ts';
 import { loadConfig } from './config.ts';
 import { createPool } from './db.ts';
+import { createStorage } from './storage.ts';
 
 const config = loadConfig();
 const apiPool = createPool(config.apiDatabaseUrl);
@@ -21,6 +22,8 @@ const app = buildApp({
   auth,
   logger: true,
   corsOrigin: config.webOrigin,
+  storage: config.storage ? createStorage(config.storage) : null,
+  secret: config.betterAuthSecret,
   docsServerUrl: config.apiDocsEnabled ? config.betterAuthUrl : undefined,
 });
 

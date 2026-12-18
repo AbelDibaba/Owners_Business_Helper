@@ -82,7 +82,7 @@ Every business uses the same tables for contacts, escalations, tasks, reports, m
 | `document` | Files: licenses, contracts, customs papers, minutes, receipts | `id`, `business_id`, `record_type`, `record_id`, `doc_type`, `title`, `file_key` (object storage), `mime_type`, `size_bytes`, `issue_date`, `expiry_date`, `uploaded_by` |
 | `note` | Decisions and notes | `id`, `business_id`, `record_type`, `record_id`, `contact_id`, `body`, `is_decision`, `decided_on`, `is_quick_log`, `amount`, `currency`, `converted_record_type`, `converted_record_id`, `author_id` |
 
-Files are kept in a private Cloudflare R2 bucket `documents`, at the path `{account_id}/{business_id}/{record_type}/{record_id}/{file name}`; the database stores only `file_key` (that path) and metadata. The API checks membership and grants (the same checks as the tables) before it issues a short-lived signed URL; the bucket itself is never public. A document with an `expiry_date` creates reminders through the notification jobs.
+Files are kept in a private Cloudflare R2 bucket (`obh-documents-staging` for staging, `obh-documents-prod` for production; a local SeaweedFS container in development and CI), at the path `{account_id}/{business_id}/{record_type}/{record_id}/{document_id}-{file name}`; the database stores only `file_key` (that path) and metadata. The API checks membership and grants (the same checks as the tables) before it issues a short-lived signed URL; the bucket itself is never public. A document attached to a money entry is visible only to users who can see that entry. A document with an `expiry_date` creates reminders through the notification jobs.
 
 ## Operations tables
 

@@ -196,9 +196,9 @@ All create endpoints accept incomplete records: only the minimum fields are requ
 
 ### Documents (file upload)
 
-1. `POST /businesses/{businessId}/documents/upload-url` with `{ recordType, recordId, fileName, mimeType, sizeBytes }` returns `{ documentId, uploadUrl, expiresAt }`.
+1. `POST /businesses/{businessId}/documents/upload-url` with `{ recordType, recordId, fileName, mimeType, sizeBytes }` returns `{ documentId, uploadUrl, uploadToken, expiresAt }`. Allowed types are photos (JPEG, PNG, WebP, HEIC) and PDF.
 2. The browser uploads the file directly to Cloudflare R2 with `uploadUrl`.
-3. `POST /businesses/{businessId}/documents/{documentId}/complete` with `{ docType, title, issueDate, expiryDate }` saves the details and logs activity.
+3. `POST /businesses/{businessId}/documents/{documentId}/complete` with `{ uploadToken, docType, title, issueDate, expiryDate }` checks that the file arrived, then creates the document and logs activity. No document row exists until this step.
 4. `GET /businesses/{businessId}/documents/{id}/download-url` returns a link valid for 5 minutes.
 
 Maximum file size 20 MB; images are compressed in the browser first.
@@ -432,6 +432,8 @@ Each endpoint requires a module and an action. The API checks the user's role in
 | reports | Owner, Manager, Accountant, Board (agreed forms) | Submitter role of the form | Owner (review) | Owner |
 | money, receivables, commissions | Users with `canSeeMoney`; a user without it sees only the money entries they recorded and the totals of those entries | Create: the module's create right (money visibility not needed). Edit: `canSeeMoney` and the module's edit right | Owner | Owner |
 | pipelines, units, stock, trips, sales, empties, partners | Members with the module | Members with the module; outside parties only on granted records | Owner (confirm, reconcile) | Owner |
+
+Attachments: a user may attach a document to a record they can see if they have the documents create right or the create right of that record's module (for example `money.create` for a money entry). Documents on the business itself (licenses, contracts) need the documents create right. A document follows its record: on a money entry or a task it is visible only to users who can see that record. The uploader, or a user with the documents edit right, may change or archive it.
 
 Outside parties (e.g. the clearing agent) see only records listed in their access grants, and only the actions granted.
 

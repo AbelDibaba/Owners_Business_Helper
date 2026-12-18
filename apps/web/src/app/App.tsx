@@ -18,6 +18,7 @@ import { TaskPage } from '../features/tasks/TaskPage.tsx';
 import { MoneyPage } from '../features/money/MoneyPage.tsx';
 import { NewMoneyPage } from '../features/money/NewMoneyPage.tsx';
 import { MoneyEntryPage } from '../features/money/MoneyEntryPage.tsx';
+import { DocumentsPage } from '../features/documents/DocumentsPage.tsx';
 import { MorePage } from '../features/more/MorePage.tsx';
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ export function App() {
             <Route path="money" element={<MoneyPage />} />
             <Route path="money/new" element={<NewMoneyPage />} />
             <Route path="businesses/:businessId/money/:entryId" element={<MoneyEntryPage />} />
+            <Route path="documents" element={<DocumentsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

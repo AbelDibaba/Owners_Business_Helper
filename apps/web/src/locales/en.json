@@ -299,7 +299,9 @@
     "completed": "marked it done",
     "reopened": "reopened it",
     "cancelled": "cancelled it",
-    "archived": "archived it"
+    "archived": "archived it",
+    "document_added": "added a file",
+    "document_removed": "removed a file"
   },
   "tasks": {
     "title": "Tasks",
@@ -470,5 +472,52 @@
     "hideNamed": "Hide {{name}}",
     "showNamed": "Show {{name}}",
     "exists": "A category with this name already exists."
+  },
+  "documents": {
+    "title": "Documents",
+    "files": "Files",
+    "receipts": "Receipt photos",
+    "add": "Add photo or PDF",
+    "addReceipt": "Add receipt photo",
+    "wrongType": "Only photos (JPEG, PNG, WebP, HEIC) and PDF files can be added.",
+    "tooBig": "This file is larger than 20 MB.",
+    "cannotAdd": "Your role cannot add files here.",
+    "moduleOff": "This module is switched off for the business, so no files can be added.",
+    "uploadFailed": "The file could not be uploaded. Check the connection and try again.",
+    "removeConfirm": "Remove “{{name}}”?",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "open": "Open {{name}}",
+    "sending": "Sending file {{n}} of {{total}}…",
+    "uploading": "Uploading… {{percent}}%",
+    "expired": "Expired",
+    "expiresToday": "Expires today",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "expiringSoon": "Expiring soon",
+    "nothingExpiring": "Nothing expires in the next {{days}} days.",
+    "docTitle": "Title",
+    "titlePlaceholder": "e.g. Trade license 2026",
+    "docType": "Kind",
+    "types": {
+      "receipt": "Receipt",
+      "license": "License",
+      "contract": "Contract",
+      "customs": "Customs paper",
+      "minutes": "Minutes",
+      "photo": "Photo",
+      "other": "Other"
+    },
+    "issueDate": "Issue date (optional)",
+    "expiryDate": "Expiry date (optional)",
+    "businessFiles": "Business files",
+    "none": "No files yet.",
+    "addBusinessFile": "Add a license, contract or other file",
+    "chooseFile": "Choose a photo or PDF first.",
+    "expiryBeforeIssue": "The expiry date is before the issue date.",
+    "save": "Save file",
+    "edit": "Edit",
+    "issued": "issued {{date}}",
+    "expires": "expires {{date}}"
   }
 }

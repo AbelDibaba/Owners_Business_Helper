@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Inbox, LayoutGrid, ListChecks, LogOut, Menu, Plus, ShieldCheck, Sun, Wallet, type LucideIcon } from 'lucide-react';
+import { FileText, Inbox, LayoutGrid, ListChecks, LogOut, Menu, Plus, ShieldCheck, Sun, Wallet, type LucideIcon } from 'lucide-react';
 import type { MeResponse } from '@obh/shared';
 import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
 import { setLanguage } from '../lib/i18n.ts';
@@ -69,7 +69,7 @@ function useInboxCount(me: MeResponse) {
   return useWaitingForMe(me, selected).items.length;
 }
 
-const MORE_PATHS = ['/more', '/tasks', '/roles', '/money'];
+const MORE_PATHS = ['/more', '/tasks', '/roles', '/money', '/documents'];
 
 function BottomNav({ me }: { me: MeResponse }) {
   const { t } = useTranslation();
@@ -167,6 +167,7 @@ function Sidebar({ me }: { me: MeResponse }) {
       {link('/escalations', t('nav.inbox'), Inbox, { count: inbox })}
       {link('/tasks', t('tasks.title'), ListChecks)}
       {moneyBusinesses(me).length > 0 && link('/money', t('money.title'), Wallet)}
+      {me.memberships.length > 0 && link('/documents', t('documents.title'), FileText)}
       <p className="mt-4 mb-1 px-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('nav.businesses')}</p>
       {me.memberships.map((m) => {
         const b = looks.get(m.businessId);

@@ -1,4 +1,5 @@
-# Local development database (PostgreSQL 17). Staging and production use Render Postgres.
+# Local development database (PostgreSQL 17) and file storage (SeaweedFS, an S3-compatible stand-in
+# for Cloudflare R2). Staging and production use Render Postgres and R2.
 services:
   db:
     image: postgres:17
@@ -16,5 +17,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  storage:
+    image: chrislusf/seaweedfs:4.58
+    container_name: obh-storage-dev
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -volume.max=0
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - obh_files:/data
+      - ./scripts/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
 volumes:
   obh_pgdata:
+  obh_files:

@@ -9,3 +9,5 @@ update public.escalation set archived_at = now() where title like 'E2E %' and ar
 update public.task set archived_at = now() where title like 'E2E %' and archived_at is null;
 -- Archives money entries left behind by a browser test (notes start with "E2E ").
 update public.money_entry set archived_at = now() where description like 'E2E %' and archived_at is null;
+-- Archives documents left behind by a browser test (titles start with "E2E ").
+update public.document set archived_at = now() where title like 'E2E %' and archived_at is null;

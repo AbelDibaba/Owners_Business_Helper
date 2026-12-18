@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse } from '@obh/shared';
 import { ApiError, getEscalation, listActivity, withdrawEscalation } from '../../lib/api.ts';
-import { Card, SecondaryButton } from '../../components/ui.tsx';
+import { Card, ErrorText, SecondaryButton } from '../../components/ui.tsx';
+import { Attachments } from '../documents/Attachments.tsx';
 import { History } from '../../components/History.tsx';
 import { DecisionPanel } from './DecisionPanel.tsx';
 import { PriorityBadge, StatusBadge, formatMoney, shortDate } from './common.tsx';
@@ -23,6 +24,9 @@ export function EscalationPage() {
     queryFn: () => listActivity(businessId, { recordType: 'escalation', recordId: escalationId }),
   });
   const confirm = useConfirm();
+  // An attachment that failed to send from the raise form.
+  const location = useLocation();
+  const uploadFailed = (location.state as { uploadError?: string } | null)?.uploadError;
   const withdraw = useMutation({
     mutationFn: () => withdrawEscalation(businessId, escalationId),
     onSuccess: () => {
@@ -64,6 +68,8 @@ export function EscalationPage() {
           </p>
         )}
       </Card>
+      <Attachments businessId={businessId} recordType="escalation" recordId={e.id} />
+      <ErrorText>{uploadFailed}</ErrorText>
       <DecisionPanel escalation={e} me={me} />
       <History items={history.data} hideSummaryFor={['raised']} />
       {mine && e.status === 'open' && (

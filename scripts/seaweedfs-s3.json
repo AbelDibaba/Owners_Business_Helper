@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "obh_dev",
+      "credentials": [{ "accessKey": "obh_dev_access_key", "secretKey": "obh_dev_secret_key_not_for_production" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

@@ -50,6 +50,10 @@ jobs:
       - name: Local settings for CI
         run: cp .env.example .env
 
+      # SeaweedFS (S3-compatible stand-in for Cloudflare R2) from docker-compose.yml, and its bucket.
+      - name: File storage for document tests
+        run: pnpm storage:up
+
       - name: Migrations apply, roll back and apply again
         run: pnpm db:check
 

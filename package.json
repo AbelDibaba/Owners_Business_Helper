@@ -14,6 +14,7 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:up": "docker compose up -d db",
+    "storage:up": "docker compose up -d storage && pnpm --filter @obh/api storage:setup",
     "db:down": "docker compose down",
     "db:migrate": "dbmate --env-file .env up",
     "db:rollback": "dbmate --env-file .env rollback",
