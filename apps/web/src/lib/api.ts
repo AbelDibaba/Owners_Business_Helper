@@ -92,6 +92,9 @@ import {
   type UnitListQuery,
   type UnitSummary,
   type UpdateUnitRequest,
+  type GiveAccessRequest,
+  type GiveAccessResponse,
+  type RecordAccess,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -427,3 +430,11 @@ export const moveUnit = (businessId: string, id: string, body: MoveUnitRequest) 
   send<Unit>('POST', `/businesses/${businessId}/units/${id}/move`, body);
 export const receiveOrder = (businessId: string, orderId: string, body: ReceiveOrderRequest) =>
   send<ReceiveOrderResponse>('POST', `/businesses/${businessId}/purchase-orders/${orderId}/receive`, body);
+
+// Outside-party access to one shipment (API_Documentation.md §7 records/{id}/access; Day 20)
+export const listAccess = (businessId: string, recordId: string) =>
+  get<List<RecordAccess>>(`/businesses/${businessId}/records/${recordId}/access`).then((r) => r.data);
+export const giveAccess = (businessId: string, recordId: string, body: GiveAccessRequest) =>
+  send<GiveAccessResponse>('POST', `/businesses/${businessId}/records/${recordId}/access`, body);
+export const removeAccess = (businessId: string, recordId: string, grantId: string) =>
+  send<List<RecordAccess>>('DELETE', `/businesses/${businessId}/records/${recordId}/access/${grantId}`);

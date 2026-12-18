@@ -11,6 +11,8 @@ import { useQuickLogs } from '../quick-log/common.tsx';
 import { useQueries } from '@tanstack/react-query';
 import { getUnitCounts } from '../../lib/api.ts';
 import { useUnitBusinesses } from '../units/common.tsx';
+import { isOutsideOnly } from '../businesses/common.ts';
+import { SharedShipments } from '../shipments/SharedShipments.tsx';
 
 // Today: for people who decide (the owner), "Waiting for me" comes first; everyone else lands on
 // their own tasks (decided Dec 17, 2026). Then the businesses this user can see. Money for today
@@ -22,6 +24,8 @@ export function TodayPage() {
   const looks = useBusinessLooks();
   const shown = me.memberships.filter((m) => !selected || m.businessId === selected);
   const decides = me.memberships.some((m) => m.permissions.includes('*') || m.permissions.includes('escalations.approve'));
+  // An outside party (e.g. the clearing agent) lands on the shipments shared with them (Day 20).
+  if (isOutsideOnly(me)) return <SharedShipments me={me} />;
 
   return (
     <section className="flex flex-col gap-4">

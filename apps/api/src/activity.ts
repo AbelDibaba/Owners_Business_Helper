@@ -5,6 +5,14 @@ import type pg from 'pg';
 type Db = pg.PoolClient;
 
 /**
+ * SQL for the contact an outside party stands for in a business (their membership's `contact_id`),
+ * or null for owners and staff. Their own entries are marked "outside party, directly" (Day 20).
+ */
+export const OUTSIDE_CONTACT = (businessSql: string, userSql: string) =>
+  `(select m.contact_id from membership m where m.business_id = ${businessSql} and m.user_id = ${userSql}
+      and m.contact_id is not null and m.archived_at is null limit 1)`;
+
+/**
  * Records one step on a record (raised, commented, approved, ...). Returns the activity id.
  * For the owner's General space pass `businessId: null` and the `accountId`.
  */
@@ -29,8 +37,9 @@ export async function recordActivity(
      values (coalesce($7::uuid, (select b.account_id from business b where b.id = $1::uuid)), $1::uuid, $2, $3, $4,
              case when $8::uuid is not null then 'outside_by_phone'
                   when ($1::uuid is not null and private.is_business_owner($1::uuid))
-                    or ($1::uuid is null and private.is_account_owner($7::uuid)) then 'owner' else 'staff' end,
-             $8::uuid, $5, $6, clock_timestamp())
+                    or ($1::uuid is null and private.is_account_owner($7::uuid)) then 'owner'
+                  when ${OUTSIDE_CONTACT('$1::uuid', '$4')} is not null then 'outside_direct' else 'staff' end,
+             coalesce($8::uuid, ${OUTSIDE_CONTACT('$1::uuid', '$4')}), $5, $6, clock_timestamp())
      returning id`,
     [a.businessId, a.recordType, a.recordId, a.actorId, a.action, a.summary ?? null, a.accountId ?? null, a.sourceContactId ?? null]);
   return rows[0].id;

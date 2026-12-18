@@ -16,7 +16,8 @@ import { Attachments } from '../documents/Attachments.tsx';
 import { NotesSection } from '../notes/NotesSection.tsx';
 import { addisToday, dayLabel } from '../notes/common.tsx';
 import { useContacts } from '../contacts/common.tsx';
-import { ownsBusiness } from '../businesses/common.ts';
+import { isOutsideIn, ownsBusiness } from '../businesses/common.ts';
+import { AccessSection } from './AccessSection.tsx';
 import { ShipmentStatusBadge, canEditShipments, shipmentName, usePipelines } from './common.tsx';
 
 const ACTIVE: StageEvent['status'][] = ['recorded', 'pending_confirmation', 'confirmed'];
@@ -171,6 +172,9 @@ export function ShipmentPage() {
   const earlier = s.events.filter((e) => !reached.has(e.stageId) || reached.get(e.stageId)!.id !== e.id);
   const editor = canEditShipments(me, businessId);
   const owner = ownsBusiness(me, businessId);
+  // An outside party with access (e.g. the clearing agent) records stages and adds files, nothing else (Day 20).
+  const outside = isOutsideIn(me, businessId);
+  const recorder = editor || outside;
   const mayChange = (e: StageEvent) => owner || e.enteredBy?.id === me.id;
   const chosen = stageId || nextStage(s, reached)?.id || '';
   const busy = record.isPending || confirmIt.isPending || correctIt.isPending || cancelIt.isPending;
@@ -189,10 +193,10 @@ export function ShipmentPage() {
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <div>
-        <Link to={`/shipments?business=${businessId}`} className="text-sm text-link">← {t('shipments.title')}</Link>
+        <Link to={outside ? '/' : `/shipments?business=${businessId}`} className="text-sm text-link">← {outside ? t('access.sharedTitle') : t('shipments.title')}</Link>
         <div className="flex flex-wrap items-center gap-2">
           <ShipmentStatusBadge status={s.status} />
-          {s.purchaseOrder && (
+          {s.purchaseOrder && !outside && (
             <Link to={`/businesses/${businessId}/purchase-orders/${s.purchaseOrder.id}`} className="text-sm text-link underline">
               {t('shipments.fromOrder', { code: s.purchaseOrder.code ?? '' })}
             </Link>
@@ -271,7 +275,7 @@ export function ShipmentPage() {
                       {e.note && <span className="block whitespace-pre-wrap text-foreground">{e.note}</span>}
                     </span>
                   )}
-                  {e && editor && s.status !== 'cancelled' && correcting?.eventId !== e.id && (
+                  {e && recorder && s.status !== 'cancelled' && correcting?.eventId !== e.id && (
                     <span className="mt-1 flex flex-wrap gap-2">
                       {e.enteredBy?.id !== me.id && e.status !== 'confirmed' && (
                         <SecondaryButton className="h-9" disabled={busy} aria-label={t('shipments.confirmNamed', { stage: x.name })}
@@ -364,7 +368,7 @@ export function ShipmentPage() {
         </section>
       )}
 
-      {editor && s.status !== 'cancelled' && !clash && (
+      {recorder && s.status !== 'cancelled' && !clash && (
         <Card>
           <form className="flex flex-col gap-3" onSubmit={submit} onInput={() => live.updating(true)} aria-label={t('shipments.recordStage')}>
             <h2 className="text-lg font-semibold">{t('shipments.recordStage')}</h2>
@@ -384,7 +388,7 @@ export function ShipmentPage() {
           </form>
         </Card>
       )}
-      {!(editor && s.status !== 'cancelled' && !clash) && <ErrorText>{error}</ErrorText>}
+      {!(recorder && s.status !== 'cancelled' && !clash) && <ErrorText>{error}</ErrorText>}
 
       {editor && moveTo !== null && (
         <Card>
@@ -434,9 +438,10 @@ export function ShipmentPage() {
         </div>
       )}
 
-      <Link to={`/units?business=${businessId}&status=all&shipment=${shipmentId}`} className="text-link underline">{t('units.ofShipment')}</Link>
+      {owner && <AccessSection businessId={businessId} recordId={shipmentId} />}
+      {!outside && <Link to={`/units?business=${businessId}&status=all&shipment=${shipmentId}`} className="text-link underline">{t('units.ofShipment')}</Link>}
       <Attachments businessId={businessId} recordType="pipeline_record" recordId={shipmentId} />
-      <NotesSection space={businessId} recordType="pipeline_record" recordId={shipmentId} />
+      {!outside && <NotesSection space={businessId} recordType="pipeline_record" recordId={shipmentId} />}
       <History items={history.data} hideSummaryFor={['created', 'units_received']} />
     </section>
   );

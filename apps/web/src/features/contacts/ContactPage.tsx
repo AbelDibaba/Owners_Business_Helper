@@ -10,6 +10,7 @@ import { useConfirm } from '../../components/ConfirmDialog.tsx';
 import { Amount, formatMoney, moneyBusinesses, useCategoryLabel } from '../money/common.tsx';
 import { Attachments } from '../documents/Attachments.tsx';
 import { NotesSection } from '../notes/NotesSection.tsx';
+import { RecordHistory } from '../../components/History.tsx';
 import { spaceName } from '../tasks/common.tsx';
 import { canEditContacts, contactLine, formatPhone, telegramLink, useContactTypes, useTypeLabel } from './common.tsx';
 import { ContactFields, bodyFromDraft, draftFromContact, type ContactDraft } from './ContactFields.tsx';
@@ -36,6 +37,7 @@ export function ContactPage() {
   const saved = (c: Contact) => {
     queryClient.setQueryData(key, { ...summary.data!, contact: c });
     queryClient.invalidateQueries({ queryKey: ['contacts', space] });
+    queryClient.invalidateQueries({ queryKey: ['activity', 'contact', contactId] });
   };
   const update = useMutation({
     mutationFn: ({ d, confirmDuplicate }: { d: ContactDraft; confirmDuplicate: boolean }) =>
@@ -197,6 +199,7 @@ export function ContactPage() {
       {/* Files live in a business; General contacts have none. */}
       {space !== GENERAL && <Attachments businessId={space} recordType="contact" recordId={c.id} />}
       <NotesSection space={space} recordType="contact" recordId={c.id} />
+      <RecordHistory space={space} recordType="contact" recordId={c.id} />
     </section>
   );
 }

@@ -23,7 +23,9 @@ const MODULE_OF: Record<DocumentRecordType, string> = {
 
 /** May add a file to a record of this type (the server checks again, including that the record is visible). */
 export const canAttach = (me: MeResponse, businessId: string, recordType: DocumentRecordType) =>
-  has(me, businessId, 'documents.create') || has(me, businessId, `${MODULE_OF[recordType]}.create`);
+  has(me, businessId, 'documents.create') || has(me, businessId, `${MODULE_OF[recordType]}.create`)
+  // An outside party adds files to the shipments granted to them (Day 20; the only records they see).
+  || (recordType === 'pipeline_record' && !!me.memberships.find((m) => m.businessId === businessId)?.contactId);
 
 /** The uploader, or documents.edit. */
 export const canChangeDocument = (me: MeResponse, businessId: string, doc: DocumentInfo) =>

@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router';
 import { Bike, BookUser, ChevronRight, ClipboardList, FileText, Gavel, ListChecks, LogOut, NotebookPen, ShieldCheck, Ship, Wallet } from 'lucide-react';
 import { moneyBusinesses } from '../money/common.tsx';
 import type { MeResponse } from '@obh/shared';
-import { isOwner } from '../businesses/common.ts';
+import { isOutsideOnly, isOwner } from '../businesses/common.ts';
 import { Preferences } from '../../components/shell/Preferences.tsx';
 import { useSignOut } from '../../app/AppLayout.tsx';
 
@@ -12,7 +12,8 @@ export function MorePage() {
   const { t } = useTranslation();
   const me = useOutletContext<MeResponse>();
   const handleSignOut = useSignOut();
-  const links = [
+  // An outside party (e.g. the clearing agent) sees only their shared shipments (Day 20).
+  const links = isOutsideOnly(me) ? [] : [
     ...(moneyBusinesses(me).length > 0 ? [{ to: '/money', label: t('money.title'), Icon: Wallet }] : []),
     { to: '/tasks', label: t('tasks.title'), Icon: ListChecks },
     ...(me.memberships.length > 0 || isOwner(me) ? [{ to: '/quick-log', label: t('quickLog.title'), Icon: NotebookPen }] : []),
@@ -29,7 +30,7 @@ export function MorePage() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-[22px] leading-7 font-bold">{t('nav.more')}</h1>
-      <ul className="divide-y rounded-xl border bg-card" aria-label={t('nav.more')}>
+      {links.length > 0 && <ul className="divide-y rounded-xl border bg-card" aria-label={t('nav.more')}>
         {links.map(({ to, label, Icon }) => (
           <li key={to}>
             <Link to={to} className="flex min-h-14 items-center gap-3 px-4">
@@ -39,7 +40,7 @@ export function MorePage() {
             </Link>
           </li>
         ))}
-      </ul>
+      </ul>}
       <div className="rounded-xl border bg-card px-4 py-1">
         <h2 className="sr-only">{t('more.settings')}</h2>
         <Preferences />

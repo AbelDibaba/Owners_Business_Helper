@@ -22,6 +22,7 @@ import { pipelineRoutes } from './routes/pipelines.ts';
 import { productRoutes } from './routes/products.ts';
 import { shipmentRoutes } from './routes/shipments.ts';
 import { unitRoutes } from './routes/units.ts';
+import { accessRoutes } from './routes/access.ts';
 import type { Storage } from './storage.ts';
 import { createLiveHub, liveRoutes, type LiveHub } from './live.ts';
 
@@ -182,6 +183,7 @@ export function buildApp(opts: {
       liveRoutes(v1, { apiPool, auth, hub });
       documentRoutes(v1, { apiPool, requireUser, storage: opts.storage ?? null, secret: opts.secret ?? '' });
       if (opts.workerPool) memberRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser });
+      if (opts.workerPool) accessRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser, hub });
     },
     { prefix: '/api/v1' },
   );

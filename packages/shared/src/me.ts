@@ -17,6 +17,8 @@ export const meResponseSchema = z.object({
       canSeeMoney: z.boolean(),
       // "*" for the owner; otherwise "module.action", e.g. "escalations.create"
       permissions: z.array(z.string()),
+      /** Set when the person is an outside party here (e.g. the clearing agent): they reach only granted records (Day 20). */
+      contactId: z.string().nullable(),
     }),
   ),
 });
