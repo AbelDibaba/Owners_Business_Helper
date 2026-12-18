@@ -239,6 +239,12 @@ export function businessRoutes(
         [id, accountId, template?.id ?? null, userId]);
       // The starter contact types (Day 13).
       await seedContactTypes(db, accountId, id, userId);
+      // The template's ready-made pipelines (Day 16), e.g. "Import from China" and "Local assembler".
+      await db.query(
+        `select private.add_ready_made_pipeline($1, k.key, $2)
+         from template t cross join lateral jsonb_array_elements_text(t.config -> 'pipelines') with ordinality k (key, ord)
+         where t.id = $3 order by k.ord`,
+        [id, userId, template?.id ?? null]);
       for (const loc of body.locations ?? []) {
         await db.query(
           `insert into location (id, business_id, name, type, town, address, created_by, updated_by)

@@ -27,6 +27,7 @@ import { NewQuickLogPage } from '../features/quick-log/NewQuickLogPage.tsx';
 import { QuickLogPage } from '../features/quick-log/QuickLogPage.tsx';
 import { ConvertQuickLogPage } from '../features/quick-log/ConvertQuickLogPage.tsx';
 import { DecisionsPage } from '../features/notes/DecisionsPage.tsx';
+import { PipelineEditorPage } from '../features/pipelines/PipelineEditorPage.tsx';
 import { MorePage } from '../features/more/MorePage.tsx';
 
 const queryClient = new QueryClient();
@@ -64,6 +65,7 @@ export function App() {
             <Route path="quick-log/:space/:quickLogId" element={<QuickLogPage />} />
             <Route path="quick-log/:space/:quickLogId/convert/:target" element={<ConvertQuickLogPage />} />
             <Route path="decisions" element={<DecisionsPage />} />
+            <Route path="businesses/:businessId/pipelines/:pipelineId" element={<PipelineEditorPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

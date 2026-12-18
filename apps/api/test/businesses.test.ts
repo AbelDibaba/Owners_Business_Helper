@@ -68,6 +68,8 @@ afterAll(async () => {
   const biz = `(select id from business where account_id = $1)`;
   await ownerDb.query(`delete from setup_checklist_item where business_id in ${biz}`, [accountId]);
   await ownerDb.query(`delete from business_module where business_id in ${biz}`, [accountId]);
+  await ownerDb.query(`delete from pipeline_stage where pipeline_def_id in (select id from pipeline_def where business_id in ${biz})`, [accountId]);
+  await ownerDb.query(`delete from pipeline_def where business_id in ${biz}`, [accountId]);
   await ownerDb.query(`delete from list_option where business_id in ${biz}`, [accountId]);
   await ownerDb.query(`delete from location where business_id in ${biz}`, [accountId]);
   await ownerDb.query(`delete from membership where business_id in ${biz}`, [accountId]);

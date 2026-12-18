@@ -122,6 +122,17 @@ try {
        and s.account_id in (select id from account where name = $1)
      on conflict do nothing`,
     [DEV_ACCOUNT]);
+  // Ready-made pipelines (Day 16) for sample businesses whose template lists them, when they have none.
+  await workerPool.query(
+    `select private.add_ready_made_pipeline(b.id, k.key, a.owner_user_id)
+     from business b
+     join account a on a.id = b.account_id
+     join template t on t.id = b.template_id
+     cross join lateral jsonb_array_elements_text(t.config -> 'pipelines') with ordinality k (key, ord)
+     where b.archived_at is null and a.name = $1
+       and not exists (select 1 from pipeline_def d where d.business_id = b.id)
+     order by b.id, k.ord`,
+    [DEV_ACCOUNT]);
   // Sample contacts for the soft-drink business, once.
   await workerPool.query(
     `insert into contact (account_id, business_id, type, name, company, phone, town)

@@ -132,6 +132,7 @@ export function registerOpenApi(app: FastifyInstance, serverUrl: string) {
         { name: 'Documents', description: 'Photos and PDFs on any record: signed upload and download links, expiry dates' },
         { name: 'Quick log', description: 'Anything that does not fit a form yet; turn it into a task, money entry or escalation' },
         { name: 'Notes', description: 'Notes and decisions on a record or a business; they follow their record' },
+        { name: 'Pipelines', description: 'Staged flows (EV shipments, local orders, ...): pipelines and their stages' },
         { name: 'Activity', description: 'Who did what, and when' },
         { name: 'System', description: 'Health and monitoring' },
       ],

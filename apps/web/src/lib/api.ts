@@ -61,6 +61,10 @@ import {
   type Note,
   type NoteListQuery,
   type UpdateNoteRequest,
+  type CreatePipelineRequest,
+  type Pipeline,
+  type ReplaceStagesRequest,
+  type UpdatePipelineRequest,
 } from '@obh/shared';
 
 // The session token from sign-in (Better Auth bearer plugin, API_Documentation.md §2).
@@ -338,3 +342,14 @@ export const listNotes = (space: string, q: NoteListQuery = {}) =>
 export const createNote = (space: string, body: CreateNoteRequest) => send<Note>('POST', `/businesses/${space}/notes`, body);
 export const updateNote = (space: string, id: string, body: UpdateNoteRequest) => send<Note>('PATCH', `/businesses/${space}/notes/${id}`, body);
 export const archiveNote = (space: string, id: string) => send<Note>('DELETE', `/businesses/${space}/notes/${id}`);
+
+// ---------------------------------------------------------------- pipelines (API_Documentation.md §7)
+
+export const listPipelines = (businessId: string, includeArchived = false) =>
+  get<List<Pipeline>>(`/businesses/${businessId}/pipelines${includeArchived ? '?includeArchived=true' : ''}`).then((r) => r.data);
+export const createPipeline = (businessId: string, body: CreatePipelineRequest) =>
+  send<Pipeline>('POST', `/businesses/${businessId}/pipelines`, body);
+export const updatePipeline = (businessId: string, id: string, body: UpdatePipelineRequest) =>
+  send<Pipeline>('PATCH', `/businesses/${businessId}/pipelines/${id}`, body);
+export const replaceStages = (businessId: string, id: string, body: ReplaceStagesRequest) =>
+  send<Pipeline>('PUT', `/businesses/${businessId}/pipelines/${id}/stages`, body);
