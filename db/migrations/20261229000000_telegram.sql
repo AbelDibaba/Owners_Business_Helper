@@ -117,8 +117,10 @@ drop trigger announce on public.notification;
 create trigger announce after insert on public.notification
   for each row when (new.channel = 'in_app') execute function private.announce_notification();
 
--- pg-boss keeps its queue in its own schema; the worker user (which runs the jobs) owns it.
-create schema pgboss authorization app_worker;
+-- pg-boss keeps its queue in its own schema; the worker role (which runs the jobs) creates its tables
+-- there. The schema belongs to whoever migrates (on staging that user may not act as app_worker).
+create schema pgboss;
+grant usage, create on schema pgboss to app_worker;
 
 -- migrate:down
 drop schema pgboss cascade;
