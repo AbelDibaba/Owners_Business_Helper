@@ -65,7 +65,8 @@ Login and sessions are handled by Better Auth inside the API, mounted at `/api/v
 | POST | `/auth/change-password` | Better Auth: `{ currentPassword, newPassword, revokeOtherSessions: true }`; the API then clears `mustChangePassword` |
 | GET | `/me` | Current user's profile, memberships (business, role, permissions, `canSeeMoney`, `contactId` when the person is an outside party there) and settings |
 | PATCH | `/me` | Update name, language, notification settings |
-| POST | `/me/telegram-link` | Returns a one-time code and bot link to connect Telegram |
+| POST | `/me/telegram-link` | Returns a one-time code (valid 15 minutes) and the bot link `https://t.me/<bot>?start=<code>`; the person taps Start in Telegram to connect |
+| DELETE | `/me/telegram-link` | Disconnect Telegram (sending /stop to the bot does the same) |
 | POST | `/me/push-subscriptions` | Save a Web Push subscription for this browser |
 | DELETE | `/me/push-subscriptions/{id}` | Remove it |
 
@@ -373,7 +374,7 @@ The server checks that cases loaded = delivered + returned + damaged and that ca
 | GET | `/notifications` | The user's notifications, newest first, with `unreadCount`; `?unread=true`. Each item carries its activity (action, record, who, source) so the app shows it in the user's language |
 | POST | `/notifications/{id}/read` | Mark one read |
 | POST | `/notifications/read-all` | Mark all read |
-| GET, PUT | `/notification-preferences` | Channels per business and event type, quiet hours |
+| GET, PUT | `/notification-preferences` | The person's general setting: `{ "telegram": { "linked": true, "enabled": true, "bot": "<bot username>" }, "quietHours": { "from": "22:00", "to": "07:00" } \| null }`; PUT `{ "telegramEnabled": boolean, "quietHours": { "from", "to" } \| null }`. Per-business and per-event choices are P2 |
 | GET | `/sync-conflicts` | Unresolved conflicts from offline entries |
 | POST | `/sync-conflicts/{id}/resolve` | `{ "resolution": "kept_server" | "kept_mine" | "merged", "data": {...} }` |
 
@@ -419,7 +420,7 @@ Not for the web app; protected by shared secrets or signatures.
 
 | Method | Path | Caller | Purpose |
 | --- | --- | --- | --- |
-| POST | `/hooks/telegram` | Telegram | Bot updates (linking a chat to a user; replies such as "Approve" on an escalation, later phase) |
+| POST | `/hooks/telegram` | Telegram | Bot updates, checked with the `X-Telegram-Bot-Api-Secret-Token` header: `/start <code>` links a chat to a user, `/stop` disconnects; replies such as "Approve" on an escalation come in a later phase |
 | POST | `/hooks/sms/delivery` | SMS provider | Delivery receipts |
 | GET | `/health` | Uptime monitor | `{ "status": "ok", "db": "ok", "version": "1.4.2" }` |
 

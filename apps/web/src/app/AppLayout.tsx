@@ -4,7 +4,7 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-route
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, Bike, BookUser, ClipboardList, FileText, Inbox, LayoutGrid, Gavel, ListChecks, LogOut, Menu, NotebookPen, Plus, ShieldCheck, Ship, Sun, Wallet, type LucideIcon } from 'lucide-react';
 import type { MeResponse } from '@obh/shared';
-import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
+import { ApiError, fetchMe, getToken, signOut, updateMyLanguage } from '../lib/api.ts';
 import { closeLive } from '../lib/live.ts';
 import { setLanguage } from '../lib/i18n.ts';
 import { useSelectedBusiness } from '../lib/selected-business.ts';
@@ -34,14 +34,16 @@ export function useSignOut() {
 }
 
 export function AppLayout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selected, setSelected] = useSelectedBusiness();
   const me = useQuery({ queryKey: ['me'], queryFn: fetchMe, enabled: !!getToken(), retry: false });
 
   // Use the language saved on the profile, once known.
+  // No language saved yet: save the one in use, so Telegram messages match it (Day 24).
   useEffect(() => {
     if (me.data?.language) setLanguage(me.data.language);
-  }, [me.data?.language]);
+    else if (me.data) void updateMyLanguage(i18n.language === 'en' ? 'en' : 'am').catch(() => {});
+  }, [me.data?.language, me.data]);
 
   // Forget a switcher choice for a business this user no longer belongs to.
   useEffect(() => {

@@ -219,7 +219,7 @@ Each provider sits behind a small interface (`send(to, message)`), so the SMS pr
 | Environment | Web | API and worker | Database |
 | --- | --- | --- | --- |
 | Local | Vite dev server | Node on the developer's machine | PostgreSQL 17 in Docker (Docker Compose) |
-| Staging | Cloudflare Worker `owners-business-helper` (deploys from `main`; a separate production Worker is added at launch) | Render staging API (the background worker is added when it has jobs) | Render Postgres (staging database) |
+| Staging | Cloudflare Worker `owners-business-helper` (deploys from `main`; a separate production Worker is added at launch) | Render staging API; until the separate worker service is added at launch, the API also runs the pg-boss jobs (`apps/api/src/jobs/`) | Render Postgres (staging database) |
 | Production | Cloudflare Workers | Render production services | Render Postgres (production database, paid plan) |
 
 **Pipeline (GitHub Actions)**

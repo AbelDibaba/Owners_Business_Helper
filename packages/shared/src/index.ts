@@ -17,5 +17,5 @@ export * from './notifications.ts';
 export { errorResponseSchema, type ErrorResponse } from './error.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export { toJsonSchema, validate, type FieldProblem } from './json-schema.ts';
-export { meResponseSchema, type MeResponse } from './me.ts';
+export { meResponseSchema, updateMeSchema, type MeResponse, type UpdateMeRequest } from './me.ts';
 export { normalizeEthiopianPhone } from './phone.ts';

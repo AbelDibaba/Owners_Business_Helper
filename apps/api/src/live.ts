@@ -167,7 +167,13 @@ export function liveRoutes(v1: FastifyInstance, opts: { apiPool: pg.Pool; auth: 
  * once the saving transaction commits) and pushes each to the person's open screens. Reconnects after
  * a lost connection. Returns a function that stops listening.
  */
-export function listenForNotifications(pool: pg.Pool, hub: LiveHub, log?: { warn: (o: object, m: string) => void }) {
+export function listenForNotifications(
+  pool: pg.Pool,
+  hub: LiveHub,
+  log?: { warn: (o: object, m: string) => void },
+  /** Also called for each new notification (Day 24: queue its Telegram delivery). */
+  onNotification?: (id: string) => void,
+) {
   let client: pg.PoolClient | null = null;
   let stopped = false;
   let retry: ReturnType<typeof setTimeout> | undefined;
@@ -182,6 +188,7 @@ export function listenForNotifications(pool: pg.Pool, hub: LiveHub, log?: { warn
         try {
           const { id, user_id: userId } = JSON.parse(m.payload) as { id: string; user_id: string };
           hub.toUser(userId, { type: 'notification', id });
+          onNotification?.(id);
         } catch { /* not ours */ }
       });
       c.on('error', (err) => {

@@ -5,6 +5,7 @@ import type { Notification } from '@obh/shared';
 import { listNotifications, readAllNotifications, readNotification } from '../../lib/api.ts';
 import { Card, SecondaryButton } from '../../components/ui.tsx';
 import { notificationPath } from './common.tsx';
+import { NotificationSettings } from './NotificationSettings.tsx';
 import { cn } from '../../lib/utils.ts';
 
 const when = (iso: string) =>
@@ -68,6 +69,7 @@ export function NotificationsPage() {
         <SecondaryButton disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('notifications.more')}</SecondaryButton>
       )}
       <p className="text-sm text-muted-foreground">{t('notifications.followHint')}</p>
+      <NotificationSettings />
     </section>
   );
 }

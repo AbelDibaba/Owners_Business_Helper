@@ -24,3 +24,7 @@ export const meResponseSchema = z.object({
 });
 
 export type MeResponse = z.infer<typeof meResponseSchema>;
+
+/** PATCH /api/v1/me (API_Documentation.md §2). Day 24: the app language, also used for Telegram messages. */
+export const updateMeSchema = z.object({ language: z.enum(['am', 'en']) });
+export type UpdateMeRequest = z.infer<typeof updateMeSchema>;

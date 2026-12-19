@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Bell } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Notification } from '@obh/shared';
+import { recordPath, type Notification } from '@obh/shared';
 import { listNotifications } from '../../lib/api.ts';
 import { useLiveNotifications } from '../../lib/live.ts';
 import { cn } from '../../lib/utils.ts';
@@ -42,17 +42,5 @@ export function NotificationBell({ className }: { className?: string }) {
 
 /** Where a notification leads: the record its entry is about. */
 export function notificationPath(n: Notification): string | null {
-  const a = n.activity;
-  if (!a) return null;
-  const space = n.businessId ?? 'general';
-  switch (a.recordType) {
-    case 'task': return `/businesses/${space}/tasks/${a.recordId}`;
-    case 'escalation': return `/businesses/${space}/escalations/${a.recordId}`;
-    case 'money_entry': return `/businesses/${space}/money/${a.recordId}`;
-    case 'contact': return `/contacts/${space}/${a.recordId}`;
-    case 'pipeline_record': return `/businesses/${space}/shipments/${a.recordId}`;
-    case 'purchase_order': return `/businesses/${space}/purchase-orders/${a.recordId}`;
-    case 'unit': return `/businesses/${space}/units/${a.recordId}`;
-    default: return null;
-  }
+  return n.activity ? recordPath(n.businessId, n.activity.recordType, n.activity.recordId) : null;
 }
