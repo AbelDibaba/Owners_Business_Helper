@@ -1,5 +1,7 @@
 // The activity feed and notifications (Database_Design.md "activity", "notification";
-// PRD ACT-1, ESC-2). Notifications are only stored for now; Week 5 shows and sends them.
+// PRD ACT-1, ACT-3, ESC-2). Day 23: each entry notifies the record's followers (the owner by
+// default, the creator and a task's assignee automatically, anyone who tapped Follow), shown in the
+// app's bell and pushed live (migration 20261228000000).
 import type pg from 'pg';
 
 type Db = pg.PoolClient;
@@ -42,16 +44,32 @@ export async function recordActivity(
              coalesce($8::uuid, ${OUTSIDE_CONTACT('$1::uuid', '$4')}), $5, $6, clock_timestamp())
      returning id`,
     [a.businessId, a.recordType, a.recordId, a.actorId, a.action, a.summary ?? null, a.accountId ?? null, a.sourceContactId ?? null]);
-  return rows[0].id;
+  const id = rows[0].id as string;
+  // Whoever creates a record follows it; then everyone following hears about this entry.
+  if (a.action === 'created' || a.action === 'raised') await followAuto(db, { businessId: a.businessId, recordType: a.recordType, recordId: a.recordId, userId: a.actorId });
+  await db.query(`select private.notify_followers($1)`, [id]);
+  return id;
 }
 
-/** Stores an in-app notification for someone else (never for the person who acted). */
+/** Someone follows a record automatically (creator, a task's assignee); a choice they made stays. */
+export async function followAuto(
+  db: Db,
+  f: { businessId: string | null; recordType: string; recordId: string; userId: string | null | undefined },
+) {
+  if (!f.userId) return;
+  await db.query(`select private.follow_auto($1, $2, $3, $4)`, [f.businessId, f.recordType, f.recordId, f.userId]);
+}
+
+/**
+ * Stores an in-app notification for someone else (never for the person who acted). If the person
+ * already got the general follower notice for this entry, this more specific message replaces it.
+ */
 export async function notify(
   db: Db,
   n: { userId: string | null | undefined; actorId: string; businessId: string | null; activityId: string; title: string; body?: string | null },
 ) {
   if (!n.userId || n.userId === n.actorId) return;
   await db.query(
-    `insert into notification (user_id, business_id, activity_id, title, body) values ($1, $2, $3, $4, $5)`,
+    `select private.notify_user($1, $2, $3, $4, $5)`,
     [n.userId, n.businessId, n.activityId, n.title, n.body ?? null]);
 }

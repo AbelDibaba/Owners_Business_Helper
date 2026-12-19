@@ -1077,5 +1077,25 @@
     "passwordOnce": "አንድ ጊዜ ብቻ ይታያል። በእጅ ይስጧቸው፤ በመጀመሪያ ሲገቡ የራሳቸውን ይመርጣሉ።",
     "sharedTitle": "ለእርስዎ የተጋሩ ጭነቶች",
     "nothingShared": "አሁን ለእርስዎ የተጋራ ጭነት የለም።"
+  },
+  "notifications": {
+    "title": "ማሳወቂያዎች",
+    "bellUnread_one": "ማሳወቂያዎች፦ {{count}} ያልተነበበ",
+    "bellUnread_other": "ማሳወቂያዎች፦ {{count}} ያልተነበቡ",
+    "unreadCount_one": "{{count}} ያልተነበበ",
+    "unreadCount_other": "{{count}} ያልተነበቡ",
+    "readAll": "ሁሉንም እንደተነበበ ምልክት አድርግ",
+    "none": "እስካሁን ምንም ማሳወቂያ የለም።",
+    "unread": "ያልተነበበ",
+    "more": "ተጨማሪ አሳይ",
+    "followHint": "በእያንዳንዱ መዝገብ ታሪክ ስር ምን እንደሚያሳውቅዎ ይምረጡ፦ ሁሉም ግቤቶች፣ የውጭ ሰዎች ብቻ፣ ወይም ምንም።"
+  },
+  "follow": {
+    "label": "አሳውቀኝ ስለ",
+    "level": {
+      "all": "ሁሉም ግቤቶች",
+      "outside_only": "የውጭ ሰዎች ብቻ",
+      "none": "ምንም"
+    }
   }
 }

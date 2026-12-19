@@ -105,6 +105,7 @@ afterAll(async () => {
   const biz = [businessId, otherBusinessId];
   const users = Object.values(ids);
   await ownerDb.query(`delete from notification where user_id = any($1)`, [users]);
+  await ownerDb.query(`delete from record_follower where user_id = any($1) or created_by = any($1)`, [users]);
   await ownerDb.query(`delete from activity where account_id = $1`, [accountId]);
   await ownerDb.query(`delete from task where account_id = $1`, [accountId]);
   await ownerDb.query(`delete from business_module where business_id = any($1)`, [biz]);

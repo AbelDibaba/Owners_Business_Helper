@@ -38,6 +38,7 @@ import { UnitsPage } from '../features/units/UnitsPage.tsx';
 import { BulkUnitsPage, NewUnitPage } from '../features/units/NewUnitsPage.tsx';
 import { UnitPage } from '../features/units/UnitPage.tsx';
 import { MorePage } from '../features/more/MorePage.tsx';
+import { NotificationsPage } from '../features/notifications/NotificationsPage.tsx';
 
 const queryClient = new QueryClient();
 
@@ -56,6 +57,7 @@ export function App() {
             <Route path="businesses/:businessId" element={<BusinessSettingsPage />} />
             <Route path="roles" element={<RolesPage />} />
             <Route path="more" element={<MorePage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="escalations" element={<InboxPage />} />
             <Route path="escalations/new" element={<RaiseEscalationPage />} />
             <Route path="businesses/:businessId/escalations/:escalationId" element={<EscalationPage />} />

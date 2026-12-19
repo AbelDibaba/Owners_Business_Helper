@@ -6,7 +6,9 @@
 //   * a person counts as "updating" from starting a form on the record until saving, leaving, or
 //     2 minutes without activity; merely viewing shows nothing;
 //   * after a save the API tells everyone on that record to reload (`changed`).
-// Activity and notification pushes (LISTEN/NOTIFY) come with notifications in Week 5.
+// Day 23: every signed-in screen keeps the connection open; a new notification (PostgreSQL NOTIFY on
+// channel `obh_notification`, see `listenForNotifications`) is pushed to that person as
+// `{ type: "notification", id }`.
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { WebSocket } from 'ws';
@@ -33,6 +35,8 @@ export function createLiveHub(opts: { now?: () => number; idleMs?: number } = {}
   const now = opts.now ?? Date.now;
   const idleMs = opts.idleMs ?? EDITING_IDLE_MS;
   const rooms = new Map<string, Set<Conn>>();
+  /** Signed-in connections per person (one person may have several screens open). */
+  const people = new Map<string, Set<Conn>>();
   const send = (c: Conn, msg: object) => {
     if (c.socket.readyState === c.socket.OPEN) c.socket.send(JSON.stringify(msg));
   };
@@ -91,8 +95,18 @@ export function createLiveHub(opts: { now?: () => number; idleMs?: number } = {}
       if (on) c.editing.set(room, now()); else c.editing.delete(room);
       if (was !== on) presence(room);
     },
+    /** Called once the connection's token is checked. */
+    signedIn(c: Conn) {
+      if (c.userId) people.set(c.userId, (people.get(c.userId) ?? new Set()).add(c));
+    },
     disconnect(c: Conn) {
       for (const room of [...c.rooms]) leave(c, room);
+      const mine = c.userId ? people.get(c.userId) : undefined;
+      if (mine) { mine.delete(c); if (mine.size === 0) people.delete(c.userId!); }
+    },
+    /** Sends a message to every open screen of one person. */
+    toUser(userId: string, msg: object) {
+      for (const c of people.get(userId) ?? []) send(c, msg);
     },
     /** Tells everyone on the record that it was saved, so they reload. */
     changed(room: string, by: { userId: string }) {
@@ -127,6 +141,7 @@ export function liveRoutes(v1: FastifyInstance, opts: { apiPool: pg.Pool; auth: 
           conn.name = await withUser(apiPool, conn.userId, async (db) =>
             (await db.query(`select full_name from profile where id = $1`, [conn.userId])).rows[0]?.full_name ?? null);
           clearTimeout(authTimer);
+          hub.signedIn(conn);
           return void socket.send(JSON.stringify({ type: 'ready' }));
         }
 
@@ -145,4 +160,51 @@ export function liveRoutes(v1: FastifyInstance, opts: { apiPool: pg.Pool; auth: 
     });
     socket.on('close', () => { clearTimeout(authTimer); hub.disconnect(conn); });
   });
+}
+
+/**
+ * Listens for new notifications (`pg_notify('obh_notification', {id, user_id})`, sent by a trigger
+ * once the saving transaction commits) and pushes each to the person's open screens. Reconnects after
+ * a lost connection. Returns a function that stops listening.
+ */
+export function listenForNotifications(pool: pg.Pool, hub: LiveHub, log?: { warn: (o: object, m: string) => void }) {
+  let client: pg.PoolClient | null = null;
+  let stopped = false;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+
+  const start = async () => {
+    try {
+      const c = await pool.connect();
+      if (stopped) return c.release();
+      client = c;
+      c.on('notification', (m) => {
+        if (m.channel !== 'obh_notification' || !m.payload) return;
+        try {
+          const { id, user_id: userId } = JSON.parse(m.payload) as { id: string; user_id: string };
+          hub.toUser(userId, { type: 'notification', id });
+        } catch { /* not ours */ }
+      });
+      c.on('error', (err) => {
+        log?.warn({ err }, 'notification listener lost its connection');
+        c.release(err);
+        client = null;
+        if (!stopped) retry = setTimeout(start, 5_000);
+      });
+      await c.query('listen obh_notification');
+    } catch (err) {
+      log?.warn({ err }, 'notification listener could not connect');
+      if (!stopped) retry = setTimeout(start, 5_000);
+    }
+  };
+  void start();
+  return async () => {
+    stopped = true;
+    clearTimeout(retry);
+    if (client) {
+      const c = client;
+      client = null;
+      await c.query('unlisten *').catch(() => {});
+      c.release();
+    }
+  };
 }

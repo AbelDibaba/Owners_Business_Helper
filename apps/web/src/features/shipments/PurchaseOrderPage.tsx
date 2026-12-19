@@ -125,7 +125,7 @@ export function PurchaseOrderPage() {
 
       <Attachments businessId={businessId} recordType="purchase_order" recordId={orderId} />
       <NotesSection space={businessId} recordType="purchase_order" recordId={orderId} />
-      <History items={history.data} hideSummaryFor={['created', 'received', 'partly_received']} />
+      <History follow={{ recordType: 'purchase_order', recordId: orderId }} items={history.data} hideSummaryFor={['created', 'received', 'partly_received']} />
     </section>
   );
 }

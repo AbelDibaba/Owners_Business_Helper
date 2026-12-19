@@ -54,7 +54,7 @@ export function UnitPage() {
 
       <Attachments businessId={businessId} recordType="unit" recordId={unitId} />
       <NotesSection space={businessId} recordType="unit" recordId={unitId} />
-      <History items={history.data} hideSummaryFor={['created', 'edited', 'moved', 'archived', 'restored']} />
+      <History follow={{ recordType: 'unit', recordId: unitId }} items={history.data} hideSummaryFor={['created', 'edited', 'moved', 'archived', 'restored']} />
     </section>
   );
 }

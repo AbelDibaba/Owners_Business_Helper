@@ -369,15 +369,15 @@ The server checks that cases loaded = delivered + returned + damaged and that ca
 | --- | --- | --- |
 | GET | `/businesses/{businessId}/activity` | Activity feed; filters `recordType`, `recordId`, `actorType=outside`, `from`. Each item has `source`: `type` (owner, staff, outside_by_phone, outside_direct) and `contact` (the outside party, if any) |
 | GET | `/activity` | Combined feed across the user's businesses |
-| PUT | `/followers/{recordType}/{recordId}` | Follow a record: `{ "level": "all" | "outside_only" | "none" }` |
-| GET | `/notifications` | The user's notifications; `?unread=true` |
+| GET, PUT | `/followers/{recordType}/{recordId}` | Your follow level on a record (`level`: all, outside_only, none; `automatic` is true while you follow it as the owner, its creator or a task's assignee without having chosen) and changing it: `{ "level": "all" | "outside_only" | "none" }` |
+| GET | `/notifications` | The user's notifications, newest first, with `unreadCount`; `?unread=true`. Each item carries its activity (action, record, who, source) so the app shows it in the user's language |
 | POST | `/notifications/{id}/read` | Mark one read |
 | POST | `/notifications/read-all` | Mark all read |
 | GET, PUT | `/notification-preferences` | Channels per business and event type, quiet hours |
 | GET | `/sync-conflicts` | Unresolved conflicts from offline entries |
 | POST | `/sync-conflicts/{id}/resolve` | `{ "resolution": "kept_server" | "kept_mine" | "merged", "data": {...} }` |
 
-Live updates come over the API's WebSocket at `/api/v1/live`. The first message must be `{ "type": "auth", "token": "<session token>" }` (the token never goes in the address); the connection closes if it does not arrive within 5 seconds. Then `{ "type": "join", "record": "pipeline_record:<id>" }` and `{ "type": "editing", "on": true | false }` share presence; the server sends `presence` (who is updating the record now) and `changed` (someone saved it: reload). Pushes of new activity and notifications follow with notifications in Week 5; see `Architecture.md`.
+Live updates come over the API's WebSocket at `/api/v1/live`. The first message must be `{ "type": "auth", "token": "<session token>" }` (the token never goes in the address); the connection closes if it does not arrive within 5 seconds. Then `{ "type": "join", "record": "pipeline_record:<id>" }` and `{ "type": "editing", "on": true | false }` share presence; the server sends `presence` (who is updating the record now) and `changed` (someone saved it: reload). The app keeps this connection open on every page: when a notification is saved for the user, the server sends `{ "type": "notification", "id": "<id>" }` (fed by PostgreSQL LISTEN/NOTIFY; see `Architecture.md`).
 
 ### Updating any record: version conflicts
 

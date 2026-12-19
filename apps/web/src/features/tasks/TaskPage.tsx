@@ -178,7 +178,7 @@ export function TaskPage() {
       {/* Files live in a business; the owner's General space has none. */}
       {space !== 'general' && <Attachments businessId={space} recordType="task" recordId={taskId} />}
       <NotesSection space={space} recordType="task" recordId={taskId} />
-      <History items={history.data} hideSummaryFor={['created']} />
+      <History follow={{ recordType: 'task', recordId: taskId }} items={history.data} hideSummaryFor={['created']} />
     </section>
   );
 }

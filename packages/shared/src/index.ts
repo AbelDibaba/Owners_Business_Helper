@@ -13,6 +13,7 @@ export * from './units.ts';
 export * from './access.ts';
 export * from './dashboard.ts';
 export * from './ethiopian.ts';
+export * from './notifications.ts';
 export { errorResponseSchema, type ErrorResponse } from './error.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export { toJsonSchema, validate, type FieldProblem } from './json-schema.ts';

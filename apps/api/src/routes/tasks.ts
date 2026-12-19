@@ -18,7 +18,7 @@ import {
   type TaskStatus,
 } from '@obh/shared';
 import { uuidv7 } from '@obh/shared/server';
-import { notify, recordActivity } from '../activity.ts';
+import { followAuto, notify, recordActivity } from '../activity.ts';
 import { withUser } from '../db.ts';
 import { HttpError, forbidden, notFound, parse } from '../http.ts';
 import { errorReply } from '../openapi.ts';
@@ -142,6 +142,7 @@ export async function createTaskIn(db: Db, spaceParam: string, body: CreateTaskR
   const activityId = await recordActivity(db, {
     businessId: space.businessId, accountId, recordType: 'task', recordId: id, actorId: me, action: 'created', summary: task.title,
   });
+  await followAuto(db, { businessId: space.businessId, recordType: 'task', recordId: task.id, userId: task.assignee?.id });
   await notify(db, { userId: task.assignee?.id, actorId: me, businessId: space.businessId, activityId, title: `New task: ${task.title}` });
   return { status: 201, task };
 }
@@ -278,6 +279,7 @@ export function taskRoutes(
         action: statusChanged ? STATUS_ACTION[body.status!] : 'edited',
       });
       if (reassigned) {
+        await followAuto(db, { businessId: space.businessId, recordType: 'task', recordId: task.id, userId: task.assignee?.id });
         await notify(db, { userId: task.assignee?.id, actorId: me, businessId: space.businessId, activityId, title: `New task: ${task.title}` });
       }
       if (statusChanged && body.status === 'done') {

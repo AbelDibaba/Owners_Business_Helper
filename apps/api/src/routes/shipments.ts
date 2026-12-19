@@ -35,7 +35,7 @@ import {
   type StageEvent,
 } from '@obh/shared';
 import { uuidv7 } from '@obh/shared/server';
-import { OUTSIDE_CONTACT, notify, recordActivity } from '../activity.ts';
+import { OUTSIDE_CONTACT, recordActivity } from '../activity.ts';
 import { withUser } from '../db.ts';
 import { HttpError, forbidden, notFound, parse } from '../http.ts';
 import { errorReply } from '../openapi.ts';
@@ -197,11 +197,10 @@ async function tellOwner(db: Db, n: { businessId: string; activityId: string; me
     `select (select a.owner_user_id from business b join account a on a.id = b.account_id where b.id = $1) as owner_id,
             coalesce((select c.name from contact c where c.id = ${OUTSIDE_CONTACT('$1', '$2')}),
                      (select full_name from profile where id = $2)) as who`, [n.businessId, n.me]);
-  if (!r?.owner_id) return;
-  await notify(db, {
-    userId: r.owner_id, actorId: n.me, businessId: n.businessId, activityId: n.activityId,
-    title: `${r.who ?? 'Someone'} ${n.what} ${n.stage} on ${n.code ?? 'a shipment'}`,
-  });
+  if (!r?.owner_id || r.owner_id === n.me) return;
+  // Day 23: the owner hears about it as a follower (unless they chose not to); this only words it better.
+  await db.query(`select private.retitle_notification($1, $2, $3)`,
+    [r.owner_id, n.activityId, `${r.who ?? 'Someone'} ${n.what} ${n.stage} on ${n.code ?? 'a shipment'}`]);
 }
 
 // ---------------------------------------------------------------- purchase orders

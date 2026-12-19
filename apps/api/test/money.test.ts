@@ -103,6 +103,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await app.close();
   const users = Object.values(ids);
+  await ownerDb.query(`delete from notification where activity_id in (select id from activity where business_id = $1)`, [businessId]);
+  await ownerDb.query(`delete from record_follower where business_id = $1`, [businessId]);
   await ownerDb.query(`delete from activity where business_id = $1`, [businessId]);
   await ownerDb.query(`delete from money_entry where business_id = $1`, [businessId]);
   await ownerDb.query(`delete from list_option where business_id = $1`, [businessId]);

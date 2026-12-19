@@ -3,6 +3,7 @@ import type { Activity } from '@obh/shared';
 import { useQuery } from '@tanstack/react-query';
 import { listActivity } from '../lib/api.ts';
 import { Card } from './ui.tsx';
+import { FollowControl } from './FollowControl.tsx';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -11,11 +12,18 @@ const when = (iso: string) =>
  * The activity feed of one record, oldest step at the bottom (PRD ACT-1): who, what, when, and where the
  * news came from (an outside party by phone, or directly). `hideSummaryFor` lists actions whose summary is not shown.
  */
-export function History({ items, hideSummaryFor = [] }: { items: Activity[] | undefined; hideSummaryFor?: string[] }) {
+export function History({ items, hideSummaryFor = [], follow }: {
+  items: Activity[] | undefined; hideSummaryFor?: string[];
+  /** Shows "Notify me about" for this record (Day 23). */
+  follow?: { recordType: string; recordId: string };
+}) {
   const { t } = useTranslation();
   return (
     <Card>
-      <h2 className="mb-2 text-lg font-semibold">{t('escalations.history')}</h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">{t('escalations.history')}</h2>
+        {follow && <FollowControl recordType={follow.recordType} recordId={follow.recordId} />}
+      </div>
       <ol className="flex flex-col gap-2" aria-label={t('escalations.history')}>
         {items?.map((a) => (
           <li key={a.id} className="text-sm">
@@ -41,5 +49,5 @@ export function RecordHistory({ space, recordType, recordId, hideSummaryFor }: {
     queryKey: ['activity', recordType, recordId],
     queryFn: () => listActivity(space, { recordType, recordId }),
   });
-  return <History items={history.data} hideSummaryFor={hideSummaryFor} />;
+  return <History items={history.data} hideSummaryFor={hideSummaryFor} follow={{ recordType, recordId }} />;
 }
