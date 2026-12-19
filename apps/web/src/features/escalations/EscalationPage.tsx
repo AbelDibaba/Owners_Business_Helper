@@ -73,7 +73,7 @@ export function EscalationPage() {
       <NotesSection space={businessId} recordType="escalation" recordId={e.id} />
       <ErrorText>{uploadFailed}</ErrorText>
       <DecisionPanel escalation={e} me={me} />
-      <History items={history.data} hideSummaryFor={['raised']} />
+      <History follow={{ recordType: 'escalation', recordId: escalationId }} items={history.data} hideSummaryFor={['raised']} />
       {mine && e.status === 'open' && (
         <SecondaryButton
           className="self-start"

@@ -25,7 +25,8 @@ import { shipmentRoutes } from './routes/shipments.ts';
 import { unitRoutes } from './routes/units.ts';
 import { accessRoutes } from './routes/access.ts';
 import type { Storage } from './storage.ts';
-import { createLiveHub, liveRoutes, type LiveHub } from './live.ts';
+import { createLiveHub, listenForNotifications, liveRoutes, type LiveHub } from './live.ts';
+import { notificationRoutes } from './routes/notifications.ts';
 
 export const API_VERSION = '0.1.0';
 
@@ -58,6 +59,8 @@ export function buildApp(opts: {
   secret?: string;
   /** Live presence hub (one per API instance); tests may pass their own. */
   liveHub?: LiveHub;
+  /** Listen for new notifications and push them live (default on). */
+  liveNotifications?: boolean;
 }): FastifyInstance {
   const app = Fastify({ logger: opts.logger ?? false });
   const hub = opts.liveHub ?? createLiveHub();
@@ -183,6 +186,13 @@ export function buildApp(opts: {
       shipmentRoutes(v1, { apiPool, requireUser, hub });
       unitRoutes(v1, { apiPool, requireUser, hub });
       liveRoutes(v1, { apiPool, auth, hub });
+      notificationRoutes(v1, { apiPool, requireUser });
+      // New notifications are pushed live to the person's open screens (Day 23).
+      if (opts.liveNotifications !== false) {
+        let stop: (() => Promise<void>) | undefined;
+        app.addHook('onReady', async () => { stop = listenForNotifications(apiPool, hub, app.log); });
+        app.addHook('onClose', async () => { await stop?.(); });
+      }
       documentRoutes(v1, { apiPool, requireUser, storage: opts.storage ?? null, secret: opts.secret ?? '' });
       if (opts.workerPool) memberRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser });
       if (opts.workerPool) accessRoutes(v1, { apiPool, workerPool: opts.workerPool, auth, requireUser, hub });

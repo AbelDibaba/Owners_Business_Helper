@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bike, BookUser, ClipboardList, FileText, Inbox, LayoutGrid, Gavel, ListChecks, LogOut, Menu, NotebookPen, Plus, ShieldCheck, Ship, Sun, Wallet, type LucideIcon } from 'lucide-react';
+import { Bell, Bike, BookUser, ClipboardList, FileText, Inbox, LayoutGrid, Gavel, ListChecks, LogOut, Menu, NotebookPen, Plus, ShieldCheck, Ship, Sun, Wallet, type LucideIcon } from 'lucide-react';
 import type { MeResponse } from '@obh/shared';
 import { ApiError, fetchMe, getToken, signOut } from '../lib/api.ts';
 import { closeLive } from '../lib/live.ts';
@@ -17,6 +17,7 @@ import { Preferences } from '../components/shell/Preferences.tsx';
 import { BusinessIconTile } from '../components/BusinessMark.tsx';
 import { cn } from '../lib/utils.ts';
 import { moneyBusinesses } from '../features/money/common.tsx';
+import { NotificationBell, useUnreadCount } from '../features/notifications/common.tsx';
 
 // Signed-in area (design/ui-redesign.md §1): on phones a bottom bar with Today · Inbox · Add ·
 // Businesses · More; on laptops (lg and up) a left sidebar with the business switcher on top.
@@ -57,6 +58,7 @@ export function AppLayout() {
       <Sidebar me={me.data} />
       <header className="sticky top-0 z-30 flex items-center gap-2 bg-background/95 px-3 py-2 backdrop-blur lg:hidden">
         <BusinessSwitcher me={me.data} className="max-w-[16rem]" />
+        <NotificationBell className="ml-auto" />
       </header>
       <main className="mx-auto max-w-5xl px-4 pt-2 pb-28 lg:px-8 lg:py-6">
         <Outlet context={me.data} />
@@ -138,6 +140,7 @@ function BottomNav({ me }: { me: MeResponse }) {
 function Sidebar({ me }: { me: MeResponse }) {
   const { t } = useTranslation();
   const inbox = useInboxCount(me);
+  const unread = useUnreadCount();
   const looks = useBusinessLooks();
   const handleSignOut = useSignOut();
   const link = (to: string, label: string, Icon: LucideIcon | null, opts: { end?: boolean; count?: number; tile?: ReactNode } = {}) => (
@@ -169,6 +172,7 @@ function Sidebar({ me }: { me: MeResponse }) {
         }
       />}
       {link('/', t('nav.today'), Sun, { end: true })}
+      {link('/notifications', t('notifications.title'), Bell, { count: unread })}
       {!isOutsideOnly(me) && <>
       {link('/escalations', t('nav.inbox'), Inbox, { count: inbox })}
       {link('/tasks', t('tasks.title'), ListChecks)}

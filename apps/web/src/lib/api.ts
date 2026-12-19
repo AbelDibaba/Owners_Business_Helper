@@ -14,6 +14,10 @@ import {
   type UpdateLocationRequest,
   type TodayResponse,
   type MoneyTodayResponse,
+  type FollowStatus,
+  type FollowLevel,
+  type Notification,
+  type NotificationList,
   type BusinessCardsResponse,
   type CreateRoleRequest,
   type InviteMemberRequest,
@@ -454,3 +458,17 @@ export const giveAccess = (businessId: string, recordId: string, body: GiveAcces
   send<GiveAccessResponse>('POST', `/businesses/${businessId}/records/${recordId}/access`, body);
 export const removeAccess = (businessId: string, recordId: string, grantId: string) =>
   send<List<RecordAccess>>('DELETE', `/businesses/${businessId}/records/${recordId}/access/${grantId}`);
+
+// ---------------------------------------------------------------- notifications and following (Day 23)
+export const listNotifications = (q: { unread?: boolean; limit?: number; cursor?: string | null } = {}) => {
+  const p = new URLSearchParams();
+  if (q.unread) p.set('unread', 'true');
+  if (q.limit) p.set('limit', String(q.limit));
+  if (q.cursor) p.set('cursor', q.cursor);
+  return get<NotificationList>(`/notifications${p.size ? `?${p}` : ''}`);
+};
+export const readNotification = (id: string) => send<Notification>('POST', `/notifications/${id}/read`);
+export const readAllNotifications = () => send<{ updated: number; unreadCount: 0 }>('POST', '/notifications/read-all');
+export const getFollow = (recordType: string, recordId: string) => get<FollowStatus>(`/followers/${recordType}/${recordId}`);
+export const setFollow = (recordType: string, recordId: string, level: FollowLevel) =>
+  send<FollowStatus>('PUT', `/followers/${recordType}/${recordId}`, { level });

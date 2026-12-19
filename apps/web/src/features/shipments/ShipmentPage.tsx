@@ -444,7 +444,7 @@ export function ShipmentPage() {
       {!outside && <Link to={`/units?business=${businessId}&status=all&shipment=${shipmentId}`} className="text-link underline">{t('units.ofShipment')}</Link>}
       <Attachments businessId={businessId} recordType="pipeline_record" recordId={shipmentId} />
       {!outside && <NotesSection space={businessId} recordType="pipeline_record" recordId={shipmentId} />}
-      <History items={history.data} hideSummaryFor={['created', 'units_received']} />
+      <History follow={{ recordType: 'pipeline_record', recordId: shipmentId }} items={history.data} hideSummaryFor={['created', 'units_received']} />
     </section>
   );
 }

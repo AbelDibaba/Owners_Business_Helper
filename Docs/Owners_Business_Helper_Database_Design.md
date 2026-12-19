@@ -136,7 +136,7 @@ These tables carry the activity-visibility and conflict rules (ACT and CNF in th
 | Table | Purpose | Key columns |
 | --- | --- | --- |
 | `activity` | The feed shown on each record and the owner's dashboard | `id`, `business_id`, `record_type`, `record_id`, `actor_user_id`, `source_type`, `source_contact_id`, `action` (created, stage\_recorded, confirmed, corrected, commented, approved, ...), `summary`, `created_at` |
-| `record_follower` | Who is notified about a record | `record_type`, `record_id`, `user_id`, `level` (all, outside\_only, none) |
+| `record_follower` | Who is notified about a record | `business_id`, `record_type`, `record_id`, `user_id`, `level` (all, outside\_only, none). The owner follows every record of their businesses without a row; a row records a choice, or the creator or a task's assignee following automatically |
 | `notification` | Messages to users | `id`, `user_id`, `business_id`, `activity_id`, `channel` (in\_app, email, telegram, sms, push), `title`, `body`, `sent_at`, `read_at`, `status` |
 | `notification_pref` | Per user and business settings | `user_id`, `business_id`, `event_type`, `channels` text\[\], `quiet_hours` |
 | `sync_conflict` | Conflicts found when offline entries sync, or on a stale save | `id`, `record_type`, `record_id`, `user_id`, `their_version`, `server_version`, `their_data` JSONB, `server_data` JSONB, `resolution` (kept\_server, kept\_mine, merged), `resolved_by`, `resolved_at` |

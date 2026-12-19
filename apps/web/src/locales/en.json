@@ -1077,5 +1077,25 @@
     "passwordOnce": "It is shown only once. Give it to them by hand; they choose their own at first sign-in.",
     "sharedTitle": "Shipments shared with you",
     "nothingShared": "No shipments are shared with you right now."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellUnread_one": "Notifications: {{count}} unread",
+    "bellUnread_other": "Notifications: {{count}} unread",
+    "unreadCount_one": "{{count}} unread",
+    "unreadCount_other": "{{count}} unread",
+    "readAll": "Mark all read",
+    "none": "No notifications yet.",
+    "unread": "unread",
+    "more": "Show more",
+    "followHint": "Choose what notifies you on each record, under History: all entries, outside parties only, or nothing."
+  },
+  "follow": {
+    "label": "Notify me about",
+    "level": {
+      "all": "All entries",
+      "outside_only": "Outside parties only",
+      "none": "Nothing"
+    }
   }
 }

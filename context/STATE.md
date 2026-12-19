@@ -1,13 +1,13 @@
 # Project State
 
-Last updated: Dec 18, 2026 (end of Day 22)
+Last updated: Dec 19, 2026 (end of Day 23)
 
 ## Where we are
 
-- **Current day:** Day 22 done (business cards on Today, Ethiopian dates). Next: Day 23: in-app notifications (bell, unread, live, read, follow/unfollow).
+- **Current day:** Day 23 done (in-app notifications, live bell, follow records). Next: Day 24: Telegram bot and notification preferences.
 - **Week 5 plan (agreed):** 21 Today · 22 business cards + Ethiopian dates · 23 in-app notifications + follow · 24 Telegram + preferences · 25 PWA, phone check, speed check, weekly summary.
-- **Branch:** `day22/business-cards`, PR open against `main` (PRs up to #31 merged). The user merges; do not merge.
-- **Latest summaries:** `context/week5/summary_day22.md`, `summary_day21.md`; `context/week4/summary_weekfour.md`.
+- **Branch:** `day23/notifications`, PR open against `main` (PRs up to #32 merged). The user merges; do not merge.
+- **Latest summaries:** `context/week5/summary_day23.md`, `summary_day22.md`; `context/week4/summary_weekfour.md`.
 - **Staging is live:** web on Cloudflare (deploys from `main`), API on Render service `owners-business-helper` (owners-business-helper.onrender.com). CI migrates staging and calls the deploy hook after each merge (fixed by PR #31: secrets are trimmed).
 
 ## Standing decisions (one line each)
@@ -18,35 +18,37 @@ Last updated: Dec 18, 2026 (end of Day 22)
 - **Database users:** `obh_api` (RLS, no DELETE), `obh_auth`, `obh_worker` (allow-all); `scripts/dev-db-users.sql`.
 - **Login:** Better Auth at `/api/v1/auth` (phone-number, bearer, admin); no self sign-up. `/me`: profile, memberships (role, `canSeeMoney`, permissions).
 - **API docs:** Swagger at `/api/docs` when `API_DOCS_ENABLED=true`; schemas from shared Zod; every route needs `schema`.
-- **Businesses/roles:** new business gets membership, modules, checklist, locations, categories, contact types; `STANDARD_ROLES`; invites/resets by phone (temporary password).
+- **Businesses/roles:** new business gets its defaults; `STANDARD_ROLES`; invites/resets by phone (temporary password).
 - **Escalations:** approval/problem/big_debtor/info; codes `ES-001`; decide needs `escalations.approve`.
 - **Tasks:** open/in_progress/done/cancelled; overdue on the Addis Ababa date; the assignee changes only the status.
 - **General space:** `businessId = general` for tasks, contacts, quick logs, lists; owner-only (plus a task's assignee); no files there.
-- **Activity:** `recordActivity()` / `notify()` (`activity.ts`); notifications stored only until Week 5.
+- **Activity:** `recordActivity()` / `notify()` (`activity.ts`); every activity → `private.notify_followers()`; one notification per person per activity (targeted notice replaces the general one).
 - **Module off = no new work:** `requireModule()` on every create/edit/decide (422 `module_off`, even the owner); reads allowed; screens offer only businesses with the module on.
 - **Role scope** (API §13): `all`/`own`/`assigned`, enforced for tasks (`private.can_scoped()`); others use `private.can()`.
-- **API input/errors:** `parse()` with shared Zod; `HttpError`; 42501 → 403, 23505 → 409; `{ error: { code, message, details } }`. Updates: `updateVersioned()` → 409 `VERSION_CONFLICT` with `details.current` (the `touch_row` trigger bumps version).
+- **API input/errors:** `parse()` with shared Zod; `HttpError`; 42501 → 403, 23505 → 409; `updateVersioned()` → 409 `VERSION_CONFLICT`.
 - **RLS:** members read; `private.can()` to create or edit (owner always); outside parties see only granted records; settings owner-only.
-- **Money visibility (Day 11):** recording needs only `money.create`; without `can_see_money` a person sees only what they recorded. Read `escalation_v`, `note_v`, `unit_v`, `unit_movement_v` (rebuild when tables gain columns).
-- **Money log:** `/businesses/{id}/money-entries`; amounts are strings; ETB/USD/CNY (`fxRate`); duplicate → 409, `confirmDuplicate` saves.
+- **Money visibility (Day 11):** recording needs `money.create`; without `can_see_money` only own entries; read through the `_v` views.
+- **Money log:** `/businesses/{id}/money-entries`; amounts strings; ETB/USD/CNY; duplicate → 409, `confirmDuplicate`.
 - **Lists:** `/businesses/{id|general}/lists/{listKey}` (GET members; POST/PATCH owner); hidden = `is_active` false.
 - **New tables need:** standard columns, the `touch_row` and `audit_row` triggers, RLS enabled, `worker_all` plus `app_api` policies. Codes from `private.next_code()`; phones E.164; ids UUID v7 (`profile.id` = `auth.user.id`).
-- **Files (Day 12):** R2 on staging, SeaweedFS (`pnpm storage:up`) locally/CI; `upload-url` → browser PUT → `complete` inserts the row. JPEG/PNG/WebP/HEIC/PDF ≤ 20 MB.
+- **Files (Day 12):** R2 staging, SeaweedFS local/CI; `upload-url` → PUT → `complete`; ≤ 20 MB.
 - **Document access:** follows its record (`private.document_record_visible()`); change/archive = uploader or documents.edit.
-- **Contacts (Day 13, docs updated):** `/businesses/{id|general}/contacts` (+ `/summary`); same phone in the space → 409 `DUPLICATE_SUSPECTED`; money entries carry `contactId`.
-- **Quick log (Day 14, docs updated):** `note` rows with `is_quick_log`; `/quick-logs` (+ `/convert` into task, money entry, escalation, unit). Author or notes.edit until converted.
-- **Notes (Day 15, docs updated):** `/notes`; follows its record (`private.note_record_visible()`); author or notes.edit change/archive; decision = `isDecision` + `decidedOn` + contact.
-- **Pipelines (Day 16, docs updated):** `/pipelines` (members read, owner writes), `/stages` PUT replaces the list. `code_prefix`; ready-made Import from China (SH) and Local assembler (LA).
-- **Shipments (Day 17, docs updated):** `/products` (units rights), `/purchase-orders` (PO-001; `pipelineId` starts a shipment), `/records` + `/stage-events` (pipelines rights). Current stage = furthest reached; final → done.
-- **Conflicts (Day 18, docs updated):** `/stage-events/{id}/confirm|correct|cancel`; `/change-pipeline` keeps code and history; `ConflictCompare.tsx`.
-- **Live (Day 18, docs updated):** `/api/v1/live` (in-memory hub): `auth` first, then `join`/`editing`; server sends `presence` and `changed`. Web `useLiveRecord()`.
-- **Units (Day 19, docs updated):** `/units` (+ `/bulk` ≤ 200 all-or-none, `/summary`, `/{id}/move`); numbers optional, upper-cased, chassis unique per business; `unit_movement` = history; sale price hidden by `unit_movement_v`.
-- **Receiving (Day 19, docs updated):** `/purchase-orders/{id}/receive` in parts (units.create + pipelines.edit); all arrived → order `received`, shipment `done`.
-- **Outside access (Day 20, docs updated):** `/records/{id}/access` (owner only): contact with a phone → "Outside party" membership (no rights, `contact_id` set) + grant `view, record_stage, add_files`; temporary password once; 409 `ALREADY_MEMBER`; DELETE revokes. `private.grant_allows()`. No notes for outside parties. Web: `isOutsideOnly(me)` → "Shipments shared with you".
-- **Activity source (Day 20, docs updated):** items carry `source {type, contact}` (`outside_direct` for an outside party's own entries); `RecordHistory` on money entries and contacts; stage entries by others → stored owner notice.
-- **Today (Day 21, docs updated):** `/dashboard/today` (waiting: open escalations for deciders; due: tasks ≤ today (owner all), `stage_limit` within 2 days of `maxDays`, documents ≤ 30 days) and `/dashboard/money` (ETB per business and channel; own entries without money visibility). `?locationId=` narrows. Web "Where I am": localStorage `obh.whereIAm`.
-- **Business cards (Day 22, docs updated):** `/dashboard/businesses`: escalations, overdue tasks, money this week (Monday→today, ETB), checklist, documents expiring; pipelines on → shipments per stage + open-order totals per currency (money-seers); units on → units per status. Replaces "Your businesses" on Today.
+- **Contacts (Day 13):** `/businesses/{id|general}/contacts` (+ `/summary`); same phone → 409 `DUPLICATE_SUSPECTED`.
+- **Quick log (Day 14):** `note.is_quick_log`; `/quick-logs` (+ `/convert`).
+- **Notes (Day 15):** `/notes`, follow their record; decision = `isDecision` + `decidedOn`.
+- **Pipelines (Day 16):** `/pipelines` + `/stages` (PUT replaces); presets SH and LA.
+- **Shipments (Day 17):** `/products`, `/purchase-orders` (PO-001), `/records` + `/stage-events`; current stage = furthest reached.
+- **Conflicts (Day 18):** `/stage-events/{id}/confirm|correct|cancel`; `/change-pipeline`.
+- **Live (Day 18):** `/api/v1/live` hub: `auth`, `join`/`editing`; `presence`, `changed`, `notification`.
+- **Units (Day 19):** `/units` (+ `/bulk`, `/summary`, `/{id}/move`); `unit_movement` = history; sale price via `unit_movement_v`.
+- **Receiving (Day 19):** `/purchase-orders/{id}/receive` in parts; all arrived → order received, shipment done.
+- **Outside access (Day 20):** `/records/{id}/access` (owner): "Outside party" membership + grant; `private.grant_allows()`; web "Shipments shared with you".
+- **Activity source (Day 20):** items carry `source {type, contact}`; `RecordHistory` on money entries and contacts.
+- **Today (Day 21):** `/dashboard/today` (waiting, due, stage limits, expiring documents) and `/dashboard/money` (ETB; own entries without money visibility); `?locationId=`; "Where I am" in localStorage `obh.whereIAm`.
+- **Business cards (Day 22):** `/dashboard/businesses`: common figures + EV extras (shipments per stage, open orders per currency, units); replaces "Your businesses".
 - **Ethiopian dates (Day 22):** `@obh/shared` `ethiopian.ts` (no library); API `etDate`; web `lib/dates.ts` `useBothDays()` on important dates only (Today, due, money days, stages, expiry), both languages.
+- **Notifications (Day 23, docs updated):** `/notifications` (+ `unreadCount`, activity joined), `/{id}/read`, `/read-all`; web bell + `/notifications`; live `{type:'notification'}` via `pg_notify('obh_notification')` → `listenForNotifications`; 60 s fallback poll.
+- **Following (Day 23, docs updated):** `record_follower` (level all/outside_only/none, `automatic`); owner follows all without a row; creator and task assignee auto-follow; `/followers/{type}/{id}`; "Notify me about" under History. Per-business preferences (ACT-4) are P2.
 - **Expiry:** `expiringWithinDays` + "Expiring soon" on `/documents`; reminders in Week 5.
 - **Staging:** Render `owners-business-helper` (auto-deploy off; free plan can sleep or restart: a short 502 is normal), Postgres `obh-staging` (expires after 30 days unless upgraded); README "Staging".
 - **Web app:** React 18, React Router 7, TanStack Query, Tailwind 4, i18next (en/am, same keys); bearer token in localStorage.
@@ -54,7 +56,7 @@ Last updated: Dec 18, 2026 (end of Day 22)
 - **Business look:** `color` and `icon`, never status. Hold-to-approve above 500,000 ETB.
 - **Confirmations:** never `window.confirm/alert/prompt`; use `useConfirm()` (`components/ConfirmDialog.tsx`, Radix AlertDialog): title, action-named button, "Go back".
 - **TypeScript:** runs directly on Node ≥ 22.18; `.ts` imports; `erasableSyntaxOnly`.
-- **Tests:** API files run one at a time. Test phones +2519140…+2519192… by area (see each test file's header; next free: +2519203…; e2e agents use 09173…), dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`.
+- **Tests:** API files run one at a time. Test phones +2519140…+2519192… by area (see each test file's header; next free: +2519206…; e2e agents use 09173…, bell invites 09174…), dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`.
 - **CI:** storage (SeaweedFS), db:check, dev users, typecheck, tests, web build, Playwright (Pixel 7) with the dev seed.
 - **Git:** branch per day, named `dayN/<topic>`; commit and push at end of day; open a PR against `main`; the user merges.
 
@@ -64,16 +66,17 @@ Last updated: Dec 18, 2026 (end of Day 22)
 
 ## Open items
 
-- **Day 22 PR** waits for the user to merge (no migration; CI deploys staging).
-- **Week 5 needs:** show stored notifications (in-app, live) and send them by Telegram; stage alerts (`maxDays`); expiry reminders. Today lacks "missed reports"; drinks/SACCO card figures, dealer balances and warranty wait for their modules.
+- **Day 23 PR** waits for the user to merge (migration `20261228000000_notifications`; CI applies it to staging).
+- **Week 5 needs:** Telegram delivery and preferences (Day 24); stage alerts (`maxDays`); expiry reminders. Today lacks "missed reports"; drinks/SACCO card figures, dealer balances and warranty wait for their modules.
 - **Outside parties later:** §5 members/grants endpoints (not built; access is given from the record page); grants on units; agents can't see contact names on a shipment (contacts RLS).
+- **Notifications later:** follow control on money entries/contacts screens; titles stored in English (fallback).
 - **Settings hardening (offered):** trim line breaks from env settings in `config.ts` (CI secrets already trimmed).
 - **Contacts later:** General contact types UI; contacts on escalations/tasks.
 - **Documents later:** cleanup of unfinished uploads; files in General.
 - **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 240 kB gzipped.
 - **Money later:** daily closing and approval rules (P2), `/dashboard/money` (Week 5), location limits not enforced.
 - **Later:** role scope for other modules.
-- **Pipelines later:** required documents / sourcing per stage (API only); editing order lines on screen; `members.ts` pg warning.
+- **Pipelines later:** required documents / sourcing per stage (API only); editing order lines on screen; `members.ts` and `/dashboard/today` pg warning (parallel queries on one client).
 - **Units later:** quantity products (stock module); a full sale record (sales module); landed cost per unit (COST-1, P2).
 - **Security:** inactivity sign-out; Better Auth rate limit on staging; self-editable profile fields.
 - **Amharic review** of `am.json`; old e2e test titles saying "his" (offered to change to "their"); **staging smoke tests**; housekeeping (repo public, CI branch rule, unused Supabase project).
