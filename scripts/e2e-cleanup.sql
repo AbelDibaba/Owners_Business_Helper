@@ -33,3 +33,6 @@ update public.unit set archived_at = now() where archived_at is null
   and (serial_no like 'E2E%' or purchase_order_id in (select o.id from public.purchase_order o
                                                       join public.contact c on c.id = o.supplier_contact_id where c.name like 'E2E %'));
 update public.location set archived_at = now() where name like 'E2E %' and archived_at is null;
+-- The app saves the language to the profile (Day 24); browser tests start in English, unlinked from Telegram.
+update public.profile set language = null, telegram_chat_id = null, telegram_linked_at = null
+ where phone in ('+251911000001', '+251911000002');

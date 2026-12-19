@@ -96,6 +96,18 @@ One-time setup:
      `S3_BUCKET` = `obh-documents-staging`. Without them the API runs, but uploads answer an error.
 7. **The owner's login:** `pnpm --filter @obh/api create-owner:staging --phone 09… --name "…" --account "…"`
    prints a temporary password; he picks his own at first sign-in, then adds his businesses.
+8. **Telegram bot (notifications):**
+   - In Telegram, open **@BotFather** → `/newbot` → pick a name (e.g. "Owner Business Helper") and a
+     username ending in `bot`. BotFather replies with the bot's **token**: keep it secret.
+   - Render web service → Environment: `TELEGRAM_BOT_TOKEN` = the token, `TELEGRAM_BOT_USERNAME` = the
+     username (without @), `TELEGRAM_WEBHOOK_SECRET` = a long random value of letters, digits, `_` and `-`
+     (for example the output of `openssl rand -hex 32`). Save; Render restarts the API.
+   - On start the API tells Telegram to send bot messages to `<BETTER_AUTH_URL>/api/v1/hooks/telegram`,
+     and runs the delivery jobs (pg-boss) itself until the separate worker service is added.
+   - Check: in the app, Notifications → Connect Telegram → open the bot → Start. The bot answers
+     "Connected", and new notifications arrive in Telegram.
+   - Locally: create a second bot for development, put its token and username in `.env` and leave
+     `TELEGRAM_WEBHOOK_SECRET` empty: the API then polls Telegram instead.
 
 After that, every merge to `main` runs CI, migrates staging and deploys the API; Cloudflare deploys the web app.
 A free Render service sleeps after a while without visits, so the first request can take about a minute.

@@ -3,6 +3,7 @@
 // `notification`, `record_follower`). Agreed on Day 23: newest first with the unread count; each item
 // carries its entry so the app shows it in the person's language; the owner follows every record of
 // their businesses unless they choose otherwise; the creator and a task's assignee follow automatically.
+// Only in-app rows are listed (Day 24: Telegram deliveries are rows with channel 'telegram').
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import {
@@ -80,9 +81,9 @@ export function notificationRoutes(
     return run(req, async (db) => {
       // The row rules already limit notifications to the person's own.
       const { rows } = await db.query(
-        `${SELECT} where ($1::boolean is not true or n.read_at is null)
+        `${SELECT} where n.channel = 'in_app' and ($1::boolean is not true or n.read_at is null)
          order by n.created_at desc, n.id desc limit $2 offset $3`, [q.unread ?? null, pg_.limit + 1, pg_.offset]);
-      const { rows: [{ n }] } = await db.query(`select count(*)::int as n from notification where read_at is null`);
+      const { rows: [{ n }] } = await db.query(`select count(*)::int as n from notification where channel = 'in_app' and read_at is null`);
       return { ...pg_.result(rows.map(toNotification)), unreadCount: n };
     });
   });
@@ -93,7 +94,7 @@ export function notificationRoutes(
   }, async (req) => {
     const { id } = req.params as { id: string };
     return run(req, async (db) => {
-      const { rowCount } = await db.query(`update notification set read_at = coalesce(read_at, now()) where id = $1`, [id]);
+      const { rowCount } = await db.query(`update notification set read_at = coalesce(read_at, now()) where id = $1 and channel = 'in_app'`, [id]);
       if (!rowCount) throw notFound('Notification');
       const { rows } = await db.query(`${SELECT} where n.id = $1`, [id]);
       return toNotification(rows[0]);
@@ -104,7 +105,7 @@ export function notificationRoutes(
     ...pre,
     schema: { tags, summary: 'Mark all your notifications read', response: { 200: json(readAllResponseSchema), ...common } },
   }, async (req) => run(req, async (db) => {
-    const { rowCount } = await db.query(`update notification set read_at = now() where read_at is null`);
+    const { rowCount } = await db.query(`update notification set read_at = now() where channel = 'in_app' and read_at is null`);
     return { updated: rowCount ?? 0, unreadCount: 0 as const };
   }));
 

@@ -18,6 +18,9 @@ import {
   type FollowLevel,
   type Notification,
   type NotificationList,
+  type NotificationPrefs,
+  type TelegramLink,
+  type UpdateNotificationPrefs,
   type BusinessCardsResponse,
   type CreateRoleRequest,
   type InviteMemberRequest,
@@ -472,3 +475,10 @@ export const readAllNotifications = () => send<{ updated: number; unreadCount: 0
 export const getFollow = (recordType: string, recordId: string) => get<FollowStatus>(`/followers/${recordType}/${recordId}`);
 export const setFollow = (recordType: string, recordId: string, level: FollowLevel) =>
   send<FollowStatus>('PUT', `/followers/${recordType}/${recordId}`, { level });
+
+// Day 24: Telegram and notification settings; the app language is saved to the profile.
+export const updateMyLanguage = (language: 'am' | 'en') => send<MeResponse>('PATCH', '/me', { language });
+export const getNotificationPrefs = () => get<NotificationPrefs>('/notification-preferences');
+export const setNotificationPrefs = (body: UpdateNotificationPrefs) => send<NotificationPrefs>('PUT', '/notification-preferences', body);
+export const createTelegramLink = () => send<TelegramLink>('POST', '/me/telegram-link');
+export const disconnectTelegram = () => send<NotificationPrefs>('DELETE', '/me/telegram-link');

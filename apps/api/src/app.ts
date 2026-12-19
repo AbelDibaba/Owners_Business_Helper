@@ -3,12 +3,12 @@ import cors from '@fastify/cors';
 import websocket from '@fastify/websocket';
 import type pg from 'pg';
 import { fromNodeHeaders } from 'better-auth/node';
-import { healthResponseSchema, meResponseSchema, toJsonSchema, type HealthResponse } from '@obh/shared';
+import { healthResponseSchema, meResponseSchema, toJsonSchema, updateMeSchema, type HealthResponse } from '@obh/shared';
 import type { Auth } from './auth.ts';
 import { withUser } from './db.ts';
 import { loadMe } from './me.ts';
 import { errorReply, registerOpenApi } from './openapi.ts';
-import { installErrorHandler, sendError } from './http.ts';
+import { installErrorHandler, parse, sendError } from './http.ts';
 import { businessRoutes } from './routes/businesses.ts';
 import { memberRoutes } from './routes/members.ts';
 import { escalationRoutes } from './routes/escalations.ts';
@@ -27,6 +27,7 @@ import { accessRoutes } from './routes/access.ts';
 import type { Storage } from './storage.ts';
 import { createLiveHub, listenForNotifications, liveRoutes, type LiveHub } from './live.ts';
 import { notificationRoutes } from './routes/notifications.ts';
+import { telegramRoutes, type TelegramOptions } from './routes/telegram.ts';
 
 export const API_VERSION = '0.1.0';
 
@@ -61,6 +62,10 @@ export function buildApp(opts: {
   liveHub?: LiveHub;
   /** Listen for new notifications and push them live (default on). */
   liveNotifications?: boolean;
+  /** Called for each new notification the listener hears of (Day 24: queue its Telegram delivery). */
+  onNotification?: (id: string) => void;
+  /** The Telegram bot (Day 24); null or absent: linking answers 503 and nothing goes to Telegram. */
+  telegram?: TelegramOptions | null;
 }): FastifyInstance {
   const app = Fastify({ logger: opts.logger ?? false });
   const hub = opts.liveHub ?? createLiveHub();
@@ -173,6 +178,28 @@ export function buildApp(opts: {
         },
       );
 
+      v1.patch(
+        '/me',
+        {
+          preHandler: requireUser,
+          schema: {
+            tags: ['Me'],
+            summary: 'Change your app language (also used for Telegram messages)',
+            body: toJsonSchema(updateMeSchema, 'input'),
+            response: { 200: { description: 'Profile, account and memberships', ...toJsonSchema(meResponseSchema) }, 400: errorReply('Not valid') },
+          },
+        },
+        async (req, reply) => {
+          const body = parse(updateMeSchema, req.body);
+          const me = await withUser(apiPool, req.userId!, async (db) => {
+            await db.query(`update profile set language = $2 where id = $1`, [req.userId, body.language]);
+            return loadMe(db, req.userId!);
+          });
+          if (!me) return sendError(reply, 404, 'NOT_FOUND', 'No profile for this login.');
+          return me;
+        },
+      );
+
       businessRoutes(v1, { apiPool, requireUser });
       escalationRoutes(v1, { apiPool, requireUser });
       dashboardRoutes(v1, { apiPool, requireUser });
@@ -187,10 +214,11 @@ export function buildApp(opts: {
       unitRoutes(v1, { apiPool, requireUser, hub });
       liveRoutes(v1, { apiPool, auth, hub });
       notificationRoutes(v1, { apiPool, requireUser });
+      telegramRoutes(v1, { apiPool, workerPool: opts.workerPool, telegram: opts.telegram ?? null, requireUser });
       // New notifications are pushed live to the person's open screens (Day 23).
       if (opts.liveNotifications !== false) {
         let stop: (() => Promise<void>) | undefined;
-        app.addHook('onReady', async () => { stop = listenForNotifications(apiPool, hub, app.log); });
+        app.addHook('onReady', async () => { stop = listenForNotifications(apiPool, hub, app.log, opts.onNotification); });
         app.addHook('onClose', async () => { await stop?.(); });
       }
       documentRoutes(v1, { apiPool, requireUser, storage: opts.storage ?? null, secret: opts.secret ?? '' });

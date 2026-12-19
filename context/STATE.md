@@ -1,13 +1,13 @@
 # Project State
 
-Last updated: Dec 19, 2026 (end of Day 23)
+Last updated: Dec 19, 2026 (end of Day 24)
 
 ## Where we are
 
-- **Current day:** Day 23 done (in-app notifications, live bell, follow records). Next: Day 24: Telegram bot and notification preferences.
+- **Current day:** Day 24 done (Telegram bot, notification settings). Next: Day 25: PWA, phone check, speed check (Today < 3 s on 3G), `summary_weekfive.md`.
 - **Week 5 plan (agreed):** 21 Today · 22 business cards + Ethiopian dates · 23 in-app notifications + follow · 24 Telegram + preferences · 25 PWA, phone check, speed check, weekly summary.
-- **Branch:** `day23/notifications`, PR open against `main` (PRs up to #32 merged). The user merges; do not merge.
-- **Latest summaries:** `context/week5/summary_day23.md`, `summary_day22.md`; `context/week4/summary_weekfour.md`.
+- **Branch:** `day24/telegram`, PR open against `main` (PRs up to #33 merged). The user merges; do not merge.
+- **Latest summaries:** `context/week5/summary_day24.md`, `summary_day23.md`; `context/week4/summary_weekfour.md`.
 - **Staging is live:** web on Cloudflare (deploys from `main`), API on Render service `owners-business-helper` (owners-business-helper.onrender.com). CI migrates staging and calls the deploy hook after each merge (fixed by PR #31: secrets are trimmed).
 
 ## Standing decisions (one line each)
@@ -49,15 +49,18 @@ Last updated: Dec 19, 2026 (end of Day 23)
 - **Ethiopian dates (Day 22):** `@obh/shared` `ethiopian.ts` (no library); API `etDate`; web `lib/dates.ts` `useBothDays()` on important dates only (Today, due, money days, stages, expiry), both languages.
 - **Notifications (Day 23, docs updated):** `/notifications` (+ `unreadCount`, activity joined), `/{id}/read`, `/read-all`; web bell + `/notifications`; live `{type:'notification'}` via `pg_notify('obh_notification')` → `listenForNotifications`; 60 s fallback poll.
 - **Following (Day 23, docs updated):** `record_follower` (level all/outside_only/none, `automatic`); owner follows all without a row; creator and task assignee auto-follow; `/followers/{type}/{id}`; "Notify me about" under History. Per-business preferences (ACT-4) are P2.
+- **Telegram (Day 24, docs updated):** `/me/telegram-link` (POST one-time code 15 min → `t.me/<bot>?start=`, DELETE), `/hooks/telegram` (secret header; `/start`, `/stop`); polling locally; `profile.telegram_*`; message in `profile.language` with Open link; one `telegram` notification row per delivery.
+- **Settings (Day 24, docs updated):** `/notification-preferences`: Telegram on/off + quiet hours (Addis time, hold until end); general `notification_pref` row; per-business P2. `PATCH /me {language}`; the app saves its language.
+- **Jobs (Day 24, docs updated):** pg-boss 12 (`apps/api/src/jobs/`, schema `pgboss` from the migration, `createSchema: false`), run inside the API on staging; `deliver-notification` (stately, 3 retries) + `telegram-sweep` every 5 min.
 - **Expiry:** `expiringWithinDays` + "Expiring soon" on `/documents`; reminders in Week 5.
-- **Staging:** Render `owners-business-helper` (auto-deploy off; free plan can sleep or restart: a short 502 is normal), Postgres `obh-staging` (expires after 30 days unless upgraded); README "Staging".
-- **Web app:** React 18, React Router 7, TanStack Query, Tailwind 4, i18next (en/am, same keys); bearer token in localStorage.
-- **UI (`design/ui-redesign.md`):** shadcn/ui; phone bar Today · Inbox · Add · Businesses · More; record pages: details · files · Notes · history; dark mode.
+- **Staging:** Render `owners-business-helper` (free plan sleeps; short 502 normal), Postgres `obh-staging`; README "Staging".
+- **Web app:** React 18, React Router 7, TanStack Query, Tailwind 4, i18next (en/am, same keys).
+- **UI (`design/ui-redesign.md`):** shadcn/ui; phone bar Today · Inbox · Add · Businesses · More; dark mode.
 - **Business look:** `color` and `icon`, never status. Hold-to-approve above 500,000 ETB.
-- **Confirmations:** never `window.confirm/alert/prompt`; use `useConfirm()` (`components/ConfirmDialog.tsx`, Radix AlertDialog): title, action-named button, "Go back".
+- **Confirmations:** never `window.confirm/alert/prompt`; use `useConfirm()` (`components/ConfirmDialog.tsx`).
 - **TypeScript:** runs directly on Node ≥ 22.18; `.ts` imports; `erasableSyntaxOnly`.
-- **Tests:** API files run one at a time. Test phones +2519140…+2519192… by area (see each test file's header; next free: +2519206…; e2e agents use 09173…, bell invites 09174…), dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`.
-- **CI:** storage (SeaweedFS), db:check, dev users, typecheck, tests, web build, Playwright (Pixel 7) with the dev seed.
+- **Tests:** API files run one at a time. Test phones +2519140…+2519192… by area (see each test file's header; next free: +2519208…; e2e agents use 09173…, bell invites 09174…), dev seed +251911000001/2. Browser-test data is named `E2E …` and archived by `scripts/e2e-cleanup.sql`.
+- **CI:** db:check, dev users, typecheck, tests, web build, Playwright; after merge migrates staging + deploy hook.
 - **Git:** branch per day, named `dayN/<topic>`; commit and push at end of day; open a PR against `main`; the user merges.
 
 ## Conventions
@@ -66,14 +69,14 @@ Last updated: Dec 19, 2026 (end of Day 23)
 
 ## Open items
 
-- **Day 23 PR** waits for the user to merge (migration `20261228000000_notifications`; CI applies it to staging).
-- **Week 5 needs:** Telegram delivery and preferences (Day 24); stage alerts (`maxDays`); expiry reminders. Today lacks "missed reports"; drinks/SACCO card figures, dealer balances and warranty wait for their modules.
-- **Outside parties later:** §5 members/grants endpoints (not built; access is given from the record page); grants on units; agents can't see contact names on a shipment (contacts RLS).
+- **Day 24 PR** waits for the user to merge (migration `20261229000000_telegram`). **User to create the bot** (README Staging step 8) and set `TELEGRAM_*` in Render.
+- **Week 5 needs:** Day 25 PWA/phone/speed; free Render sleep delays held Telegram messages (worker at launch); stage alerts (`maxDays`); expiry reminders. Today lacks "missed reports"; drinks/SACCO card figures, dealer balances and warranty wait for their modules.
+- **Outside parties later:** §5 members/grants endpoints; grants on units; agents can't see contact names on shipments.
 - **Notifications later:** follow control on money entries/contacts screens; titles stored in English (fallback).
 - **Settings hardening (offered):** trim line breaks from env settings in `config.ts` (CI secrets already trimmed).
 - **Contacts later:** General contact types UI; contacts on escalations/tasks.
 - **Documents later:** cleanup of unfinished uploads; files in General.
-- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner (approved when needed), offline state; bundle 240 kB gzipped.
+- **Not yet built (UI):** cmdk switcher, TanStack Table, sonner, offline state.
 - **Money later:** daily closing and approval rules (P2), `/dashboard/money` (Week 5), location limits not enforced.
 - **Later:** role scope for other modules.
 - **Pipelines later:** required documents / sourcing per stage (API only); editing order lines on screen; `members.ts` and `/dashboard/today` pg warning (parallel queries on one client).

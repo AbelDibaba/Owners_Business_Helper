@@ -263,7 +263,7 @@ flowchart LR
     D["<b>0 Discovery</b><br/>Meet owner and staff<br/>Confirm workflows<br/>Answer open questions<br/>Set up templates"]
     P1["<b>P1 Core helper</b><br/>Businesses and roles<br/>Escalations, tasks<br/>Reports, money log<br/>Calendar, documents<br/>Pipelines, units"]
     P2["<b>P2 Operations</b><br/>Landed cost, stock<br/>Empties<br/>Hired transport<br/>Dealers, receivables<br/>Approval rules"]
-    P3["<b>P3 Mobile, partners</b><br/>Dealer logins<br/>After-sales, warranty<br/>Telebirr / bank links<br/>Telegram, SMS alerts<br/>Native mobile app"]
+    P3["<b>P3 Mobile, partners</b><br/>Dealer logins<br/>After-sales, warranty<br/>Telebirr / bank links<br/>SMS alerts<br/>Native mobile app"]
     D --> P1 --> P2 --> P3
 ```
 

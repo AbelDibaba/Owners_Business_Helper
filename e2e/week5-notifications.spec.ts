@@ -80,3 +80,34 @@ test('the owner is notified live when staff raise a problem, opens it and choose
   if ((await count.textContent()) !== '0 unread') await page.getByRole('button', { name: 'Mark all read' }).click();
   await expect(page.getByText('0 unread')).toBeVisible();
 });
+
+// Day 24: the person's notification settings. The test server has no Telegram bot, so the page says so;
+// quiet hours are saved and stay after a reload (API §10 `/notification-preferences`).
+test('the owner sets quiet hours in notification settings', async ({ page }) => {
+  await signIn(page, OWNER.phone, OWNER.password);
+  await page.getByRole('banner').getByRole('link', { name: /^Notifications/ }).click();
+  await expect(page.getByRole('heading', { name: 'Notification settings' })).toBeVisible();
+  await expect(page.getByText('Not connected')).toBeVisible();
+  await expect(page.getByText('Telegram is not set up on this server yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Connect Telegram' })).toHaveCount(0);
+
+  const quiet = page.getByRole('switch', { name: 'Quiet hours' });
+  if (await quiet.isChecked()) { // left on by an earlier run
+    await quiet.click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+  }
+  await quiet.click();
+  await page.getByLabel('From').fill('21:30');
+  await page.getByLabel('To').fill('06:45');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Quiet hours' })).toBeChecked();
+  await expect(page.getByLabel('From')).toHaveValue('21:30');
+  await expect(page.getByLabel('To')).toHaveValue('06:45');
+  await page.getByRole('switch', { name: 'Quiet hours' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+});
